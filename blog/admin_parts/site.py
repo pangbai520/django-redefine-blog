@@ -23,6 +23,7 @@ from ..models import (
     MenuLinkTranslation,
     SiteConfiguration,
 )
+from .forms import SafeImageUploadAdminMixin
 
 admin.site.site_header = "Django Redefine Administration"
 admin.site.site_title = "Django Redefine Admin"
@@ -404,7 +405,11 @@ class CommentGifSourceInline(admin.TabularInline):
 
 
 @admin.register(SiteConfiguration)
-class SiteConfigurationAdmin(SortableAdminBase, admin.ModelAdmin):
+class SiteConfigurationAdmin(
+    SafeImageUploadAdminMixin,
+    SortableAdminBase,
+    admin.ModelAdmin,
+):
     form = SiteConfigurationForm
 
     class Media:

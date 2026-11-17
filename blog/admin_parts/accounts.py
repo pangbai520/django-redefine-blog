@@ -4,9 +4,11 @@ from django.utils.translation import gettext_lazy as _, ngettext
 
 from blog.models import UserProfile
 
+from .forms import SafeImageUploadAdminMixin
+
 
 @admin.register(UserProfile)
-class UserProfileAdmin(admin.ModelAdmin):
+class UserProfileAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
     list_display = (
         "user",
         "display_name",

@@ -26,6 +26,8 @@ from blog.models import (
 )
 from blog.services.geo import get_ip_location
 
+from .forms import SafeImageUploadAdminMixin
+
 
 class OptionalColorWidget(forms.HiddenInput):
     template_name = "admin/widgets/optional-color.html"
@@ -77,7 +79,7 @@ class AudioTrackForm(forms.ModelForm):
 
 
 @admin.register(ArticleModel)
-class ArticleAdmin(admin.ModelAdmin):
+class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
     list_display = (
         "title",
         "publication_state",
@@ -388,7 +390,7 @@ class ArticleReactionVoteAdmin(admin.ModelAdmin):
 
 
 @admin.register(AudioTrack)
-class AudioTrackAdmin(admin.ModelAdmin):
+class AudioTrackAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
     form = AudioTrackForm
     list_display = ("name", "artist", "enabled", "order")
     list_filter = ("enabled",)

@@ -6,27 +6,39 @@ from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from django.contrib import admin
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.core.exceptions import ValidationError
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.test import (
+    RequestFactory,
+    TestCase,
+    TransactionTestCase,
+    override_settings,
+)
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from ..admin_parts.accounts import UserProfileAdmin
+from ..admin_parts.content import ArticleAdmin, AudioTrackAdmin
+from ..admin_parts.forms import SAFE_IMAGE_ACCEPT, SafeImageUploadAdminMixin
+from ..admin_parts.site import SiteConfigurationAdmin
 from ..models import (
     ArticleModel,
+    AudioTrack,
     Comment,
     CommentBadge,
     CommentBadgeAssignment,
     CommentEmojiPack,
     MenuLink,
     SiteConfiguration,
+    UserProfile,
 )
 from ..validators import validate_audio, validate_theme_image
 
@@ -258,6 +270,68 @@ class PublicCoreFeatureTests(TestCase):
 
 
 class ThemeImageValidationTests(TestCase):
+    image_fields = {
+        SiteConfiguration: (
+            "site_avatar",
+            "site_logo",
+            "site_favicon",
+            "og_image",
+            "light_image",
+            "dark_image",
+            "recommendation_placeholder",
+        ),
+        ArticleModel: ("writer_avatar", "thumbnail", "cover", "banner"),
+        AudioTrack: ("cover_image",),
+        UserProfile: ("avatar", "pending_avatar"),
+    }
+
+    def test_executable_rejected(self):
+        for model, names in self.image_fields.items():
+            for name in names:
+                upload = SimpleUploadedFile(
+                    "payload.png",
+                    b"MZ" + b"\x00" * 1022,
+                    content_type="image/png",
+                )
+                with self.subTest(model=model.__name__, field=name):
+                    with self.assertRaises(ValidationError):
+                        model._meta.get_field(name).run_validators(upload)
+
+    def test_picker_filter(self):
+        class ProbeAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
+            pass
+
+        for model, names in self.image_fields.items():
+            model_admin = ProbeAdmin(model, admin.site)
+            for name in names:
+                form_field = model_admin.formfield_for_dbfield(
+                    model._meta.get_field(name),
+                    request=None,
+                )
+                with self.subTest(model=model.__name__, field=name):
+                    self.assertEqual(
+                        form_field.widget.attrs.get("accept"),
+                        SAFE_IMAGE_ACCEPT,
+                    )
+
+    def test_admin_forms(self):
+        request = RequestFactory().get("/admin/")
+        request.user = User(is_staff=True, is_superuser=True)
+        cases = (
+            (SiteConfigurationAdmin, SiteConfiguration, "site_logo"),
+            (SiteConfigurationAdmin, SiteConfiguration, "light_image"),
+            (ArticleAdmin, ArticleModel, "cover"),
+            (AudioTrackAdmin, AudioTrack, "cover_image"),
+            (UserProfileAdmin, UserProfile, "avatar"),
+        )
+        for admin_class, model, name in cases:
+            form = admin_class(model, admin.site).get_form(request)
+            with self.subTest(model=model.__name__, field=name):
+                self.assertEqual(
+                    form.base_fields[name].widget.attrs.get("accept"),
+                    SAFE_IMAGE_ACCEPT,
+                )
+
     def test_safe_accepted(self):
         payload = BytesIO()
         Image.new("RGB", (2, 2), "white").save(payload, format="PNG")
