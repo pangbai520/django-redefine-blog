@@ -51,6 +51,7 @@
       imageUpload: true,
       imageFormats: ["jpg", "jpeg", "png", "gif", "webp"],
       imageUploadURL: textarea.dataset.uploadUrl,
+      redefinePreviewMode: "page",
       toolbarIcons: function () {
         return toolbar;
       },

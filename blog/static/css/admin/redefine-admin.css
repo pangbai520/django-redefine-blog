@@ -380,6 +380,28 @@ html[data-theme="light"] {
   }
 }
 
+.wmd-wrapper.redefine-live-preview-host:not(.redefine-live-preview-ready) .editormd-preview-container {
+  visibility: hidden;
+}
+
+.wmd-wrapper .editormd-preview.redefine-live-preview {
+  overflow: auto;
+}
+
+.wmd-wrapper .editormd-preview.redefine-live-preview > .editormd-preview-container {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  padding: 0 !important;
+  background: var(--redefine-admin-surface);
+}
+
+.redefine-markdown-preview-host {
+  display: block;
+  min-height: 100%;
+}
+
 html[data-theme="dark"] {
   --redefine-admin-bg: #202124;
   --redefine-admin-surface: #242528;

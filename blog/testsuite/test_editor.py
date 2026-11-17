@@ -510,6 +510,116 @@ class EditorUploadSecurityTests(TestCase):
         )
 
 
+class MarkdownPreviewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser(
+            "preview-editor",
+            email="preview@example.com",
+            password="A-strong-password-123",
+        )
+        self.client.force_login(self.user)
+
+    def test_renders_article(self):
+        response = self.client.post(
+            reverse("mdeditor_preview"),
+            {
+                "content": (
+                    "# Preview\n\n"
+                    "<font color=FF3030>red</font>\n\n"
+                    "{% notel cyan fa-magnifying-glass Wiki %}\n"
+                    "Note body\n"
+                    "{% endnotel %}\n\n"
+                    "[Link](https://example.com)\n\n"
+                    "![Image](/resources/example.png)\n\n"
+                    "<script>alert(1)</script>"
+                ),
+                "mode": "article",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1 id="preview">')
+        self.assertContains(response, '<font color="FF3030">red</font>')
+        self.assertContains(response, 'class="note-large cyan"')
+        self.assertNotContains(response, "{% notel")
+        self.assertContains(response, 'class="link"')
+        self.assertContains(response, 'data-src="/resources/example.png"')
+        self.assertNotContains(response, "<script>alert(1)</script>")
+        self.assertNotContains(response, "<!DOCTYPE html>")
+        self.assertNotContains(response, "css/style.css")
+        self.assertEqual(response.headers["X-Frame-Options"], "SAMEORIGIN")
+        self.assertIn("no-cache", response.headers["Cache-Control"])
+
+    def test_wires_preview(self):
+        response = self.client.get(reverse("admin:blog_articlemodel_add"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "js/admin/markdown-preview.js")
+        self.assertContains(response, "redefineMarkdownPreviewConfig")
+        self.assertContains(response, "redefine-markdown-preview-assets")
+        self.assertContains(response, "css/style.css")
+        self.assertContains(response, "fontawesome/solid.min.css")
+
+    def test_live_preview(self):
+        script = (
+            Path(settings.BASE_DIR)
+            / "blog/static/js/admin/markdown-preview.js"
+        ).read_text(encoding="utf-8")
+        stylesheet = (
+            Path(settings.BASE_DIR)
+            / "blog/static/css/admin/redefine-admin.css"
+        ).read_text(encoding="utf-8")
+        base_template = (
+            Path(settings.BASE_DIR) / "blog/templates/admin/base_site.html"
+        ).read_text(encoding="utf-8")
+        head_template = (
+            Path(settings.BASE_DIR)
+            / "blog/templates/components/header/head.html"
+        ).read_text(encoding="utf-8")
+        font_template = (
+            Path(settings.BASE_DIR)
+            / "blog/templates/components/header/content-fonts.html"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("settings.syncScrolling = false", script)
+        self.assertIn('editor.cm.on("scroll"', script)
+        self.assertIn("function scrollRatio", script)
+        self.assertIn("attachShadow", script)
+        self.assertIn("function localMarkdown", script)
+        self.assertIn('querySelectorAll("img[data-src]")', script)
+        self.assertIn('image.setAttribute("src", source)', script)
+        self.assertIn('image.removeAttribute("lazyload")', script)
+        self.assertIn('payload.set("fragment", "1")', script)
+        self.assertNotIn("frame.srcdoc", script)
+        self.assertIn("redefine-live-preview-ready", stylesheet)
+        self.assertIn("redefine-markdown-preview-host", stylesheet)
+        self.assertNotIn("@font-face", base_template)
+        self.assertNotIn("@font-face", font_template)
+        self.assertIn("components/header/content-fonts.html", base_template)
+        self.assertIn("components/header/content-fonts.html", head_template)
+        self.assertIn("site.enabled_fonts", font_template)
+
+    def test_requires_permission(self):
+        self.client.logout()
+        response = self.client.post(
+            reverse("mdeditor_preview"),
+            {"content": "Preview"},
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_rejects_get(self):
+        response = self.client.get(reverse("mdeditor_preview"))
+        self.assertEqual(response.status_code, 405)
+
+    @override_settings(MARKDOWN_PREVIEW_MAX_BYTES=5)
+    def test_rejects_large(self):
+        response = self.client.post(
+            reverse("mdeditor_preview"),
+            {"content": "123456"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+
 class ContentImageMigrationTests(TestCase):
     def test_path_migration(self):
         migration = importlib.import_module(

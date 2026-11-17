@@ -5,13 +5,19 @@ from pathlib import Path
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from blog.models import EditorImage, EditorImageFolder
+from blog.models import (
+    ArticleModel,
+    EditorImage,
+    EditorImageFolder,
+    SiteConfiguration,
+)
+from blog.services.html_safety import clean_html
 from blog.services.editor_images import (
     image_referenced,
     lease_image,
@@ -19,6 +25,8 @@ from blog.services.editor_images import (
     store_image,
 )
 from blog.services.images import ImageUploadError, clean_image
+from core.markdown.extensions import get_extensions
+from markdown import Markdown
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +47,43 @@ def _can_edit(user):
             or user.has_perm("blog.change_articlemodel")
         )
     )
+
+
+def _can_preview(user):
+    return (
+        user.is_authenticated
+        and user.is_active
+        and user.is_staff
+        and (
+            _can_edit(user)
+            or user.has_perm("blog.add_standalonepage")
+            or user.has_perm("blog.change_standalonepage")
+        )
+    )
+
+
+@require_POST
+@never_cache
+@xframe_options_sameorigin
+def markdown_preview(request):
+    """Render admin Markdown through the same pipeline used by the site."""
+    if not _can_preview(request.user):
+        return HttpResponse(status=403)
+
+    content = request.POST.get("content", "")
+    max_bytes = getattr(settings, "MARKDOWN_PREVIEW_MAX_BYTES", 2 * 1024 * 1024)
+    if len(content.encode("utf-8")) > max_bytes:
+        return HttpResponseBadRequest()
+
+    if request.POST.get("mode") == "page":
+        site = SiteConfiguration.get_config()
+        preview_html = clean_html(
+            Markdown(extensions=get_extensions(site)).convert(content)
+        )
+    else:
+        preview_html = ArticleModel(content=content).html_content
+
+    return HttpResponse(preview_html)
 
 
 def _folder_name(value):

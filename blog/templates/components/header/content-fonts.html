@@ -1,0 +1,13 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'fonts/Chillax/chillax.css' %}">
+<link rel="stylesheet" href="{% static 'fonts/GeistMono/geist-mono.css' %}">
+<link rel="stylesheet" href="{% static 'fonts/Geist/geist.css' %}">
+{% for font in site.enabled_fonts %}<link href="{{ font.url }}" rel="stylesheet">{% endfor %}
+<link rel="stylesheet" href="{% static 'fontawesome/fontawesome.min.css' %}">
+<link rel="stylesheet" href="{% static 'fontawesome/brands.min.css' %}">
+<link rel="stylesheet" href="{% static 'fontawesome/solid.min.css' %}">
+<link rel="stylesheet" href="{% static 'fontawesome/regular.min.css' %}">
+{% if site.fontawesome_thin %}<link rel="stylesheet" href="{% static 'fontawesome/thin.min.css' %}">{% endif %}
+{% if site.fontawesome_light %}<link rel="stylesheet" href="{% static 'fontawesome/light.min.css' %}">{% endif %}
+{% if site.fontawesome_duotone %}<link rel="stylesheet" href="{% static 'fontawesome/duotone.min.css' %}">{% endif %}
+{% if site.fontawesome_sharp_solid %}<link rel="stylesheet" href="{% static 'fontawesome/sharp-solid.min.css' %}">{% endif %}

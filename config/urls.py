@@ -27,6 +27,7 @@ from blog.editor_views import (
     editor_image_list,
     editor_image_move,
     editor_image_upload,
+    markdown_preview,
 )
 
 handler404 = "blog.views.page_not_found"
@@ -36,6 +37,7 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("", include("blog.urls")),
     path("mdeditor/uploads/", editor_image_upload, name="mdeditor_upload"),
+    path("mdeditor/preview/", markdown_preview, name="mdeditor_preview"),
     path("mdeditor/images/", editor_image_list, name="mdeditor_image_list"),
     path(
         "mdeditor/images/folders/create/",

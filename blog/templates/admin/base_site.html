@@ -18,7 +18,80 @@
 
 {% block extrahead %}
 {{ block.super }}
+{% include "components/header/content-fonts.html" %}
+
+<template id="redefine-markdown-preview-assets">
+    {% include "components/header/content-fonts.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/codeblock-settings.css' %}">
+    <link rel="stylesheet" href="{% static 'css/build/tailwind.css' %}">
+    {% include "components/header/theme-overrides.html" %}
+    <style>
+        :host {
+            display: block;
+            min-height: 100%;
+            --primary-color: {{ site.colour_primary|default:'#0066CC' }};
+            --selection-color: var(--primary-color);
+            --copyright-info-color: var(--primary-color);
+            --site-article-font-size: {{ ARTICLE_FONT_SIZE|default:16 }}px;
+            --site-article-line-height: {{ ARTICLE_LINE_HEIGHT|default:1.5 }};
+            --site-article-image-radius: {{ ARTICLE_IMG_BORDER_RADIUS|default:14 }}px;
+        }
+        .redefine-preview-theme {
+            min-height: 100%;
+            color: var(--default-text-color);
+            background: var(--background-color);
+            {% if site.font_settings.global %}
+            font-family: "{{ site.font_settings.global.family|escapejs }}", sans-serif;
+            {% else %}
+            font-family:{% if site.font_settings.english %} "{{ site.font_settings.english.family|escapejs }}",{% endif %}{% if site.font_settings.chinese %} "{{ site.font_settings.chinese.family|escapejs }}",{% endif %} 'Geist Variable', 'Noto Sans SC', system-ui, sans-serif;
+            {% endif %}
+        }
+        .redefine-preview-theme.light {
+            color-scheme: light;
+            --background-color: #fff;
+            --background-color-transparent: rgba(255, 255, 255, .6);
+            --second-background-color: #fafafa;
+            --third-background-color: #f7f7f7;
+            --third-background-color-transparent: rgba(241, 241, 241, .6);
+            --first-text-color: #323739;
+            --second-text-color: #343a3c;
+            --third-text-color: #5c6669;
+            --fourth-text-color: #eaeced;
+            --default-text-color: #373d3f;
+            --invert-text-color: #bebec6;
+            --border-color: rgba(0, 0, 0, .08);
+            --shadow-color-1: rgba(0, 0, 0, .08);
+            --shadow-color-2: rgba(0, 0, 0, .05);
+        }
+        .redefine-preview-theme.dark {
+            color-scheme: dark;
+            --background-color: #202124;
+            --background-color-transparent: rgba(32, 33, 36, .4);
+            --second-background-color: #242529;
+            --third-background-color: #292b2f;
+            --third-background-color-transparent: rgba(32, 33, 36, .6);
+            --first-text-color: #d2d2d7;
+            --second-text-color: #cbcbd1;
+            --third-text-color: #9595a2;
+            --fourth-text-color: #36363e;
+            --default-text-color: #bebec6;
+            --invert-text-color: #373d3f;
+            --border-color: rgba(255, 255, 255, .08);
+            --shadow-color-1: rgba(255, 255, 255, .08);
+            --shadow-color-2: rgba(255, 255, 255, .05);
+        }
+        .markdown-preview-page { display: block; min-height: 100%; }
+        .markdown-preview-page .article-content-container {
+            width: 100% !important;
+            margin: 0;
+            border-radius: 0;
+        }
+    </style>
+</template>
+
 <script src="{% static 'js/admin/redefine-admin.js' %}" defer></script>
+<script src="{% static 'js/admin/markdown-preview.js' %}" defer></script>
 {% translate "Upload image" as editor_upload %}
 {% translate "Image library" as editor_library %}
 {% translate "Paste or drop images into the editor." as editor_hint %}
@@ -79,6 +152,9 @@ window.redefineEditorImages = {
         inDraft: "{{ editor_in_draft|escapejs }}",
         deleteFolderConfirm: "{{ editor_delete_folder_confirm|escapejs }}"
     }
+};
+window.redefineMarkdownPreviewConfig = {
+    url: "{% url 'mdeditor_preview' %}"
 };
 window.redefineArticleDrafts = {
     labels: {
