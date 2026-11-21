@@ -1,6 +1,7 @@
 from django import forms
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminSplitDateTime
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -78,8 +79,43 @@ class AudioTrackForm(forms.ModelForm):
         theme.widget.attrs["data-player-colour"] = "true"
 
 
+class ArticleAdminForm(forms.ModelForm):
+    updated_at = forms.SplitDateTimeField(
+        label=ArticleModel._meta.get_field("updated_at").verbose_name,
+        required=False,
+        widget=AdminSplitDateTime(),
+    )
+    updated_at_auto_value = forms.DateTimeField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    class Meta:
+        model = ArticleModel
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            automatic = timezone.localtime(timezone.now()).replace(microsecond=0)
+            self.initial["updated_at"] = automatic
+            self.initial["updated_at_auto_value"] = automatic
+
+    def clean(self):
+        cleaned_data = super().clean()
+        updated_at = cleaned_data.get("updated_at")
+        automatic = cleaned_data.get("updated_at_auto_value")
+        if updated_at is None:
+            cleaned_data["updated_at"] = self.instance.updated_at or timezone.now()
+            self.updated_at_overridden = False
+        else:
+            self.updated_at_overridden = automatic is None or updated_at != automatic
+        return cleaned_data
+
+
 @admin.register(ArticleModel)
 class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
+    form = ArticleAdminForm
     list_display = (
         "title",
         "publication_state",
@@ -116,7 +152,10 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
     )
 
     def save_model(self, request, obj, form, change):
-        if change and "updated_at" not in form.changed_data:
+        overridden = getattr(form, "updated_at_overridden", None)
+        if overridden is None:
+            overridden = "updated_at" in form.changed_data
+        if change and not overridden:
             obj.updated_at = timezone.now()
         super().save_model(request, obj, form, change)
 

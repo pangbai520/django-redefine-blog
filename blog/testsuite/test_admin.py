@@ -17,7 +17,7 @@ from ..admin import (
     SiteConfigurationAdmin,
     SiteConfigurationForm,
 )
-from ..admin_parts.content import AudioTrackForm
+from ..admin_parts.content import ArticleAdminForm, AudioTrackForm
 from ..models import (
     ArticleModel,
     Category,
@@ -74,6 +74,24 @@ class AdminExperienceTests(TestCase):
             }
         )
         data.update(updates)
+        return data
+
+    def article_form_data(self, article, displayed_time, automatic_time):
+        data = model_to_dict(article)
+        created_at = timezone.localtime(article.created_at)
+        displayed_time = timezone.localtime(displayed_time)
+        automatic_time = timezone.localtime(automatic_time)
+        data.pop("updated_at", None)
+        data.update(
+            {
+                "created_at": created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                "updated_at_0": displayed_time.strftime("%Y-%m-%d"),
+                "updated_at_1": displayed_time.strftime("%H:%M:%S"),
+                "updated_at_auto_value": automatic_time.strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                ),
+            }
+        )
         return data
 
     def test_site_field(self):
@@ -141,10 +159,16 @@ class AdminExperienceTests(TestCase):
         self.assertLess(abs((article.updated_at - manual_time).total_seconds()), 1)
 
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"
+        opened_after = timezone.now()
         response = self.client.get(
             reverse("admin:blog_articlemodel_change", args=(article.pk,))
         )
         self.assertContains(response, 'name="updated_at_0"')
+        self.assertContains(response, 'name="updated_at_auto_value"')
+        form = response.context["adminform"].form
+        automatic_time = form.initial["updated_at"]
+        self.assertGreaterEqual(automatic_time, opened_after - timedelta(seconds=1))
+        self.assertEqual(automatic_time, form.initial["updated_at_auto_value"])
         for label in (
             "显示摘要",
             "启用文章版权覆盖",
@@ -217,6 +241,41 @@ class AdminExperienceTests(TestCase):
         article.refresh_from_db()
         self.assertEqual(article.title, "Edited with manual time")
         self.assertLess(abs((article.updated_at - manual_time).total_seconds()), 1)
+
+    def test_form_time(self):
+        article = ArticleModel.objects.create(
+            title="Real form update time",
+            content="Original content",
+            updated_at=timezone.now() - timedelta(days=7),
+        )
+        automatic_time = timezone.localtime(timezone.now()).replace(microsecond=0)
+        automatic_form = ArticleAdminForm(
+            data=self.article_form_data(article, automatic_time, automatic_time),
+            instance=article,
+        )
+        self.assertTrue(automatic_form.is_valid(), automatic_form.errors)
+        automatic_article = automatic_form.save(commit=False)
+        saved_after = timezone.now()
+        ArticleAdmin(ArticleModel, admin.site).save_model(
+            None, automatic_article, automatic_form, True
+        )
+        article.refresh_from_db()
+        self.assertGreaterEqual(article.updated_at, saved_after)
+
+        manual_time = timezone.localtime(timezone.now() - timedelta(days=3)).replace(
+            microsecond=0
+        )
+        manual_form = ArticleAdminForm(
+            data=self.article_form_data(article, manual_time, automatic_time),
+            instance=article,
+        )
+        self.assertTrue(manual_form.is_valid(), manual_form.errors)
+        manual_article = manual_form.save(commit=False)
+        ArticleAdmin(ArticleModel, admin.site).save_model(
+            None, manual_article, manual_form, True
+        )
+        article.refresh_from_db()
+        self.assertEqual(article.updated_at, manual_time)
 
     def test_image_delete(self):
         image = EditorImage.objects.create(
