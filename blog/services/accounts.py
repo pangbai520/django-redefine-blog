@@ -20,6 +20,7 @@ def clean_unverified(*, hours=None):
     )
     cutoff = timezone.now() - timedelta(hours=max(retention_hours, 1))
     pending_user_ids = PendingRegistration.objects.filter(
+        activation_allowed=True,
         created_at__lt=cutoff,
         user__is_active=False,
     ).values("user_id")

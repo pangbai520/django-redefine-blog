@@ -51,9 +51,17 @@ def _media_files(exclude=()):
     return sorted({name for name in names if name not in excluded})
 
 
+def _archive_path(value):
+    path = Path(value).expanduser().resolve()
+    for root in (settings.MEDIA_ROOT, settings.STATIC_ROOT):
+        if root and path.is_relative_to(Path(root).resolve()):
+            raise CommandError("Choose a backup location outside media and static directories.")
+    return path
+
+
 def export_archive(output_path, include_traffic=False):
     """Export database content and uploaded files into one portable archive."""
-    output_path = Path(output_path).expanduser().resolve()
+    output_path = _archive_path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     serialized = StringIO()
     excludes = [] if include_traffic else ["blog.trafficmodel"]
@@ -69,8 +77,6 @@ def export_archive(output_path, include_traffic=False):
         stdout=serialized,
     )
     payload = serialized.getvalue().encode("utf-8")
-    # avoid recursively embedding a previous archive when the destination sits
-    # below MEDIA_ROOT, which is convenient but otherwise unsafe on overwrite
     media_files = _media_files(exclude=(output_path,))
     manifest = {
         "format": ARCHIVE_FORMAT,
@@ -79,17 +85,21 @@ def export_archive(output_path, include_traffic=False):
         "includes_traffic": include_traffic,
         "media_files": len(media_files),
     }
-    with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(
-            "manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2)
-        )
-        archive.writestr("data.json", payload)
-        for name in media_files:
-            with (
-                default_storage.open(name, "rb") as source,
-                archive.open("media/" + name, "w") as target,
-            ):
-                shutil.copyfileobj(source, target, length=1024 * 1024)
+    with tempfile.TemporaryDirectory(dir=output_path.parent) as staging:
+        temporary = Path(staging) / "backup.zip"
+        temporary.touch(mode=0o600)
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(
+                "manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2)
+            )
+            archive.writestr("data.json", payload)
+            for name in media_files:
+                with (
+                    default_storage.open(name, "rb") as source,
+                    archive.open("media/" + name, "w") as target,
+                ):
+                    shutil.copyfileobj(source, target, length=1024 * 1024)
+        temporary.replace(output_path)
     return manifest
 
 
@@ -203,7 +213,7 @@ def _rollback_media(media_root, previous_root, had_previous):
 
 def import_archive(input_path, replace=False):
     """Restore a portable archive into an empty or explicitly replaced blog."""
-    input_path = Path(input_path).expanduser().resolve()
+    input_path = _archive_path(input_path)
     if not input_path.is_file():
         raise CommandError(f"Archive not found: {input_path}")
     if _has_data() and not replace:
@@ -235,16 +245,6 @@ def import_archive(input_path, replace=False):
             raise CommandError("The archive could not be read completely.") from exc
 
         if local_storage:
-            # A backup selected from inside MEDIA_ROOT must survive the directory swap.
-            try:
-                archive_relative = input_path.relative_to(media_root)
-            except ValueError:
-                archive_relative = None
-            if archive_relative is not None:
-                preserved_archive = staged_media / archive_relative
-                preserved_archive.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(input_path, preserved_archive)
-
             media_swapped = False
             had_previous_media = False
             try:

@@ -70,17 +70,17 @@ class CommentAdmin(admin.ModelAdmin):
     def admin_like_count(self, obj):
         return obj._admin_like_count
 
-    @admin.action(description=_("Approve selected comments"))
+    @admin.action(permissions=["change"], description=_("Approve selected comments"))
     def approve_comments(self, request, queryset):
         queryset.update(is_approved=True)
         self.message_user(request, _("Selected comments were approved."))
 
-    @admin.action(description=_("Return selected comments to review"))
+    @admin.action(permissions=["change"], description=_("Return selected comments to review"))
     def hold_comments(self, request, queryset):
         queryset.update(is_approved=False)
         self.message_user(request, _("Selected comments were returned to review."))
 
-    @admin.action(description=_("Pin selected comment"))
+    @admin.action(permissions=["change"], description=_("Pin selected comment"))
     def pin_comments(self, request, queryset):
         selected = list(
             queryset.order_by("article_id", "page_id", "-created_at", "-pk")
@@ -116,7 +116,7 @@ class CommentAdmin(admin.ModelAdmin):
             ) % {"count": skipped}
         self.message_user(request, message)
 
-    @admin.action(description=_("Unpin selected comments"))
+    @admin.action(permissions=["change"], description=_("Unpin selected comments"))
     def unpin_comments(self, request, queryset):
         queryset.update(is_sticky=False)
         self.message_user(request, _("Selected comments were unpinned."))
@@ -280,12 +280,12 @@ class CommentNotificationAdmin(admin.ModelAdmin):
     list_select_related = ("recipient", "actor", "comment")
     actions = ("mark_as_read", "mark_as_unread")
 
-    @admin.action(description=_("Mark selected notifications as read"))
+    @admin.action(permissions=["change"], description=_("Mark selected notifications as read"))
     def mark_as_read(self, request, queryset):
         queryset.update(is_read=True)
         self.message_user(request, _("Selected notifications were marked as read."))
 
-    @admin.action(description=_("Mark selected notifications as unread"))
+    @admin.action(permissions=["change"], description=_("Mark selected notifications as unread"))
     def mark_as_unread(self, request, queryset):
         queryset.update(is_read=False)
         self.message_user(request, _("Selected notifications were marked as unread."))

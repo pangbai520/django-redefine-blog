@@ -444,7 +444,11 @@ class EditorUploadSecurityTests(TestCase):
             self.assertTrue(EditorImageLease.objects.filter(image=image).exists())
 
             library = self.client.get(reverse("mdeditor_image_list"))
-            self.assertTrue(library.json()["images"][0]["deletable"])
+            self.assertFalse(library.json()["images"][0]["deletable"])
+            blocked = self.client.post(reverse("mdeditor_image_delete", args=(image.pk,)), HTTP_X_CSRFTOKEN=token)
+            self.assertEqual(blocked.status_code, 409)
+            self.assertTrue(image_path.exists())
+            EditorImageLease.objects.filter(image=image).delete()
 
             with self.captureOnCommitCallbacks(execute=True):
                 deleted = self.client.post(
@@ -585,7 +589,9 @@ class MarkdownPreviewTests(TestCase):
         self.assertIn('editor.cm.on("scroll"', script)
         self.assertIn("function scrollRatio", script)
         self.assertIn("attachShadow", script)
-        self.assertIn("function localMarkdown", script)
+        self.assertNotIn("function localMarkdown", script)
+        self.assertIn("editorFactory.fn.save", script)
+        self.assertIn("requestServerPreview", script)
         self.assertIn('querySelectorAll("img[data-src]")', script)
         self.assertIn('image.setAttribute("src", source)', script)
         self.assertIn('image.removeAttribute("lazyload")', script)

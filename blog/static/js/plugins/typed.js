@@ -31,6 +31,7 @@ export default function initTyped(id) {
     if (!strings.length) return;
     typedInstance = new Typed("#" + id, {
       strings,
+      contentType: "null",
       typeSpeed,
       smartBackspace,
       backSpeed,

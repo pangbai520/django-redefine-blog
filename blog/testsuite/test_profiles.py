@@ -415,7 +415,11 @@ class UserProfileTests(TestCase):
             r"https?://[^/]+(/comments/profile/email/[^\s]+/)",
             mail.outbox[0].body,
         ).group(1)
-        confirmation = self.client.get(confirm_path)
+        self.assertEqual(self.client.get(confirm_path).status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "reader@example.com")
+        confirmation = self.client.post(confirm_path)
+        self.assertEqual(self.client.post(confirm_path).status_code, 400)
 
         self.assertEqual(confirmation.status_code, 200)
         self.user.refresh_from_db()

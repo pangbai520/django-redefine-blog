@@ -143,7 +143,7 @@ def _comments_enabled(site, article=None, page=None):
     return bool(
         site.comment_enabled
         and site.comment_system == "internal"
-        and (article is None or article.show_comment)
+        and (article is None or (article.show_comment and article.is_published and article.created_at <= timezone.now()))
         and (page is None or (page.enabled and page.comments_enabled))
     )
 
@@ -517,13 +517,13 @@ def toggle_like(request, comment_id):
     if not request.user.is_authenticated:
         return _json_error(_("Please sign in to like comments."), 401)
     site = _site()
-    if not site.comment_allow_likes:
+    if not (site.comment_enabled and site.comment_system == "internal" and site.comment_allow_likes):
         return _json_error(_("Comment likes are disabled."), 403)
     if _rate_limited(request, "like", limit=60):
         return _json_error(_("Too many requests."), 429)
     comment = get_object_or_404(
         Comment.objects.filter(
-            Q(article__is_published=True, article__created_at__lte=timezone.now())
+            Q(article__is_published=True, article__show_comment=True, article__created_at__lte=timezone.now())
             | Q(page__enabled=True, page__comments_enabled=True)
         ),
         pk=comment_id,

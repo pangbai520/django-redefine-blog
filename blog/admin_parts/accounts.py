@@ -94,7 +94,7 @@ class UserProfileAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             obj.pending_avatar.url,
         )
 
-    @admin.action(description=_("Approve selected profile changes"))
+    @admin.action(permissions=["change"], description=_("Approve selected profile changes"))
     def approve_profile_changes(self, request, queryset):
         approved = 0
         for profile in queryset.filter(profile_review_pending=True).iterator():
@@ -110,7 +110,7 @@ class UserProfileAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             messages.SUCCESS,
         )
 
-    @admin.action(description=_("Reject selected profile changes"))
+    @admin.action(permissions=["change"], description=_("Reject selected profile changes"))
     def reject_profile_changes(self, request, queryset):
         rejected = 0
         for profile in queryset.filter(profile_review_pending=True).iterator():

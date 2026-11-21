@@ -14,13 +14,13 @@ class RegistrationTokenGenerator(PasswordResetTokenGenerator):
             or user.is_active
             or user.is_staff
             or user.is_superuser
-            or not PendingRegistration.objects.filter(user=user).exists()
+            or not PendingRegistration.objects.filter(user=user, activation_allowed=True).exists()
         ):
             return False
         return super().check_token(user, token)
 
     def _make_hash_value(self, user, timestamp):
-        pending = PendingRegistration.objects.filter(user=user).first()
+        pending = PendingRegistration.objects.filter(user=user, activation_allowed=True).first()
         registration = f"{pending.pk}:{pending.created_at.isoformat()}" if pending else ""
         return (
             super()._make_hash_value(user, timestamp)

@@ -12,7 +12,7 @@ TRAFFIC_REQUIRE_BROWSER_NAVIGATION = env_bool(
     "TRAFFIC_REQUIRE_BROWSER_NAVIGATION", True
 )
 
-if SECRET_KEY == "dev-only-insecure-change-me" or len(SECRET_KEY) < 32:  # noqa: F405
+if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5:  # noqa: F405
     raise ImproperlyConfigured(
         "DJANGO_SECRET_KEY must contain a strong production secret."
     )

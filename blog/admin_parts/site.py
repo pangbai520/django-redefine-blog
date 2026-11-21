@@ -716,7 +716,7 @@ class SiteConfigurationAdmin(
         )
         return format_html('<span class="{}">{}</span>', css_class, label)
 
-    @admin.action(description=_("Use selected configuration"))
+    @admin.action(permissions=["change"], description=_("Use selected configuration"))
     def activate_configuration(self, request, queryset):
         if queryset.count() != 1:
             self.message_user(
@@ -740,7 +740,7 @@ class SiteConfigurationAdmin(
             return False
         if obj and obj.is_active:
             return False
-        return True
+        return super().has_delete_permission(request, obj)
 
     def delete_queryset(self, request, queryset):
         """Prevent unsafe bulk deletion of configurations."""

@@ -1,4 +1,4 @@
-Django==6.0.9
+Django==6.0.10
 Markdown==3.10
 Pygments==2.20.0
 Pillow==13.0.0

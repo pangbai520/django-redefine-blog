@@ -107,3 +107,21 @@ python manage.py import_blog /path/to/blog-backup.zip --replace
 Test that procedure before relying on the timer.
 
 For the container setup, see [OPTIONAL_FEATURES.md](OPTIONAL_FEATURES.md).
+
+## Upgrading account verification
+
+Set a unique random `DJANGO_SECRET_KEY` before starting the web service. Keep the
+same private key across workers and restarts. Generate a new value with
+`python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+Run `python manage.py migrate` with the new release before serving traffic.
+Pending registrations from before this migration are held for review because
+older releases also created these records for suspended users. Review these
+accounts individually. Enable a clearly identified, genuine registration by
+setting its `PendingRegistration.activation_allowed` flag to true, then request
+a fresh activation email. Review its creation date before running the expired
+registration cleanup. Active accounts and existing comments are preserved.
+Email changes now require a confirmation button after the link opens.
+
+Keep full backup archives in a private directory outside media and static roots.
+Existing archives in a public directory must be moved and public caches cleared.

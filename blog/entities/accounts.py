@@ -28,6 +28,7 @@ class PendingRegistration(models.Model):
         on_delete=models.CASCADE,
         related_name="pending_registration",
     )
+    activation_allowed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

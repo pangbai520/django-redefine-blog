@@ -26,6 +26,11 @@ class CodeStyleTests(SimpleTestCase):
                     and node.name == "_make_hash_value"
                 ):
                     continue
+                # These hook names are part of external authentication APIs.
+                if (path.name, node.name) in {
+                    ("account_adapters.py", "is_open_for_signup"),
+                }:
+                    continue
                 if node.name.count("_") > 2:
                     relative = path.relative_to(BLOG_DIR.parent)
                     failures.append(f"{relative}:{node.lineno} {node.name}")

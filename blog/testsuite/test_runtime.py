@@ -330,7 +330,7 @@ class RuntimeRegressionTests(TestCase):
             password="A-strong-password-123",
             is_active=False,
         )
-        pending = PendingRegistration.objects.create(user=user)
+        pending = PendingRegistration.objects.create(user=user, activation_allowed=True)
         PendingRegistration.objects.filter(pk=pending.pk).update(
             created_at=timezone.now() - timedelta(hours=2)
         )
@@ -349,7 +349,7 @@ class RuntimeRegressionTests(TestCase):
             password="A-strong-password-123",
             is_active=False,
         )
-        pending = PendingRegistration.objects.create(user=user)
+        pending = PendingRegistration.objects.create(user=user, activation_allowed=True)
         PendingRegistration.objects.filter(pk=pending.pk).update(
             created_at=timezone.now() - timedelta(hours=2)
         )

@@ -292,7 +292,7 @@ class AdminExperienceTests(TestCase):
         response = self.client.get(reverse("admin:blog_editorimage_changelist"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
+        self.assertNotContains(
             response,
             reverse("admin:blog_editorimage_delete", args=(image.pk,)),
         )
@@ -304,7 +304,8 @@ class AdminExperienceTests(TestCase):
         delete_page = self.client.get(
             reverse("admin:blog_editorimage_delete", args=(image.pk,))
         )
-        self.assertEqual(delete_page.status_code, 200)
+        self.assertEqual(delete_page.status_code, 403)
+        self.assertTrue(EditorImage.objects.filter(pk=image.pk).exists())
 
     def test_admin_default(self):
         response = self.client.get(reverse("admin:blog_siteconfiguration_changelist"))

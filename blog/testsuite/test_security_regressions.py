@@ -43,7 +43,7 @@ class SecurityRegressionTests(TestCase):
             "pending-reader", email="pending@example.invalid", password=PASSWORD,
             is_active=False, **flags,
         )
-        PendingRegistration.objects.create(user=user)
+        PendingRegistration.objects.create(user=user, activation_allowed=True)
         return user
 
     def test_suspended_accounts(self):
@@ -71,7 +71,7 @@ class SecurityRegressionTests(TestCase):
                     f"privileged-{User.objects.count()}", password=PASSWORD,
                     email="privileged@example.invalid", is_active=False, **flags,
                 )
-                PendingRegistration.objects.create(user=user)
+                PendingRegistration.objects.create(user=user, activation_allowed=True)
                 response = self.client.post(reverse("comment_login_ajax"), {
                     "username": user.username, "password": PASSWORD,
                 })
@@ -112,7 +112,7 @@ class SecurityRegressionTests(TestCase):
         user = self.pending_user()
         url = self.activation_url(user)
         PendingRegistration.objects.filter(user=user).delete()
-        PendingRegistration.objects.create(user=user)
+        PendingRegistration.objects.create(user=user, activation_allowed=True)
         self.assertEqual(self.client.post(url).status_code, 400)
 
     def test_admin_revocation(self):

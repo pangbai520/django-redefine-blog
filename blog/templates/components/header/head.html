@@ -6,8 +6,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="keywords" content="{{ site.site_keywords }}">
-    {% firstof article.auto_excerpt site.site_description site.og_description site.site_subname as page_description %}
-    <meta name="description" content="{{ page_description|striptags }}">
+    {% meta_text article.auto_excerpt site.site_description site.og_description site.site_subname as page_description %}
+    <meta name="description" content="{{ page_description|force_escape }}">
     <meta name="author" content="{% firstof blog_author_name site.site_author %}">
     {% if site.rssfeed_enabled %}<link rel="alternate" type="application/rss+xml" title="{{ site.site_name }}" href="{{ site.rss_url }}">{% endif %}
 
@@ -204,7 +204,7 @@
 
     {% with url_name=request.resolver_match.url_name %}
     {% if site.og_enabled %}
-    {% firstof site.og_description article.auto_excerpt page_description as open_graph_description %}
+    {% meta_text site.og_description article.auto_excerpt page_description as open_graph_description %}
     {% static 'images/redefine-og.webp' as fallback_og_image %}
     {% if site.og_image %}
         {% absolute_uri site.og_image.url as og_image_url %}
@@ -215,7 +215,7 @@
     <meta property="og:title" content="{% firstof page_title site.site_name %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:site_name" content="{{ site.site_name }}">
-    <meta property="og:description" content="{{ open_graph_description|striptags }}">
+    <meta property="og:description" content="{{ open_graph_description|force_escape }}">
     <meta property="og:locale" content="{{ SITE_LANG }}">
     <meta property="og:image" content="{{ og_image_url }}">
     {% if url_name == "article" %}
@@ -227,11 +227,11 @@
     <meta property="article:author" content="{% firstof blog_author_name site.site_author %}">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{% firstof page_title site.site_name %}">
-    <meta name="twitter:description" content="{{ open_graph_description|striptags }}">
+    <meta name="twitter:description" content="{{ open_graph_description|force_escape }}">
     <meta name="twitter:image" content="{{ og_image_url }}">
     {% endif %}
     {% endwith %}
-    {% if site.google_analytics_enabled and site.google_analytics_id %}
+    {% if site.google_analytics_enabled and site.google_analytics_id and request.resolver_match.url_name != "comment_verify" and request.resolver_match.url_name != "comment_profile_email_confirm" and request.resolver_match.url_name != "password_reset_confirm" %}
     <!-- load analytics only when configured, so local and privacy-focused sites stay quiet -->
         <script src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics_id|urlencode }}"></script>
         <script>

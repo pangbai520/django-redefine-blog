@@ -1,10 +1,23 @@
+from html import unescape
+
 from django import template
 from django.template.loader import render_to_string
-from django.utils.safestring import mark_safe
+from django.utils.html import strip_tags
+from django.utils.safestring import SafeData, mark_safe
 
 from blog.extensions import get_template_hooks
 
 register = template.Library()
+
+
+@register.simple_tag
+def meta_text(*values):
+    """Select a description before the template escapes its attribute value."""
+    for value in values:
+        if value:
+            text = strip_tags(value)
+            return unescape(text) if isinstance(value, SafeData) else text
+    return ""
 
 
 @register.simple_tag(takes_context=True)

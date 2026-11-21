@@ -148,10 +148,10 @@ def send_welcome(request, user):
     )
 
 
-def send_email_change(request, user, email):
+def send_email_change(request, user, email, requested_at):
     token = signing.dumps(
-        {"user_id": user.pk, "email": email},
-        salt="blog.profile-email-change",
+        {"user_id": user.pk, "email": email, "requested_at": requested_at.isoformat()},
+        salt="blog.profile-email-change.v2",
         compress=True,
     )
     context = {

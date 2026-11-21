@@ -493,7 +493,7 @@ class PortableDataTests(TransactionTestCase):
 
     def test_export_media(self):
         with tempfile.TemporaryDirectory(dir=settings.BASE_DIR) as temporary:
-            with override_settings(MEDIA_ROOT=temporary):
+            with override_settings(MEDIA_ROOT=Path(temporary) / "media"):
                 payload = BytesIO()
                 Image.new("RGB", (2, 2), "white").save(payload, format="PNG")
                 site = SiteConfiguration.objects.create(
@@ -509,9 +509,11 @@ class PortableDataTests(TransactionTestCase):
                 )
                 archive = Path(temporary) / "blog-export.zip"
 
+                with self.assertRaises(CommandError):
+                    call_command("export_blog", str(Path(settings.MEDIA_ROOT) / "public.zip"), stdout=StringIO())
+                with self.assertRaises(CommandError):
+                    call_command("import_blog", str(Path(settings.MEDIA_ROOT) / "public.zip"), stdout=StringIO())
                 call_command("export_blog", str(archive), stdout=StringIO())
-                # overwriting an archive below MEDIA_ROOT must not embed the
-                # previous ZIP as another media file
                 call_command("export_blog", str(archive), stdout=StringIO())
                 with zipfile.ZipFile(archive) as exported:
                     manifest = json.loads(exported.read("manifest.json"))

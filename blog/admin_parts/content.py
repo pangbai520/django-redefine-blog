@@ -167,7 +167,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
         )
         return format_html('<span class="{}">{}</span>', css_class, label)
 
-    @admin.action(description=_("Publish selected articles"))
+    @admin.action(permissions=["change"], description=_("Publish selected articles"))
     def publish_articles(self, request, queryset):
         updated = queryset.update(is_published=True)
         from ..cache_utils import invalidate_content_caches
@@ -186,7 +186,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             % {"count": updated},
         )
 
-    @admin.action(description=_("Move selected articles to drafts"))
+    @admin.action(permissions=["change"], description=_("Move selected articles to drafts"))
     def unpublish_articles(self, request, queryset):
         updated = queryset.update(is_published=False)
         from ..cache_utils import invalidate_content_caches
@@ -205,7 +205,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             % {"count": updated},
         )
 
-    @admin.action(description=_("Enable comments on selected articles"))
+    @admin.action(permissions=["change"], description=_("Enable comments on selected articles"))
     def enable_comments(self, request, queryset):
         updated = queryset.update(show_comment=True)
         self.message_user(
@@ -218,7 +218,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             % {"count": updated},
         )
 
-    @admin.action(description=_("Disable comments on selected articles"))
+    @admin.action(permissions=["change"], description=_("Disable comments on selected articles"))
     def disable_comments(self, request, queryset):
         updated = queryset.update(show_comment=False)
         self.message_user(
@@ -231,12 +231,12 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             % {"count": updated},
         )
 
-    @admin.action(description=_("Enable ratings on selected articles"))
+    @admin.action(permissions=["change"], description=_("Enable ratings on selected articles"))
     def enable_reactions(self, request, queryset):
         queryset.update(show_reaction=True)
         self.message_user(request, _("Enabled"))
 
-    @admin.action(description=_("Disable ratings on selected articles"))
+    @admin.action(permissions=["change"], description=_("Disable ratings on selected articles"))
     def disable_reactions(self, request, queryset):
         queryset.update(show_reaction=False)
         self.message_user(request, _("Disabled"))
@@ -290,6 +290,7 @@ class EditorImageAdmin(admin.ModelAdmin):
             "uploader", "folder"
         ).annotate(
             admin_ref_count=models.Count("refs", distinct=True),
+            admin_lease_count=models.Count("leases", distinct=True),
         )
 
     @admin.display(description=_("preview"))
@@ -321,7 +322,7 @@ class EditorImageAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("Delete"))
     def delete_button(self, obj):
-        if getattr(obj, "admin_ref_count", 0):
+        if getattr(obj, "admin_ref_count", 0) or getattr(obj, "admin_lease_count", 0):
             return _("In use")
         return format_html(
             '<a class="button deletelink" href="{}">{}</a>',
@@ -335,9 +336,19 @@ class EditorImageAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         if obj is None:
             return False
-        from blog.services.editor_images import image_referenced
+        from blog.services.editor_images import image_used
 
-        return super().has_delete_permission(request, obj) and not image_referenced(obj)
+        return super().has_delete_permission(request, obj) and not image_used(obj)
+
+    def delete_model(self, request, obj):
+        from django.core.exceptions import PermissionDenied
+        from django.db import transaction
+
+        with transaction.atomic():
+            locked = EditorImage.objects.select_for_update().get(pk=obj.pk)
+            if not self.has_delete_permission(request, locked):
+                raise PermissionDenied
+            super().delete_model(request, locked)
 
 
 @admin.register(EditorImageFolder)

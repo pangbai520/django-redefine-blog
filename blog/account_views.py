@@ -17,6 +17,7 @@ from django.contrib.auth.forms import (
 )
 from django.contrib.auth.views import PasswordResetView
 from django.core import signing
+from django.db import IntegrityError
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -25,6 +26,7 @@ from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import (
@@ -125,7 +127,7 @@ def _create_user(request, form, site):
     )
     if not site.comment_require_email_verification:
         return user
-    PendingRegistration.objects.create(user=user)
+    PendingRegistration.objects.create(user=user, activation_allowed=True)
     try:
         send_verify(request, user)
     except Exception:
@@ -142,7 +144,7 @@ def _resend_verify(request, username, password):
         is_active=False,
         is_staff=False,
         is_superuser=False,
-        pending_registration__isnull=False,
+        pending_registration__activation_allowed=True,
     ).first()
     if not user or not user.check_password(password):
         return None
@@ -221,6 +223,7 @@ def _uid_value(uidb64):
         return None
 
 
+@never_cache
 @require_http_methods(["GET", "POST"])
 def verify(request, uidb64, token):
     user_id = _uid_value(uidb64)
@@ -236,11 +239,11 @@ def verify(request, uidb64, token):
             request,
             "comments/verify_done.html",
             {
-                "already_verified": bool(user and user.is_active),
+                "already_verified": False,
                 "token_valid": token_valid,
-                "email": user.email if user else "",
+                "email": user.email if token_valid else "",
             },
-            status=200 if token_valid or (user and user.is_active) else 400,
+            status=200 if token_valid else 400,
         )
 
     with transaction.atomic():
@@ -270,8 +273,8 @@ def verify(request, uidb64, token):
     return render(
         request,
         "comments/verify_done.html",
-        {"already_verified": bool(user and user.is_active)},
-        status=200 if user and user.is_active else 400,
+        {"already_verified": False},
+        status=400,
     )
 
 
@@ -507,17 +510,16 @@ def profile(request):
                     update_fields=("pending_email", "pending_email_requested_at")
                 )
                 try:
-                    send_email_change(request, request.user, requested_email)
+                    send_email_change(request, request.user, requested_email, profile_record.pending_email_requested_at)
                 except Exception:
                     logger.exception(
                         "Failed to send email-change confirmation for user %s",
                         request.user.pk,
                     )
-                    profile_record.pending_email = ""
-                    profile_record.pending_email_requested_at = None
-                    profile_record.save(
-                        update_fields=("pending_email", "pending_email_requested_at")
-                    )
+                    UserProfile.objects.filter(
+                        pk=profile_record.pk, pending_email=requested_email,
+                        pending_email_requested_at=profile_record.pending_email_requested_at,
+                    ).update(pending_email="", pending_email_requested_at=None)
                     email_form.add_error(
                         "email",
                         _(
@@ -604,47 +606,43 @@ def profile_password_redirect(request):
     return redirect(target + "#profile-password")
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 def profile_email_confirm(request, token):
+    valid = False
     verified = False
     try:
         payload = signing.loads(
-            token,
-            salt="blog.profile-email-change",
+            token, salt="blog.profile-email-change.v2",
             max_age=settings.PROFILE_EMAIL_CHANGE_MAX_AGE,
         )
-        user = User.objects.get(pk=payload["user_id"], is_active=True)
-        profile_record = UserProfile.objects.get(user=user)
-        pending_email = str(payload["email"]).strip().lower()
-        if (
-            pending_email
-            and profile_record.pending_email.casefold() == pending_email.casefold()
-            and not User.objects.filter(email__iexact=pending_email)
-            .exclude(pk=user.pk)
-            .exists()
-        ):
-            with transaction.atomic():
-                user.email = pending_email
-                user.save(update_fields=("email",))
+        with transaction.atomic():
+            users = User.objects
+            profiles = UserProfile.objects
+            if request.method == "POST":
+                users = users.select_for_update()
+                profiles = profiles.select_for_update()
+            user = users.get(pk=payload["user_id"], is_active=True)
+            profile_record = profiles.get(user=user)
+            email = profile_record.pending_email
+            requested_at = profile_record.pending_email_requested_at
+            valid = bool(email and requested_at and email.casefold() == payload["email"].casefold()
+                         and requested_at.isoformat() == payload["requested_at"])
+            if valid and request.method == "POST":
+                if User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
+                    valid = False
+                else:
+                    user.email = email
+                    user.save(update_fields=("email",))
+                    verified = True
                 profile_record.pending_email = ""
                 profile_record.pending_email_requested_at = None
-                profile_record.save(
-                    update_fields=("pending_email", "pending_email_requested_at")
-                )
-            verified = True
-    except (
-        signing.BadSignature,
-        signing.SignatureExpired,
-        KeyError,
-        TypeError,
-        ValueError,
-        User.DoesNotExist,
-        UserProfile.DoesNotExist,
-    ):
-        pass
-    return render(
-        request,
-        "comments/profile_email_confirm.html",
-        {"verified": verified},
-        status=200 if verified else 400,
-    )
+                profile_record.save(update_fields=("pending_email", "pending_email_requested_at"))
+    except (signing.BadSignature, IntegrityError, KeyError, TypeError, ValueError,
+            User.DoesNotExist, UserProfile.DoesNotExist):
+        valid = verified = False
+    response = render(request, "comments/profile_email_confirm.html",
+                      {"confirmed_link": valid, "verified": verified},
+                      status=200 if valid else 400)
+    response["Cache-Control"] = "no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    return response

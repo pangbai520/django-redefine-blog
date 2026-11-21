@@ -19,7 +19,7 @@ from blog.models import (
 )
 from blog.services.html_safety import clean_html
 from blog.services.editor_images import (
-    image_referenced,
+    image_used,
     lease_image,
     release_draft,
     store_image,
@@ -213,6 +213,7 @@ def editor_image_list(request):
         queryset = queryset.filter(original_name__icontains=search)
     total = queryset.count()
     images = []
+    can_delete = request.user.has_perm("blog.delete_editorimage")
     for image in queryset[offset : offset + page_size]:
         images.append(
             {
@@ -225,7 +226,7 @@ def editor_image_list(request):
                 "created": image.created_at.isoformat(),
                 "ref_count": image.ref_count,
                 "folder_id": image.folder_id,
-                "deletable": image.ref_count == 0,
+                "deletable": can_delete and not image.ref_count and not image.lease_count,
                 "delete_url": reverse("mdeditor_image_delete", args=(image.pk,)),
                 "move_url": reverse("mdeditor_image_move", args=(image.pk,)),
             }
@@ -252,7 +253,7 @@ def editor_image_list(request):
 
 @require_POST
 def image_folder_create(request):
-    if not _can_edit(request.user):
+    if not _can_edit(request.user) or not request.user.has_perm("blog.add_editorimagefolder"):
         return JsonResponse({"detail": str(_("Permission denied."))}, status=403)
     name = _folder_name(request.POST.get("name"))
     if not name or len(name) > 100:
@@ -283,7 +284,7 @@ def image_folder_create(request):
 
 @require_POST
 def image_folder_rename(request, folder_id):
-    if not _can_edit(request.user):
+    if not _can_edit(request.user) or not request.user.has_perm("blog.change_editorimagefolder"):
         return JsonResponse({"detail": str(_("Permission denied."))}, status=403)
     name = _folder_name(request.POST.get("name"))
     if not name or len(name) > 100:
@@ -312,7 +313,7 @@ def image_folder_rename(request, folder_id):
 
 @require_POST
 def image_folder_delete(request, folder_id):
-    if not _can_edit(request.user):
+    if not _can_edit(request.user) or not request.user.has_perm("blog.delete_editorimagefolder"):
         return JsonResponse({"detail": str(_("Permission denied."))}, status=403)
     folder = EditorImageFolder.objects.filter(pk=folder_id).first()
     if folder is None:
@@ -323,7 +324,7 @@ def image_folder_delete(request, folder_id):
 
 @require_POST
 def editor_image_move(request, image_id):
-    if not _can_edit(request.user):
+    if not _can_edit(request.user) or not request.user.has_perm("blog.change_editorimage"):
         return JsonResponse({"detail": str(_("Permission denied."))}, status=403)
     folder_id = request.POST.get("folder_id", "").strip()
     folder = None
@@ -342,17 +343,18 @@ def editor_image_move(request, image_id):
 
 @require_POST
 def editor_image_delete(request, image_id):
-    if not _can_edit(request.user):
+    if not _can_edit(request.user) or not request.user.has_perm("blog.delete_editorimage"):
         return JsonResponse({"detail": str(_("Permission denied."))}, status=403)
-    image = EditorImage.objects.filter(pk=image_id).first()
-    if image is None:
-        return JsonResponse({"detail": str(_("Image not found."))}, status=404)
-    if image_referenced(image):
-        return JsonResponse(
-            {"detail": str(_("This image is still used by published content."))},
-            status=409,
-        )
-    image.delete()
+    with transaction.atomic():
+        image = EditorImage.objects.select_for_update().filter(pk=image_id).first()
+        if image is None:
+            return JsonResponse({"detail": str(_("Image not found."))}, status=404)
+        if image_used(image):
+            return JsonResponse(
+                {"detail": str(_("In use"))},
+                status=409,
+            )
+        image.delete()
     return JsonResponse({"deleted": True})
 
 

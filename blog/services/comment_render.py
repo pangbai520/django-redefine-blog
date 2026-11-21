@@ -46,7 +46,11 @@ class CommentSanitizer(HTMLParser):
     @staticmethod
     def safe_url(value):
         value = (value or "").strip()
-        parsed = urlparse(value)
+        try:
+            parsed = urlparse(value)
+            _ = parsed.port
+        except ValueError:
+            return ""
         if value.startswith("/") and not value.startswith("//"):
             return value
         if parsed.scheme.lower() in {"http", "https"} and parsed.netloc:

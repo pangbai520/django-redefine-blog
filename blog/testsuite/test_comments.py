@@ -768,7 +768,7 @@ class InternalCommentTests(TestCase):
         user = User.objects.create_user(
             "pending", password="A-strong-password-123", is_active=False
         )
-        PendingRegistration.objects.create(user=user)
+        PendingRegistration.objects.create(user=user, activation_allowed=True)
         response = self.client.post(
             reverse("comment_login"),
             {"username": "pending", "password": "A-strong-password-123"},

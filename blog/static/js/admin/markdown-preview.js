@@ -1,12 +1,12 @@
 (function () {
   "use strict";
 
-  let markdownEngine = null;
   const states = new WeakMap();
-  const localDelay = 80;
   const serverDelay = 650;
 
   function csrfToken() {
+    const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
+    if (token) return token;
     const name = "csrftoken=";
     const cookie = document.cookie
       .split(";")
@@ -41,7 +41,6 @@
         content: null,
         controller: null,
         host: null,
-        localTimer: null,
         requestNumber: 0,
         shell: null,
         timer: null,
@@ -109,6 +108,10 @@
           element.removeAttribute(attribute.name);
         }
       });
+      if (element.tagName === "IFRAME") {
+        element.setAttribute("sandbox", "");
+        element.setAttribute("referrerpolicy", "no-referrer");
+      }
       if (element.tagName === "A") {
         element.classList.add("link");
         element.setAttribute("target", "_blank");
@@ -130,38 +133,6 @@
       image.removeAttribute("lazyload");
     });
     return template.innerHTML;
-  }
-
-  function localMarkdown(editor) {
-    const editormd = markdownEngine || window.editormd;
-    const settings = editor.settings || {};
-    if (!editormd?.$marked || !editormd.markedRenderer) return "";
-
-    const rendererOptions = {
-      toc: settings.toc,
-      tocm: settings.tocm,
-      tocStartLevel: settings.tocStartLevel,
-      taskList: settings.taskList,
-      emoji: settings.emoji,
-      tex: settings.tex,
-      pageBreak: settings.pageBreak,
-      atLink: settings.atLink,
-      emailLink: settings.emailLink,
-      flowChart: false,
-      sequenceDiagram: false,
-      previewCodeHighlight: false,
-    };
-    const options = {
-      renderer: editormd.markedRenderer([], rendererOptions),
-      gfm: settings.gfm !== false,
-      tables: true,
-      breaks: true,
-      pedantic: false,
-      sanitize: false,
-      smartLists: true,
-      smartypants: true,
-    };
-    return sanitizePreviewHtml(editormd.$marked(editorContent(editor), options));
   }
 
   function createPreview(editor, state) {
@@ -245,21 +216,12 @@
   function render(editor, mode, immediate) {
     if (!editor) return;
     const state = stateFor(editor);
-    window.clearTimeout(state.localTimer);
-    if (immediate) {
-      updatePreview(editor, state, localMarkdown(editor));
-    } else {
-      state.localTimer = window.setTimeout(function () {
-        updatePreview(editor, state, localMarkdown(editor));
-      }, localDelay);
-    }
-
     state.controller?.abort();
     window.clearTimeout(state.timer);
     const requestNumber = ++state.requestNumber;
     state.timer = window.setTimeout(
       () => requestServerPreview(editor, mode || "article", state, requestNumber),
-      serverDelay,
+      immediate ? 0 : serverDelay,
     );
   }
 
@@ -310,7 +272,14 @@
     const editorFactory = window.editormd;
     if (typeof editorFactory !== "function") return false;
     if (editorFactory.redefinePreviewHook) return true;
-    markdownEngine = editorFactory;
+    // Editor.md calls save() before onload and on every change. Keep its
+    // textarea in sync without rendering untrusted Markdown into the admin DOM.
+    const nativeSave = editorFactory.fn.save;
+    editorFactory.fn.save = function () {
+      if (!this.settings.redefineServerPreview) return nativeSave.apply(this, arguments);
+      this.cm?.save();
+      return this;
+    };
 
     const wrappedEditor = function (id, options) {
       const settings = options || {};
@@ -320,6 +289,8 @@
       const wrapper = document.getElementById(id);
 
       wrapper?.classList.add("redefine-live-preview-host");
+      settings.redefineServerPreview = true;
+      settings.htmlDecode = false;
       settings.syncScrolling = false;
       settings.onload = function () {
         originalLoad?.apply(this, arguments);

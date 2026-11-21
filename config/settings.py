@@ -94,6 +94,9 @@ if bool(GITHUB_OAUTH_CLIENT_ID) != bool(GITHUB_OAUTH_CLIENT_SECRET):
     raise ImproperlyConfigured(
         "The GitHub OAuth client ID and secret must be set together."
     )
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_ADAPTER = "blog.account_adapters.ClosedLocalSignupAdapter"
+SOCIALACCOUNT_ADAPTER = "blog.account_adapters.SiteSocialAccountAdapter"
 GITHUB_OAUTH_ENABLED = bool(GITHUB_OAUTH_CLIENT_ID)
 if GITHUB_OAUTH_ENABLED:
     try:
