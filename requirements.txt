@@ -1,10 +1,10 @@
-Django==6.0.10
-Markdown==3.10
-Pygments==2.20.0
+Django==6.1.4
+Markdown==3.11.4
+Pygments==2.21.0
 Pillow==13.0.0
 py-ip2region==3.0.6
-django-admin-sortable2==2.3
+django-admin-sortable2==2.4
 django-autoslug==1.9.9
 django-cleanup==9.0.0
 django-mdeditor==0.1.20
-nh3==0.3.7
+nh3==0.3.8
