@@ -220,7 +220,12 @@ def robots_txt(request):
 def archives(request, _page=None):
     # order archives strictly by date, because home-page sticky ordering can
     # otherwise split one year into several sections
-    articles_qs = ArticleModel.objects.published().order_by("-created_at", "title")
+    articles_qs = (
+        ArticleModel.objects.published()
+        .prefetch_related(None)
+        .only("title", "slug", "created_at")
+        .order_by("-created_at", "title", "pk")
+    )
 
     site = SiteConfiguration.get_config()
     standalone_page = _page or _standalone_page(

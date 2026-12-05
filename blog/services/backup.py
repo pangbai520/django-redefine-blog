@@ -17,6 +17,11 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from django.db.models.signals import post_delete
 
+from blog.cache_utils import invalidate_content_caches
+from blog.models import TrafficTotal
+from blog.services.owner import OWNER_CACHE_KEY
+from blog.services.traffic import TRAFFIC_CACHE_KEY, seed_legacy_totals
+
 from .media_storage import (
     is_local,
     local_name,
@@ -204,6 +209,14 @@ def _swap_media(staged_root, media_root, previous_root):
     return had_previous
 
 
+def _load_fixture(fixture, replace):
+    if replace:
+        _clear_data()
+    call_command("loaddata", str(fixture), verbosity=0)
+    if not TrafficTotal.objects.exists():
+        seed_legacy_totals()
+
+
 def _rollback_media(media_root, previous_root, had_previous):
     if media_root.exists():
         shutil.rmtree(media_root)
@@ -249,9 +262,7 @@ def import_archive(input_path, replace=False):
             had_previous_media = False
             try:
                 with _suspend_cleanup(), transaction.atomic():
-                    if replace:
-                        _clear_data()
-                    call_command("loaddata", str(fixture), verbosity=0)
+                    _load_fixture(fixture, replace)
                     had_previous_media = _swap_media(
                         staged_media, media_root, previous_media
                     )
@@ -269,9 +280,7 @@ def import_archive(input_path, replace=False):
                     temporary_root / "storage-rollback",
                 )
                 with _suspend_cleanup(), transaction.atomic():
-                    if replace:
-                        _clear_data()
-                    call_command("loaddata", str(fixture), verbosity=0)
+                    _load_fixture(fixture, replace)
             except Exception:
                 rollback_storage(changes, default_storage)
                 raise
@@ -279,8 +288,10 @@ def import_archive(input_path, replace=False):
         (
             "actived_site_config",
             "site_stats_counts",
-            "site_traffic",
+            TRAFFIC_CACHE_KEY,
+            OWNER_CACHE_KEY,
             "total_word_count",
         )
     )
+    invalidate_content_caches()
     return manifest

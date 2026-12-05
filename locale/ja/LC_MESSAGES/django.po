@@ -970,10 +970,10 @@ msgid "Active"
 msgstr "Active"
 
 msgid "Active configuration"
-msgstr "Active configuration"
+msgstr "有効な設定"
 
 msgid "Add article"
-msgstr "Add article"
+msgstr "記事を書く"
 
 msgid "Add site configuration"
 msgstr "Add site configuration"
@@ -1265,7 +1265,7 @@ msgid "Draft"
 msgstr "Draft"
 
 msgid "Drafts"
-msgstr "Drafts"
+msgstr "下書き"
 
 msgid "Edit site configuration"
 msgstr "Edit site configuration"
@@ -1635,7 +1635,7 @@ msgid "Pending profile review"
 msgstr "Pending profile review"
 
 msgid "Pending review"
-msgstr "Pending review"
+msgstr "承認待ち"
 
 msgid "Personal website"
 msgstr "Personal website"
@@ -1671,7 +1671,7 @@ msgid "Publish selected articles"
 msgstr "Publish selected articles"
 
 msgid "Published"
-msgstr "Published"
+msgstr "公開済み"
 
 msgid "Published %(count)d article."
 msgstr "Published %(count)d article."
@@ -1680,7 +1680,7 @@ msgid "Published %(count)d articles."
 msgstr "Published %(count)d articles."
 
 msgid "Quick actions"
-msgstr "Quick actions"
+msgstr "よく使う操作"
 
 msgid "Reactions (JSON array)"
 msgstr "Reactions (JSON array)"
@@ -1734,7 +1734,7 @@ msgid "Reverse"
 msgstr "Reverse"
 
 msgid "Review comments"
-msgstr "Review comments"
+msgstr "コメントを確認"
 
 msgid "Review pending"
 msgstr "Review pending"
@@ -1896,7 +1896,7 @@ msgid "Site name"
 msgstr "Site name"
 
 msgid "Site overview"
-msgstr "Site overview"
+msgstr "サイトの概要"
 
 msgid "Site subtitle"
 msgstr "Site subtitle"
@@ -2038,7 +2038,7 @@ msgid "Visit the site"
 msgstr "サイトを開く"
 
 msgid "Visits today"
-msgstr "Visits today"
+msgstr "今日のアクセス"
 
 msgid "We could not send a new verification email. Please try again later."
 msgstr "We could not send a new verification email. Please try again later."
@@ -2531,11 +2531,18 @@ msgstr "記事の評価を有効化"
 msgid "Article rating emoji pack"
 msgstr "記事評価用絵文字パック"
 
-msgid "Show Waline-style ratings below articles. Individual articles can disable them."
+msgid ""
+"Show Waline-style ratings below articles. Individual articles can disable "
+"them."
 msgstr "記事の下に Waline 形式の評価を表示します。記事ごとに無効化できます。"
 
-msgid "Choose an existing comment emoji pack, such as Bilibili. Then assign rating slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use Waline's default Tieba rating icons."
-msgstr "Bilibili など既存の絵文字パックを選び、使用する絵文字に評価位置 1〜9 を割り当てます。空欄の場合は Waline 標準の Tieba アイコンを使用します。"
+msgid ""
+"Choose an existing comment emoji pack, such as Bilibili. Then assign rating "
+"slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use "
+"Waline's default Tieba rating icons."
+msgstr ""
+"Bilibili など既存の絵文字パックを選び、使用する絵文字に評価位置 1〜9 を割り当てます。空欄の場合は Waline 標準の Tieba "
+"アイコンを使用します。"
 
 msgid "Enable ratings on selected articles"
 msgstr "選択した記事の評価を有効化"
@@ -2570,8 +2577,12 @@ msgstr "スキーム、パス、ポート、ワイルドカードを含まない
 msgid "allowed path prefix"
 msgstr "許可するパスの接頭辞"
 
-msgid "Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a directory or /player.html for one endpoint."
-msgstr "このパス上の HTTPS iframe URL のみ許可されます。ディレクトリには /embed/、単一のエンドポイントには /player.html を指定してください。"
+msgid ""
+"Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a "
+"directory or /player.html for one endpoint."
+msgstr ""
+"このパス上の HTTPS iframe URL のみ許可されます。ディレクトリには /embed/、単一のエンドポイントには /player.html "
+"を指定してください。"
 
 msgid "trusted embed provider"
 msgstr "信頼済み埋め込み元"
@@ -2591,14 +2602,16 @@ msgstr "有効"
 msgid "An unsaved article draft from %(time)s was found. Restore it?"
 msgstr "%(time)s に保存された未保存の記事下書きがあります。復元しますか？"
 
-msgid "Draft restored. Select local files such as the cover again before saving."
+msgid ""
+"Draft restored. Select local files such as the cover again before saving."
 msgstr "下書きを復元しました。保存前にカバー画像などのローカルファイルを選び直してください。"
 
 msgid "Audio file"
 msgstr "音声ファイル"
 
 #, python-format
-msgid "Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
+msgid ""
+"Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
 msgstr "最大 %(size)s MB の MP3、FLAC、M4A、AAC、OGG、OPUS、WAV ファイルをアップロードします。"
 
 #, python-format
@@ -2613,6 +2626,7 @@ msgstr "未設定の場合はプレーヤーのデフォルト色を使用しま
 
 msgid "Use default colour"
 msgstr "デフォルト色を使用"
+
 msgid "Human verification is temporarily unavailable. Please try again later."
 msgstr "人間による認証を一時的に利用できません。しばらくしてからもう一度お試しください。"
 
@@ -2665,13 +2679,17 @@ msgstr "コメントに「いいね」が付きました"
 msgid "View comment"
 msgstr "コメントを見る"
 
-msgid "You received this email because comment notifications are enabled for your account."
+msgid ""
+"You received this email because comment notifications are enabled for your "
+"account."
 msgstr "アカウントでコメント通知が有効になっているため、このメールをお送りしています。"
 
 msgid "Comments per load"
 msgstr "1回に読み込むコメント数"
 
-msgid "Number of top-level comment threads loaded initially and each time visitors choose Load more."
+msgid ""
+"Number of top-level comment threads loaded initially and each time visitors "
+"choose Load more."
 msgstr "初回および訪問者が「さらに読み込む」を選択するたびに読み込む最上位コメントスレッドの数。"
 
 msgid "Name"
@@ -2695,7 +2713,9 @@ msgstr "絵文字を選択"
 msgid "Current selection"
 msgstr "現在の選択"
 
-msgid "No enabled emoji pack contains selectable emojis. Add or enable a comment emoji pack first."
+msgid ""
+"No enabled emoji pack contains selectable emojis. Add or enable a comment "
+"emoji pack first."
 msgstr "有効な絵文字パックに選択可能な絵文字がありません。先にコメント絵文字パックを追加または有効化してください。"
 
 msgid "Rating position"
@@ -2704,5 +2724,73 @@ msgstr "評価位置"
 msgid "Select a valid emoji."
 msgstr "有効な絵文字を選択してください。"
 
-msgid "Show Waline-style ratings below articles. Choose the exact icons in Article rating emojis; individual articles can disable ratings."
+msgid ""
+"Show Waline-style ratings below articles. Choose the exact icons in Article "
+"rating emojis; individual articles can disable ratings."
 msgstr "記事の下にWaline風の評価を表示します。「記事評価絵文字」で使用するアイコンを選択できます。記事ごとに評価を無効にすることもできます。"
+
+msgid "Add short post"
+msgstr "ひとことを投稿"
+
+msgid "Add standalone page"
+msgstr "独立ページを追加"
+
+msgid "Appearance and site settings"
+msgstr "外観とサイト設定"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "Configuration sections"
+msgstr "設定セクション"
+
+msgid "Daily creation"
+msgstr "日々の執筆"
+
+msgid "Django Redefine Admin"
+msgstr "Django Redefine 管理"
+
+msgid "Django Redefine Administration"
+msgstr "Django Redefine 管理画面"
+
+msgid "Filter navigation items"
+msgstr "ナビゲーション項目を絞り込む"
+
+msgid "Interaction and comments"
+msgstr "交流とコメント"
+
+msgid "No matching settings."
+msgstr "一致する設定はありません。"
+
+msgid "Other models"
+msgstr "その他のモデル"
+
+msgid "Search configuration"
+msgstr "設定を検索"
+
+msgid "Search settings, fields, or help text…"
+msgstr "設定・項目・ヘルプを検索…"
+
+msgid "Sections and page content"
+msgstr "セクションとページの内容"
+
+msgid "Security, statistics and permissions"
+msgstr "セキュリティ・統計・権限"
+
+msgid "Sidebar"
+msgstr "サイドバー"
+
+msgid "Site appearance"
+msgstr "サイトの外観"
+
+msgid "Start typing to filter…"
+msgstr "入力して絞り込む…"
+
+msgid "System details and audit"
+msgstr "システム明細と監査"
+
+msgid "Toggle navigation"
+msgstr "ナビゲーションを切り替え"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "表示または編集できる項目はありません。"

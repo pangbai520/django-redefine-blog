@@ -5,14 +5,14 @@ from django.utils import timezone, translation
 from django.db.models import Count, Q
 from django.urls import reverse
 from .cache_utils import published_cache_timeout
+from .services.owner import owner_identity
+from .services.traffic import TRAFFIC_CACHE_KEY, lifetime_totals
 from .models import (
     ArticleModel,
     Category,
     SiteConfiguration,
     StandalonePage,
     Tag,
-    TrafficModel,
-    UserProfile,
 )
 
 CACHE_KEY = "actived_site_config"
@@ -102,17 +102,7 @@ def site_configuration_processor(request):
     }
     comment_config = site.comment_options
     required_keys = required_comment_keys.get(site.comment_system, ())
-    owner_profile = (
-        UserProfile.objects.filter(user__is_superuser=True, user__is_active=True)
-        .select_related("user")
-        .order_by("user__date_joined", "user_id")
-        .first()
-    )
-    blog_author_name = site.site_author
-    blog_author_avatar = None
-    if owner_profile:
-        blog_author_name = owner_profile.display_name.strip() or site.site_author
-        blog_author_avatar = owner_profile.avatar or None
+    owner_name, owner_avatar = owner_identity()
 
     standalone_cache_key = f"standalone-page-types:{site.pk}"
     enabled_standalone_pages = cache.get(standalone_cache_key)
@@ -127,8 +117,8 @@ def site_configuration_processor(request):
     return {
         "site": site,
         "enabled_standalone_pages": set(enabled_standalone_pages),
-        "blog_author_name": blog_author_name,
-        "blog_author_avatar": blog_author_avatar,
+        "blog_author_name": owner_name or site.site_author,
+        "blog_author_avatar": owner_avatar,
         "total_words": total_words,
         "comment_system_configured": bool(
             site.comment_enabled
@@ -145,7 +135,7 @@ def site_configuration_processor(request):
 
 def site_stats_processor(request):
     _CACHE_TIMEOUT = 10 * 60  # Ten minutes.
-    data = cache.get_many(["site_stats_counts", "site_traffic"])
+    data = cache.get_many(["site_stats_counts", TRAFFIC_CACHE_KEY])
     stats = data.get("site_stats_counts")
 
     if stats is None:
@@ -181,16 +171,11 @@ def site_stats_processor(request):
             published_cache_timeout(_CACHE_TIMEOUT),
         )
 
-    traffic = data.get("site_traffic")
+    traffic = data.get(TRAFFIC_CACHE_KEY)
 
     if traffic is None:
-        site_pv = TrafficModel.objects.count()
-        site_uv = TrafficModel.objects.values("ip").distinct().count()
-        traffic = {
-            "site_pv": site_pv,
-            "site_uv": site_uv,
-        }
-        cache.set("site_traffic", traffic, _CACHE_TIMEOUT)
+        traffic = lifetime_totals()
+        cache.set(TRAFFIC_CACHE_KEY, traffic, _CACHE_TIMEOUT)
 
     return {
         **stats,

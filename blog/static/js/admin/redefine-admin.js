@@ -34,66 +34,60 @@
     return (value || "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
   }
 
-  function translate(message) {
-    return typeof window.gettext === "function" ? window.gettext(message) : message;
-  }
-
   function installConfigurationSearch() {
-    if (!document.body.classList.contains("model-siteconfiguration") || !document.body.classList.contains("change-form")) return;
-
-    var form = document.querySelector("#content-main form");
-    var firstFieldset = form && form.querySelector("fieldset.module");
-    if (!form || !firstFieldset || form.querySelector(".redefine-config-search")) return;
-
-    var toolbar = document.createElement("div");
-    toolbar.className = "redefine-config-search";
-    var searchLabel = translate("Search settings, fields, or help text…");
-    toolbar.innerHTML = '<input type="search" autocomplete="off"><button type="button"></button>';
-    toolbar.querySelector("input").placeholder = searchLabel;
-    toolbar.querySelector("input").setAttribute("aria-label", translate("Search configuration"));
-    toolbar.querySelector("button").textContent = translate("Clear");
-    firstFieldset.before(toolbar);
-
-    var empty = document.createElement("p");
-    empty.className = "redefine-search-empty";
-    empty.hidden = true;
-    empty.textContent = translate("No matching settings.");
-    toolbar.after(empty);
-
+    var tools = document.querySelector(".redefine-config-tools");
+    if (!tools) return;
+    var form = tools.closest("form");
+    var toolbar = tools.querySelector(".redefine-config-search");
+    var empty = tools.querySelector(".redefine-search-empty");
     var input = toolbar.querySelector("input");
-    var fieldsets = Array.from(form.querySelectorAll("fieldset.module"));
+    var sections = Array.from(tools.querySelectorAll(".redefine-config-sections a")).map(function (link) {
+      var fieldset = document.getElementById(link.hash.slice(1)).closest("fieldset");
+      var details = fieldset.querySelector(":scope > details");
+      var rows = Array.from(fieldset.querySelectorAll(":scope > .form-row, :scope > details > .form-row"));
+      if (details && fieldset.querySelector(".errorlist")) details.open = true;
+      link.addEventListener("click", function () {
+        if (details) details.open = true;
+      });
+      return { link: link, fieldset: fieldset, details: details, rows: rows, inline: link.hasAttribute("data-inline-section") };
+    });
+    var searching = false;
+    toolbar.hidden = false;
 
     function filterConfiguration() {
       var query = normalize(input.value);
       var visibleFieldsets = 0;
 
-      fieldsets.forEach(function (fieldset) {
-        var heading = normalize((fieldset.querySelector("h2, summary") || {}).textContent);
-        var headingMatches = query && heading.indexOf(query) !== -1;
-        var rows = Array.from(fieldset.querySelectorAll(":scope > .form-row, :scope > details > .form-row"));
+      sections.forEach(function (section) {
+        var heading = section.inline ? section.fieldset.textContent : section.link.textContent;
+        var headingMatches = query && normalize(heading).includes(query);
         var visibleRows = 0;
-
-        rows.forEach(function (row) {
+        section.rows.forEach(function (row) {
           var providerHidden = row.dataset.commentProviderHidden === "true";
-          var values = Array.from(row.querySelectorAll("input, textarea, select")).map(function (field) {
-            if (field.tagName === "SELECT" && field.selectedOptions.length) return field.selectedOptions[0].textContent;
-            return field.value;
-          }).join(" ");
-          var searchable = normalize(row.textContent + " " + values);
-          var matches = !providerHidden && (!query || headingMatches || searchable.indexOf(query) !== -1);
+          var matches = !query || headingMatches;
+          if (!providerHidden && !matches) {
+            var values = Array.from(row.querySelectorAll("input, textarea, select")).map(function (field) {
+              if (field.tagName === "SELECT" && field.selectedOptions.length) return field.selectedOptions[0].textContent;
+              return field.value;
+            }).join(" ");
+            matches = normalize(row.textContent + " " + values).includes(query);
+          }
+          matches = !providerHidden && matches;
           row.hidden = !matches;
           if (matches) visibleRows += 1;
         });
 
         var visible = !query || headingMatches || visibleRows > 0;
-        fieldset.hidden = !visible;
-        if (visible) {
-          visibleFieldsets += 1;
-          var details = fieldset.querySelector("details");
-          if (query && details) details.open = true;
+        section.fieldset.hidden = section.link.hidden = !visible;
+        if (visible) visibleFieldsets += 1;
+        if (section.details) {
+          if (query && !searching) section.wasOpen = section.details.open;
+          if (query && visible) section.details.open = true;
+          if (!query && searching) section.details.open = section.wasOpen;
         }
       });
 
+      searching = Boolean(query);
       empty.hidden = visibleFieldsets !== 0;
     }
 
@@ -104,6 +98,14 @@
       filterConfiguration();
       input.focus();
     });
+    form.addEventListener("invalid", function (event) {
+      if (searching) {
+        input.value = "";
+        filterConfiguration();
+      }
+      var details = event.target.closest("fieldset.module > details");
+      if (details) details.open = true;
+    }, true);
 
     document.addEventListener("keydown", function (event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === "k") {
@@ -113,6 +115,51 @@
     });
   }
 
+  function installNavigationSearch() {
+    var filter = document.getElementById("nav-filter");
+    if (!filter) return;
+    var toggle = document.getElementById("toggle-nav-sidebar");
+    var main = document.getElementById("main");
+    var mobile = window.matchMedia("(max-width: 767px)");
+    var groups = Array.from(document.querySelectorAll(".redefine-nav-group"));
+    var searching = false;
+
+    function updateExpanded() {
+      var openClass = mobile.matches ? "redefine-mobile-nav-open" : "shifted";
+      toggle.setAttribute("aria-expanded", String(main.classList.contains(openClass)));
+    }
+
+    toggle.addEventListener("click", function (event) {
+      if (mobile.matches) {
+        // Keep the mobile menu independent of Django's saved desktop preference.
+        event.stopImmediatePropagation();
+        main.classList.toggle("redefine-mobile-nav-open");
+        updateExpanded();
+      }
+    }, true);
+    toggle.addEventListener("click", updateExpanded);
+    mobile.addEventListener("change", updateExpanded);
+    updateExpanded();
+
+    function revealMatches() {
+      var query = normalize(filter.value);
+      groups.forEach(function (group) {
+        if (query && !searching) group.dataset.wasOpen = String(group.open);
+        var matches = Array.from(group.querySelectorAll("tr")).some(function (row) {
+          return row.style.display !== "none";
+        });
+        group.hidden = Boolean(query) && !matches;
+        if (query) group.open = matches;
+        if (!query && searching) group.open = group.dataset.wasOpen === "true";
+      });
+      searching = Boolean(query);
+    }
+    ["input", "change", "keyup"].forEach(function (event) {
+      filter.addEventListener(event, revealMatches);
+    });
+    revealMatches();
+  }
+
   function installGlobalSearchShortcut() {
     if (document.querySelector(".redefine-config-search")) return;
     document.addEventListener("keydown", function (event) {
@@ -120,6 +167,10 @@
       var target = document.querySelector("#nav-filter, #searchbar");
       if (!target) return;
       event.preventDefault();
+      var nav = target.closest("#nav-sidebar");
+      if (nav && (nav.getClientRects().length === 0 || getComputedStyle(nav).visibility === "hidden")) {
+        document.getElementById("toggle-nav-sidebar").click();
+      }
       target.focus();
     });
   }
@@ -136,6 +187,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     installConfigurationSearch();
+    installNavigationSearch();
     installGlobalSearchShortcut();
     installCollapsibleFilters();
   });

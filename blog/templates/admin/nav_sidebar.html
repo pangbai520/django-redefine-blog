@@ -1,0 +1,20 @@
+{% load i18n admin_dashboard %}
+{% admin_groups as groups %}
+<button type="button" class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}" aria-controls="nav-sidebar"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+    <input type="search" id="nav-filter" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
+    {% for group in groups %}
+    <details class="redefine-nav-group" data-admin-group="{{ group.key }}"{% if group.sidebar_open %} open{% endif %}>
+        <summary>{{ group.label }}</summary>
+        <table>
+            {% for model in group.models %}
+            <tr{% if model.current %} class="current-model"{% endif %}>
+                <th scope="row">
+                    {% if model.navigation_url %}<a href="{{ model.navigation_url }}"{% if model.current %} aria-current="true"{% endif %}>{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+                </th>
+            </tr>
+            {% endfor %}
+        </table>
+    </details>
+    {% endfor %}
+</nav>

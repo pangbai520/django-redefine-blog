@@ -25,8 +25,8 @@ from ..models import (
 )
 from .forms import SafeImageUploadAdminMixin
 
-admin.site.site_header = "Django Redefine Administration"
-admin.site.site_title = "Django Redefine Admin"
+admin.site.site_header = _("Django Redefine Administration")
+admin.site.site_title = _("Django Redefine Admin")
 admin.site.index_title = _("Administration")
 admin.site.site_url = "/"
 
@@ -382,6 +382,7 @@ class MenuLinkTranslationInline(admin.TabularInline):
 class FontInline(admin.TabularInline):
     model = Font
     extra = 0
+    classes = ("collapse",)
     can_delete = True
     fields = ("type", "enabled", "family", "url")
 
@@ -411,6 +412,7 @@ class SiteConfigurationAdmin(
     admin.ModelAdmin,
 ):
     form = SiteConfigurationForm
+    change_form_template = "admin/blog/siteconfiguration/change_form.html"
 
     class Media:
         js = ("js/admin/comment-config.js",)

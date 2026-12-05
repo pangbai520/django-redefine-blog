@@ -3,6 +3,7 @@ from django.dispatch import receiver
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.utils import OperationalError, ProgrammingError
 from django.utils import timezone
 
@@ -31,6 +32,8 @@ from .models import (
     UserProfile,
 )
 from .services.images import clean_field
+from .services.owner import OWNER_CACHE_KEY
+from .services.traffic import TRAFFIC_CACHE_KEY
 
 OWNER_BADGE_TRANSLATIONS = {
     "en": "Blogger",
@@ -299,9 +302,11 @@ def touch_menu(sender, instance, **kwargs):
         invalidate_content_caches()
 
 
-@receiver([post_save, post_delete], sender=TrafficModel)
+@receiver(post_save, sender=TrafficModel)
 def clear_traffic_cache(sender, instance, **kwargs):
-    cache.delete("site_traffic")
+    # Invalidate immediately for callers in this transaction and again at commit.
+    cache.delete(TRAFFIC_CACHE_KEY)
+    transaction.on_commit(lambda: cache.delete(TRAFFIC_CACHE_KEY), using=kwargs["using"])
 
 
 def grant_owner_badge(user, config=None):
@@ -346,12 +351,27 @@ def sync_user(sender, instance, **kwargs):
         invalidate_content_caches()
 
 
+@receiver([post_save, post_delete], sender=get_user_model())
 @receiver([post_save, post_delete], sender=UserProfile)
 def invalidate_owner(sender, instance, **kwargs):
-    if instance.user.is_superuser:
-        from .cache_utils import invalidate_content_caches
+    from .cache_utils import bump_cache_version
 
-        invalidate_content_caches()
+    fields = kwargs.get("update_fields")
+    relevant = (
+        {"display_name", "avatar", "user", "user_id"}
+        if sender is UserProfile
+        else {"is_active", "is_superuser", "date_joined"}
+    )
+    if fields is not None and relevant.isdisjoint(fields):
+        return
+
+    def clear_owner():
+        cache.delete(OWNER_CACHE_KEY)
+        bump_cache_version("content")
+
+    if sender is UserProfile and not kwargs.get("raw"):
+        bump_cache_version("content")
+    transaction.on_commit(clear_owner, using=kwargs["using"])
 
 
 @receiver(post_save, sender=CommentBadge)

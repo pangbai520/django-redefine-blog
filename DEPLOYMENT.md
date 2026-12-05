@@ -33,6 +33,18 @@ implicit TLS on port 465 can use `blog.email_backend.SMTPSSLBackend` with
 
 ## Install and update
 
+Use one worker with LocMemCache or configure `CACHE_BACKEND=redis` and
+`CACHE_URL` to share cache invalidation, hourly PV deduplication and
+cache-backed rate limits across workers. Production WSGI warns if it is
+using LocMemCache. The Docker image starts three Gunicorn workers by default.
+
+Stop older workers before migrating to persistent traffic totals. The
+migration counts the detail still in the database. Portable backups include
+cumulative totals by default, and `--include-traffic` also keeps recent
+detail. Restoring a pre-migration backup rebuilds totals from any detail it
+contains. UV counts distinct network address digests over time. Multiple
+visitors can share one address, and a visitor's address can change.
+
 Create a virtual environment in the project directory and install the
 production requirements:
 

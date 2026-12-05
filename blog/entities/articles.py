@@ -22,11 +22,11 @@ from mdeditor.fields import MDTextField
 
 from core.markdown.extensions import get_extensions
 from blog.services.html_safety import clean_html, embed_provider_signature
+from blog.services.owner import owner_identity
 from blog.utils.unicode_slugify import unicode_slugify
 from blog.utils.word_counter import reading_time_counter, word_counter
 from blog.validators import validate_theme_image
 
-from .accounts import UserProfile
 from .site import SiteConfiguration
 
 
@@ -378,20 +378,8 @@ class ArticleModel(models.Model):
             licence_type = SiteConfiguration.get_config().copyright_type
 
         if licence_type == "all_rights_reserved":
-            owner_profile = (
-                UserProfile.objects.filter(
-                    user__is_superuser=True,
-                    user__is_active=True,
-                )
-                .select_related("user")
-                .order_by("user__date_joined", "user_id")
-                .first()
-            )
-            author = (
-                owner_profile.display_name.strip()
-                if owner_profile and owner_profile.display_name.strip()
-                else SiteConfiguration.get_config().site_author
-            )
+            author, _avatar = owner_identity()
+            author = author or SiteConfiguration.get_config().site_author
             return format_html(
                 gettext("All Rights Reserved &#169; {author}"), author=author
             )

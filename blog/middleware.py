@@ -9,6 +9,7 @@ from django.middleware.locale import LocaleMiddleware
 from django.utils import timezone, translation
 from django.utils.cache import patch_vary_headers
 from .models import TrafficModel, UserProfile
+from .services.traffic import store_visit
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +109,13 @@ def record_request_traffic(request, *, require_browser_navigation=None):
     try:
         if not cache.add(dedupe_key, True, 60 * 60):
             return False
-        TrafficModel.objects.create(path=path, ip=client_ip, user_agent=ua[:255])
+        store_visit(path, client_ip, ua[:255])
+    except Exception:
+        cache.delete(dedupe_key)
+        logger.exception("Failed to record traffic")
+        return False
+
+    try:
         cleanup_key = "blog:traffic:retention-cleanup"
         if cache.add(cleanup_key, True, 60 * 60):
             retention_days = max(int(settings.TRAFFIC_RETENTION_DAYS), 1)
@@ -122,11 +129,10 @@ def record_request_traffic(request, *, require_browser_navigation=None):
                 TrafficModel.objects.filter(pk__in=expired_ids).delete()
             if len(expired_ids) < 1000:
                 cache.set(cleanup_key, True, 24 * 60 * 60)
-        return True
     except Exception:
-        cache.delete(dedupe_key)
-        logger.exception("Failed to record traffic for %s", path)
-        return False
+        # The visit is already committed. Preserve its deduplication key.
+        logger.exception("Failed to prune traffic detail")
+    return True
 
 
 class RegionLocaleMiddleware(LocaleMiddleware):

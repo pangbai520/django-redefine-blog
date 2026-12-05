@@ -948,1127 +948,1114 @@ msgid "Status"
 msgstr "狀態"
 
 msgid "2 columns"
-msgstr "2 columns"
+msgstr "兩列"
 
 msgid "3 columns"
-msgstr "3 columns"
+msgstr "三列"
 
 msgid ""
 "A new verification email was sent. Please check your inbox before signing "
 "in."
-msgstr ""
-"A new verification email was sent. Please check your inbox before signing "
-"in."
+msgstr "新的驗證郵件已發送，請先查收郵件再登錄。"
 
 msgid "APlayer"
 msgstr "APlayer"
 
 msgid "APlayer layout"
-msgstr "APlayer layout"
+msgstr "APlayer 布局"
 
 msgid "Active"
-msgstr "Active"
+msgstr "啟用"
 
 msgid "Active configuration"
-msgstr "Active configuration"
+msgstr "目前啟用的設定"
 
 msgid "Add article"
-msgstr "Add article"
+msgstr "撰寫文章"
 
 msgid "Add site configuration"
-msgstr "Add site configuration"
+msgstr "添加網站設定"
 
 msgid "Additional footer text"
-msgstr "Additional footer text"
+msgstr "附加頁腳文字"
 
 msgid "Administration"
-msgstr "Administration"
+msgstr "管理后臺"
 
 msgid "Advanced APlayer options"
-msgstr "Advanced APlayer options"
+msgstr "APlayer 高級選項"
 
 msgid "Advanced settings"
-msgstr "Advanced settings"
+msgstr "高級設置"
 
 msgid "All rights reserved"
-msgstr "All rights reserved"
+msgstr "保留所有權利"
 
 msgid "Allow comment likes"
-msgstr "Allow comment likes"
+msgstr "允許留言點贊"
 
 msgid "Allow comment-account registration"
-msgstr "Allow comment-account registration"
+msgstr "允許注冊留言帳號"
 
 msgid "Allow guest comments"
-msgstr "Allow guest comments"
+msgstr "允許訪客留言"
 
 msgid "Apply Pangu spacing"
-msgstr "Apply Pangu spacing"
+msgstr "應用盤古之白"
 
 msgid "Approve new comments automatically"
-msgstr "Approve new comments automatically"
+msgstr "自動通過新留言"
 
 msgid "Approve selected comments"
-msgstr "Approve selected comments"
+msgstr "通過所選留言"
 
 msgid "Approve selected profile changes"
-msgstr "Approve selected profile changes"
+msgstr "通過所選資料變更"
 
 msgid "Approved %(count)d profile change."
-msgstr "Approved %(count)d profile change."
+msgstr "已批準 %(count)d 項資料變更。"
 
 msgid "Approved %(count)d profile changes."
-msgstr "Approved %(count)d profile changes."
+msgstr "已批準 %(count)d 項資料變更。"
 
 msgid "Article"
-msgstr "Article"
+msgstr "文章"
 
 msgid "Article date format"
-msgstr "Article date format"
+msgstr "文章日期格式"
 
 msgid "Article display"
-msgstr "Article display"
+msgstr "文章顯示"
 
 msgid "Article image alignment"
-msgstr "Article image alignment"
+msgstr "文章圖片對齊方式"
 
 msgid "Article title alignment"
-msgstr "Article title alignment"
+msgstr "文章標題對齊方式"
 
 msgid "Articles"
-msgstr "Articles"
+msgstr "文章"
 
 msgid "Audio track"
-msgstr "Audio track"
+msgstr "音訊曲目"
 
 msgid "Audio tracks"
-msgstr "Audio tracks"
+msgstr "音訊曲目"
 
 msgid "Author level thresholds"
-msgstr "Author level thresholds"
+msgstr "作者等級閾值"
 
 msgid "Automatic excerpt length"
-msgstr "Automatic excerpt length"
+msgstr "自動摘要長度"
 
 msgid "Banner subtitle size"
-msgstr "Banner subtitle size"
+msgstr "橫幅副標題大小"
 
 msgid "Banner text line height"
-msgstr "Banner text line height"
+msgstr "橫幅文字行高"
 
 msgid "Banner title size"
-msgstr "Banner title size"
+msgstr "橫幅標題大小"
 
 msgid "Blocked"
-msgstr "Blocked"
+msgstr "已封禁"
 
 msgid "Blocked IP address"
-msgstr "Blocked IP address"
+msgstr "已封禁 IP 地址"
 
 msgid "Blocked IP addresses"
-msgstr "Blocked IP addresses"
+msgstr "已封禁 IP 地址"
 
 msgid "Blog content"
-msgstr "Blog content"
+msgstr "博客內容"
 
 msgid "Blur"
-msgstr "Blur"
+msgstr "模糊"
 
 msgid "Bookmark"
-msgstr "Bookmark"
+msgstr "書簽"
 
 msgid "Bookmark categories"
-msgstr "Bookmark categories"
+msgstr "書簽分類"
 
 msgid "Bookmark category"
-msgstr "Bookmark category"
+msgstr "書簽分類"
 
 msgid "Bottom"
-msgstr "Bottom"
+msgstr "底部"
 
 msgid "Built-in comments"
-msgstr "Built-in comments"
+msgstr "內置留言"
 
 msgid "Calculate author level automatically"
-msgstr "Calculate author level automatically"
+msgstr "自動計算作者等級"
 
 msgid "Category limit on article cards"
-msgstr "Category limit on article cards"
+msgstr "文章卡片分類數量上限"
 
 msgid "Center"
-msgstr "Center"
+msgstr "居中"
 
 msgid "Centered"
-msgstr "Centered"
+msgstr "居中"
 
 msgid "Choose a comment provider when comments are enabled."
-msgstr "Choose a comment provider when comments are enabled."
+msgstr "啟用留言後，請選擇留言服務。"
 
 msgid "Choose a provider and complete its settings when comments are enabled."
-msgstr ""
-"Choose a provider and complete its settings when comments are enabled."
+msgstr "啟用留言后，請選擇服務并填寫相關設置。"
 
 msgid "Client ID"
-msgstr "Client ID"
+msgstr "用戶端 ID"
 
 msgid "Client secret"
-msgstr "Client secret"
+msgstr "用戶端密鑰"
 
 msgid "Client version"
-msgstr "Client version"
+msgstr "用戶端版本"
 
 msgid "Code block frame style"
-msgstr "Code block frame style"
+msgstr "代碼塊邊框樣式"
 
 msgid "Code blocks and table of contents"
-msgstr "Code blocks and table of contents"
+msgstr "代碼塊與目錄"
 
 msgid "Code injected before the closing body tag"
-msgstr "Code injected before the closing body tag"
+msgstr "注入 body 結束標簽前的代碼"
 
 msgid "Code injected into the page head"
-msgstr "Code injected into the page head"
+msgstr "注入頁面 head 的代碼"
 
 msgid "Colour"
-msgstr "Colour"
+msgstr "顏色"
 
 msgid "Colour override"
-msgstr "Colour override"
+msgstr "覆蓋顏色"
 
 msgid "Colours and preloader"
-msgstr "Colours and preloader"
+msgstr "顏色與加載動畫"
 
 msgid "Comment GIF provider"
-msgstr "Comment GIF provider"
+msgstr "留言 GIF 來源"
 
 msgid "Comment GIF providers"
-msgstr "Comment GIF providers"
+msgstr "留言 GIF 來源"
 
 msgid "Comment badge"
-msgstr "Comment badge"
+msgstr "留言徽章"
 
 msgid "Comment badge assignment"
-msgstr "Comment badge assignment"
+msgstr "留言徽章分配"
 
 msgid "Comment badge assignments"
-msgstr "Comment badge assignments"
+msgstr "留言徽章分配"
 
 msgid "Comment badges"
-msgstr "Comment badges"
+msgstr "留言徽章"
 
 msgid "Comment box position"
-msgstr "Comment box position"
+msgstr "留言框位置"
 
 msgid "Comment emoji"
-msgstr "Comment emoji"
+msgstr "留言表情"
 
 msgid "Comment emoji pack"
-msgstr "Comment emoji pack"
+msgstr "留言表情包"
 
 msgid "Comment emoji packs"
-msgstr "Comment emoji packs"
+msgstr "留言表情包"
 
 msgid "Comment emojis"
-msgstr "Comment emojis"
+msgstr "留言表情"
 
 msgid "Comment like"
-msgstr "Comment like"
+msgstr "留言點贊"
 
 msgid "Comment likes"
-msgstr "Comment likes"
+msgstr "留言點贊"
 
 msgid "Comment notification"
-msgstr "Comment notification"
+msgstr "留言通知"
 
 msgid "Comment notifications"
-msgstr "Comment notifications"
+msgstr "留言通知"
 
 msgid "Comment provider"
-msgstr "Comment provider"
+msgstr "留言系統"
 
 msgid "Configuration"
-msgstr "Configuration"
+msgstr "設定"
 
 msgid "Configuration name"
-msgstr "Configuration name"
+msgstr "設定名稱"
 
 msgid "Confirm that you want to activate this account: %(email)s"
-msgstr "Confirm that you want to activate this account: %(email)s"
+msgstr "確認您要激活此帳號：%(email)s"
 
 msgid "Current avatar"
-msgstr "Current avatar"
+msgstr "當前頭像"
 
 msgid "Custom navigation labels"
-msgstr "Custom navigation labels"
+msgstr "自訂導覽標籤"
 
 msgid "Dark"
-msgstr "Dark"
+msgstr "深色"
 
 msgid "Dark-mode banner image"
-msgstr "Dark-mode banner image"
+msgstr "深色模式橫幅圖片"
 
 msgid "Dark-mode banner text colour"
-msgstr "Dark-mode banner text colour"
+msgstr "深色模式橫幅文字顏色"
 
 msgid "Dark-mode syntax theme"
-msgstr "Dark-mode syntax theme"
+msgstr "深色模式代碼高亮主題"
 
 msgid "Default"
-msgstr "Default"
+msgstr "默認"
 
 msgid "Default article licence"
-msgstr "Default article licence"
+msgstr "默認文章許可協議"
 
 msgid "Default colour mode"
-msgstr "Default colour mode"
+msgstr "默認顏色模式"
 
 msgid "Default social preview description"
-msgstr "Default social preview description"
+msgstr "默認社交分享描述"
 
 msgid "Default social preview image"
-msgstr "Default social preview image"
+msgstr "默認社交分享圖片"
 
 msgid "Delay before deleting"
-msgstr "Delay before deleting"
+msgstr "刪除前延遲"
 
 msgid "Deleting speed"
-msgstr "Deleting speed"
+msgstr "刪除速度"
 
 msgid "Deployment region"
-msgstr "Deployment region"
+msgstr "部署地區"
 
 msgid "Disable comments on selected articles"
-msgstr "Disable comments on selected articles"
+msgstr "為所選文章禁用留言"
 
 msgid "Disable this to choose a colour for this assignment only."
-msgstr "Disable this to choose a colour for this assignment only."
+msgstr "關閉後即可為這次指派單獨選擇色彩。"
 
 msgid "Disable this to choose a custom badge colour."
-msgstr "Disable this to choose a custom badge colour."
+msgstr "關閉後即可自訂徽章色彩。"
 
 msgid "Disabled"
-msgstr "Disabled"
+msgstr "已禁用"
 
 msgid "Disabled comments on %(count)d article."
-msgstr "Disabled comments on %(count)d article."
+msgstr "已關閉 %(count)d 篇文章的留言。"
 
 msgid "Disabled comments on %(count)d articles."
-msgstr "Disabled comments on %(count)d articles."
+msgstr "已關閉 %(count)d 篇文章的留言。"
 
 msgid "Discussion category"
-msgstr "Discussion category"
+msgstr "討論分類"
 
 msgid "Discussion category ID"
-msgstr "Discussion category ID"
+msgstr "討論分類 ID"
 
 msgid "Draft"
-msgstr "Draft"
+msgstr "草稿"
 
 msgid "Drafts"
-msgstr "Drafts"
+msgstr "草稿"
 
 msgid "Edit site configuration"
-msgstr "Edit site configuration"
+msgstr "編輯網站設定"
 
 msgid "Emoji URLs (JSON array)"
-msgstr "Emoji URLs (JSON array)"
+msgstr "表情網址（JSON 陣列）"
 
 msgid "Enable APlayer"
-msgstr "Enable APlayer"
+msgstr "啟用 APlayer"
 
 msgid "Enable GIF picker"
-msgstr "Enable GIF picker"
+msgstr "啟用 GIF 選擇器"
 
 msgid "Enable Google Analytics"
-msgstr "Enable Google Analytics"
+msgstr "啟用 Google Analytics"
 
 msgid "Enable Mermaid diagrams"
-msgstr "Enable Mermaid diagrams"
+msgstr "啟用 Mermaid 圖表"
 
 msgid "Enable Open Graph metadata"
-msgstr "Enable Open Graph metadata"
+msgstr "啟用 Open Graph 元數據"
 
 msgid "Enable RSS feed"
-msgstr "Enable RSS feed"
+msgstr "啟用 RSS 訂閱"
 
 msgid "Enable bookmarks page"
-msgstr "Enable bookmarks page"
+msgstr "啟用書簽頁面"
 
 msgid "Enable comments"
-msgstr "Enable comments"
+msgstr "啟用留言"
 
 msgid "Enable comments on selected articles"
-msgstr "Enable comments on selected articles"
+msgstr "為所選文章啟用留言"
 
 msgid "Enable custom code injection"
-msgstr "Enable custom code injection"
+msgstr "啟用自定義代碼注入"
 
 msgid "Enable emoji picker"
-msgstr "Enable emoji picker"
+msgstr "啟用表情選擇器"
 
 msgid "Enable essays page"
-msgstr "Enable essays page"
+msgstr "啟用說說頁面"
 
 msgid "Enable friend-links page"
-msgstr "Enable friend-links page"
+msgstr "啟用友情鏈接頁面"
 
 msgid "Enable home banner"
-msgstr "Enable home banner"
+msgstr "啟用首頁橫幅"
 
 msgid "Enable home subtitle"
-msgstr "Enable home subtitle"
+msgstr "啟用首頁副標題"
 
 msgid "Enable masonry gallery"
-msgstr "Enable masonry gallery"
+msgstr "啟用瀑布流相冊"
 
 msgid "Enable page preloader"
-msgstr "Enable page preloader"
+msgstr "啟用頁面加載動畫"
 
 msgid "Enable page transitions"
-msgstr "Enable page transitions"
+msgstr "啟用頁面切換動畫"
 
 msgid "Enable reactions"
-msgstr "Enable reactions"
+msgstr "啟用文章評價"
 
 msgid "Enable related articles"
-msgstr "Enable related articles"
+msgstr "啟用相關文章"
 
 msgid "Enable sidebar"
-msgstr "Enable sidebar"
+msgstr "啟用側邊欄"
 
 msgid "Enable spoiler masking"
-msgstr "Enable spoiler masking"
+msgstr "啟用劇透遮罩"
 
 msgid "Enable table of contents"
-msgstr "Enable table of contents"
+msgstr "啟用文章目錄"
 
 msgid ""
 "Enable the player here and manage songs on the Audio tracks page. Use the "
 "JSON field only for advanced APlayer options."
-msgstr ""
-"Enable the player here and manage songs on the Audio tracks page. Use the "
-"JSON field only for advanced APlayer options."
+msgstr "在此啟用播放器，在音訊曲目頁面管理歌曲。JSON 欄位僅用于 APlayer 高級選項。"
 
 msgid "Enable visitor counters"
-msgstr "Enable visitor counters"
+msgstr "啟用訪問統計"
 
 msgid "Enabled"
-msgstr "Enabled"
+msgstr "已啟用"
 
 msgid "Enabled comments on %(count)d article."
-msgstr "Enabled comments on %(count)d article."
+msgstr "已開啟 %(count)d 篇文章的留言。"
 
 msgid "Enabled comments on %(count)d articles."
-msgstr "Enabled comments on %(count)d articles."
+msgstr "已開啟 %(count)d 篇文章的留言。"
 
 msgid "Enter a JSON list of paths that should not show recommendations."
-msgstr "Enter a JSON list of paths that should not show recommendations."
+msgstr "輸入不顯示推薦的路徑清單（JSON 格式）。"
 
 msgid "Enter a colour in #RGB or #RRGGBB format."
-msgstr "Enter a colour in #RGB or #RRGGBB format."
+msgstr "請輸入 #RGB 或 #RRGGBB 格式的色彩。"
 
 msgid "Enter a valid JSON array."
-msgstr "Enter a valid JSON array."
+msgstr "請輸入有效的 JSON 陣列。"
 
 msgid "Enter a value between %(minimum)s and %(maximum)s."
-msgstr "Enter a value between %(minimum)s and %(maximum)s."
+msgstr "請輸入 %(minimum)s 至 %(maximum)s 之間的值。"
 
 msgid "Enter a value from 0 to 100."
-msgstr "Enter a value from 0 to 100."
+msgstr "請輸入 0 到 100 之間的值。"
 
 msgid "Essay"
-msgstr "Essay"
+msgstr "說說"
 
 msgid "Expand side tools automatically"
-msgstr "Expand side tools automatically"
+msgstr "自動展開側邊工具"
 
 msgid "Expand table of contents"
-msgstr "Expand table of contents"
+msgstr "展開全部目錄項"
 
 msgid "Extensions"
-msgstr "Extensions"
+msgstr "擴展"
 
 msgid "External RSS feed URL"
-msgstr "External RSS feed URL"
+msgstr "外部 RSS 地址"
 
 msgid "First sidebar panel"
-msgstr "First sidebar panel"
+msgstr "側邊欄首個面板"
 
 msgid "Fixed"
-msgstr "Fixed"
+msgstr "固定"
 
 msgid "Fixed bottom player"
-msgstr "Fixed bottom player"
+msgstr "底部固定播放器"
 
 msgid "Follow primary colour"
-msgstr "Follow primary colour"
+msgstr "跟隨主題色"
 
 msgid "Font"
-msgstr "Font"
+msgstr "字體"
 
 msgid "Font Awesome"
 msgstr "Font Awesome"
 
 msgid "Fonts"
-msgstr "Fonts"
+msgstr "字體"
 
 msgid "Footer icon HTML"
-msgstr "Footer icon HTML"
+msgstr "頁腳圖標 HTML"
 
 msgid "Friend link"
-msgstr "Friend link"
+msgstr "友情鏈接"
 
 msgid "Friend links"
-msgstr "Friend links"
+msgstr "友情鏈接"
 
 msgid "Friend-link categories"
-msgstr "Friend-link categories"
+msgstr "友鏈分類"
 
 msgid "Friend-link category"
-msgstr "Friend-link category"
+msgstr "友鏈分類"
 
 msgid "Friend-link columns"
-msgstr "Friend-link columns"
+msgstr "友情鏈接列數"
 
 msgid "Google Analytics measurement ID"
-msgstr "Google Analytics measurement ID"
+msgstr "Google Analytics 衡量 ID"
 
 msgid "Hide navigation bar while scrolling"
-msgstr "Hide navigation bar while scrolling"
+msgstr "滾動時隱藏導航欄"
 
 msgid "Hitokoto API URL"
-msgstr "Hitokoto API URL"
+msgstr "一言 API 地址"
 
 msgid "Home banner"
-msgstr "Home banner"
+msgstr "首頁橫幅"
 
 msgid "Home banner style"
-msgstr "Home banner style"
+msgstr "首頁橫幅樣式"
 
 msgid "Home banner title"
-msgstr "Home banner title"
+msgstr "首頁橫幅標題"
 
 msgid "Home subtitle"
-msgstr "Home subtitle"
+msgstr "首頁副標題"
 
 msgid "Hover scale effect"
-msgstr "Hover scale effect"
+msgstr "懸停縮放效果"
 
 msgid "Hover shadow"
-msgstr "Hover shadow"
+msgstr "懸停陰影"
 
 msgid "ICP registration URL"
-msgstr "ICP registration URL"
+msgstr "ICP備案鏈接"
 
 msgid "ICP registration number"
-msgstr "ICP registration number"
+msgstr "ICP備案號"
 
 msgid "Immediate"
-msgstr "Immediate"
+msgstr "立即載入"
 
 msgid "Inactive"
-msgstr "Inactive"
+msgstr "停用"
 
 msgid "Initial typing delay"
-msgstr "Initial typing delay"
+msgstr "開始輸入前延遲"
 
 msgid "Invalid username or password."
-msgstr "Invalid username or password."
+msgstr "使用者名或密碼錯誤。"
 
 msgid "Language-specific label"
-msgstr "Language-specific label"
+msgstr "特定語言的標籤"
 
 msgid "Lazy"
-msgstr "Lazy"
+msgstr "延遲載入"
 
 msgid "Lazy-load article images"
-msgstr "Lazy-load article images"
+msgstr "延遲加載文章圖片"
 
 msgid "Left"
-msgstr "Left"
+msgstr "左側"
 
 msgid "Light"
-msgstr "Light"
+msgstr "淺色"
 
 msgid "Light-mode banner image"
-msgstr "Light-mode banner image"
+msgstr "淺色模式橫幅圖片"
 
 msgid "Light-mode banner text colour"
-msgstr "Light-mode banner text colour"
+msgstr "淺色模式橫幅文字顏色"
 
 msgid "Light-mode syntax theme"
-msgstr "Light-mode syntax theme"
+msgstr "淺色模式代碼高亮主題"
 
 msgid "Likes"
-msgstr "Likes"
+msgstr "讚好"
 
 msgid "Load Font Awesome Duotone"
-msgstr "Load Font Awesome Duotone"
+msgstr "加載 Font Awesome Duotone"
 
 msgid "Load Font Awesome Light"
-msgstr "Load Font Awesome Light"
+msgstr "加載 Font Awesome Light"
 
 msgid "Load Font Awesome Sharp Solid"
-msgstr "Load Font Awesome Sharp Solid"
+msgstr "加載 Font Awesome Sharp Solid"
 
 msgid "Load Font Awesome Thin"
-msgstr "Load Font Awesome Thin"
+msgstr "加載 Font Awesome Thin"
 
 msgid "Loading strategy"
-msgstr "Loading strategy"
+msgstr "載入方式"
 
 msgid "Login security event"
-msgstr "Login security event"
+msgstr "登錄安全事件"
 
 msgid "Login security events"
-msgstr "Login security events"
+msgstr "登錄安全事件"
 
 msgid "Loop subtitle text"
-msgstr "Loop subtitle text"
+msgstr "循環副標題"
 
 msgid "Made %(count)d IP block permanent."
-msgstr "Made %(count)d IP block permanent."
+msgstr "已將 %(count)d 條 IP 封禁設為永久。"
 
 msgid "Made %(count)d IP blocks permanent."
-msgstr "Made %(count)d IP blocks permanent."
+msgstr "已將 %(count)d 條 IP 封禁設為永久。"
 
 msgid "Make selected blocks permanent"
-msgstr "Make selected blocks permanent"
+msgstr "將選中的封禁設為永久"
 
 msgid "Mark selected notifications as read"
-msgstr "Mark selected notifications as read"
+msgstr "將選取的通知標為已讀"
 
 msgid "Mark selected notifications as unread"
-msgstr "Mark selected notifications as unread"
+msgstr "將選取的通知標為未讀"
 
 msgid "Masonry image"
-msgstr "Masonry image"
+msgstr "瀑布流圖片"
 
 msgid "Masonry images"
-msgstr "Masonry images"
+msgstr "瀑布流圖片"
 
 msgid "Maximum heading depth"
-msgstr "Maximum heading depth"
+msgstr "目錄最大標題層級"
 
 msgid "Menu"
-msgstr "Menu"
+msgstr "菜單"
 
 msgid "Mini player"
-msgstr "Mini player"
+msgstr "迷你播放器"
 
 msgid "Mobile related-article limit"
-msgstr "Mobile related-article limit"
+msgstr "移動端相關文章數量"
 
 msgid "Move selected articles to drafts"
-msgstr "Move selected articles to drafts"
+msgstr "將所選文章移為草稿"
 
 msgid "Moved %(count)d article to drafts."
-msgstr "Moved %(count)d article to drafts."
+msgstr "已將 %(count)d 篇文章移至草稿。"
 
 msgid "Moved %(count)d articles to drafts."
-msgstr "Moved %(count)d articles to drafts."
+msgstr "已將 %(count)d 篇文章移至草稿。"
 
 msgid "Navigation and sidebar"
-msgstr "Navigation and sidebar"
+msgstr "導航欄與側邊欄"
 
 msgid "Navigation gradient end colour"
-msgstr "Navigation gradient end colour"
+msgstr "導航欄漸變結束色"
 
 msgid "Navigation gradient start colour"
-msgstr "Navigation gradient start colour"
+msgstr "導航欄漸變起始色"
 
 msgid "Navigation label translation"
-msgstr "Navigation label translation"
+msgstr "導航名稱翻譯"
 
 msgid "Navigation label translations"
-msgstr "Navigation label translations"
+msgstr "導航名稱翻譯"
 
 msgid "Navigation link"
-msgstr "Navigation link"
+msgstr "導航鏈接"
 
 msgid "Navigation links"
-msgstr "Navigation links"
+msgstr "導航鏈接"
 
 msgid "Navigation transparency"
-msgstr "Navigation transparency"
+msgstr "導航欄透明度"
 
 msgid "No avatar change"
-msgstr "No avatar change"
+msgstr "頭像未變更"
 
 msgid "Number table-of-contents entries"
-msgstr "Number table-of-contents entries"
+msgstr "顯示目錄編號"
 
 msgid "OAuth proxy URL"
-msgstr "OAuth proxy URL"
+msgstr "OAuth 代理網址"
 
 msgid "Only trusted administrators should add HTML or scripts here."
-msgstr "Only trusted administrators should add HTML or scripts here."
+msgstr "僅可信管理員可在此添加 HTML 或腳本。"
 
 msgid "Open table of contents by default"
-msgstr "Open table of contents by default"
+msgstr "默認打開目錄"
 
 msgid "Optional JSON object for advanced APlayer settings."
-msgstr "Optional JSON object for advanced APlayer settings."
+msgstr "可選的 APlayer 高級設置 JSON 對象。"
 
 msgid "Page mapping"
-msgstr "Page mapping"
+msgstr "頁面對應"
 
 msgid "Page title"
-msgstr "Page title"
+msgstr "頁面標題"
 
 msgid "Passwords do not match."
-msgstr "Passwords do not match."
+msgstr "兩次輸入的密碼不一致。"
 
 msgid "Pathname"
-msgstr "Pathname"
+msgstr "路徑名稱"
 
 msgid "Paths excluded from recommendations"
-msgstr "Paths excluded from recommendations"
+msgstr "不顯示推薦的路徑"
 
 msgid "Pending avatar"
-msgstr "Pending avatar"
+msgstr "待審核頭像"
 
 msgid "Pending email change"
-msgstr "Pending email change"
+msgstr "待確認郵箱變更"
 
 msgid "Pending profile review"
-msgstr "Pending profile review"
+msgstr "待審核資料"
 
 msgid "Pending review"
-msgstr "Pending review"
+msgstr "待審留言"
 
 msgid "Personal website"
-msgstr "Personal website"
+msgstr "個人網站"
 
 msgid "Pin selected comment"
-msgstr "Pin selected comment"
+msgstr "置頂所選留言"
 
 msgid "Pinned %(count)d comment."
-msgstr "Pinned %(count)d comment."
+msgstr "已置頂 %(count)d 條留言。"
 
 msgid "Pinned %(count)d comments."
-msgstr "Pinned %(count)d comments."
+msgstr "已置頂 %(count)d 條留言。"
 
 msgid "Preload search data"
-msgstr "Preload search data"
+msgstr "預加載搜索數據"
 
 msgid "Preloader message"
-msgstr "Preloader message"
+msgstr "加載動畫文字"
 
 msgid "Primary colour"
-msgstr "Primary colour"
+msgstr "主題色"
 
 msgid "Public domain"
-msgstr "Public domain"
+msgstr "公有領域"
 
 msgid "Public profile"
-msgstr "Public profile"
+msgstr "公開資料"
 
 msgid "Publication status"
-msgstr "Publication status"
+msgstr "發布狀態"
 
 msgid "Publish selected articles"
-msgstr "Publish selected articles"
+msgstr "發布所選文章"
 
 msgid "Published"
-msgstr "Published"
+msgstr "已發佈"
 
 msgid "Published %(count)d article."
-msgstr "Published %(count)d article."
+msgstr "已發布 %(count)d 篇文章。"
 
 msgid "Published %(count)d articles."
-msgstr "Published %(count)d articles."
+msgstr "已發布 %(count)d 篇文章。"
 
 msgid "Quick actions"
-msgstr "Quick actions"
+msgstr "常用工作台"
 
 msgid "Reactions (JSON array)"
-msgstr "Reactions (JSON array)"
+msgstr "文章評價（JSON 數組）"
 
 msgid "Reject selected profile changes"
-msgstr "Reject selected profile changes"
+msgstr "駁回所選資料變更"
 
 msgid "Rejected %(count)d profile change."
-msgstr "Rejected %(count)d profile change."
+msgstr "已拒絕 %(count)d 項資料變更。"
 
 msgid "Rejected %(count)d profile changes."
-msgstr "Rejected %(count)d profile changes."
+msgstr "已拒絕 %(count)d 項資料變更。"
 
 msgid "Related-article limit"
-msgstr "Related-article limit"
+msgstr "相關文章數量"
 
 msgid "Related-article placeholder image"
-msgstr "Related-article placeholder image"
+msgstr "相關文章占位圖"
 
 msgid "Related-articles title"
-msgstr "Related-articles title"
+msgstr "相關文章標題"
 
 msgid "Removed %(count)d IP block."
-msgstr "Removed %(count)d IP block."
+msgstr "已解除 %(count)d 條 IP 封禁。"
 
 msgid "Removed %(count)d IP blocks."
-msgstr "Removed %(count)d IP blocks."
+msgstr "已解除 %(count)d 條 IP 封禁。"
 
 msgid "Repository"
-msgstr "Repository"
+msgstr "儲存庫"
 
 msgid "Repository ID"
-msgstr "Repository ID"
+msgstr "儲存庫 ID"
 
 msgid "Repository name"
-msgstr "Repository name"
+msgstr "儲存庫名稱"
 
 msgid "Repository owner"
-msgstr "Repository owner"
+msgstr "儲存庫擁有者"
 
 msgid "Require email verification"
-msgstr "Require email verification"
+msgstr "要求驗證郵箱"
 
 msgid "Require sign-in to comment"
-msgstr "Require sign-in to comment"
+msgstr "留言前必須登錄"
 
 msgid "Return selected comments to review"
-msgstr "Return selected comments to review"
+msgstr "將所選留言退回審核"
 
 msgid "Reverse"
-msgstr "Reverse"
+msgstr "反向"
 
 msgid "Review comments"
-msgstr "Review comments"
+msgstr "審核留言"
 
 msgid "Review pending"
-msgstr "Review pending"
+msgstr "等待審核"
 
 msgid "Right"
-msgstr "Right"
+msgstr "右側"
 
 msgid "Rotate the settings icon"
-msgstr "Rotate the settings icon"
+msgstr "旋轉設置圖標"
 
 msgid "SEO, analytics, and footer"
-msgstr "SEO, analytics, and footer"
+msgstr "SEO、統計與頁腳"
 
 msgid "Saving…"
-msgstr "Saving…"
+msgstr "正在保存…"
 
 msgid "Search keywords"
-msgstr "Search keywords"
+msgstr "網站關鍵詞"
 
 msgid "Select exactly one configuration."
-msgstr "Select exactly one configuration."
+msgstr "請選擇一項設定。"
 
 msgid "Selected comments were approved."
-msgstr "Selected comments were approved."
+msgstr "已核准選取的留言。"
 
 msgid "Selected comments were returned to review."
-msgstr "Selected comments were returned to review."
+msgstr "已將選取的留言退回待審。"
 
 msgid "Selected comments were unpinned."
-msgstr "Selected comments were unpinned."
+msgstr "已取消選取留言的置頂。"
 
 msgid "Selected notifications were marked as read."
-msgstr "Selected notifications were marked as read."
+msgstr "已將選取的通知標為已讀。"
 
 msgid "Selected notifications were marked as unread."
-msgstr "Selected notifications were marked as unread."
+msgstr "已將選取的通知標為未讀。"
 
 msgid "Send comment email notifications"
-msgstr "Send comment email notifications"
+msgstr "發送留言郵件通知"
 
 msgid "Send discussion metadata"
-msgstr "Send discussion metadata"
+msgstr "傳送討論中繼資料"
 
 msgid "Sending reset email…"
-msgstr "Sending reset email…"
+msgstr "正在發送重置郵件…"
 
 msgid "Sending verification email…"
-msgstr "Sending verification email…"
+msgstr "正在發送驗證郵件…"
 
 msgid "Separate keywords with commas."
-msgstr "Separate keywords with commas."
+msgstr "使用英文逗號分隔關鍵詞。"
 
 msgid "Server URL"
-msgstr "Server URL"
+msgstr "伺服器網址"
 
 msgid "Show Hitokoto author"
-msgstr "Show Hitokoto author"
+msgstr "顯示一言作者"
 
 msgid "Show ICP registration"
-msgstr "Show ICP registration"
+msgstr "顯示 ICP 備案"
 
 msgid "Show article copyright notice"
-msgstr "Show article copyright notice"
+msgstr "顯示文章版權聲明"
 
 msgid "Show article image captions"
-msgstr "Show article image captions"
+msgstr "顯示文章圖片說明"
 
 msgid "Show article statistics"
-msgstr "Show article statistics"
+msgstr "顯示文章統計"
 
 msgid "Show article views"
-msgstr "Show article views"
+msgstr "顯示文章閱讀量"
 
 msgid "Show article word count"
-msgstr "Show article word count"
+msgstr "顯示文章字數"
 
 msgid "Show author level"
-msgstr "Show author level"
+msgstr "顯示作者等級"
 
 msgid "Show categories on article cards"
-msgstr "Show categories on article cards"
+msgstr "在文章卡片顯示分類"
 
 msgid "Show code copy button"
-msgstr "Show code copy button"
+msgstr "顯示代碼復制按鈕"
 
 msgid "Show estimated reading time"
-msgstr "Show estimated reading time"
+msgstr "顯示預計閱讀時間"
 
 msgid "Show external-link icons"
-msgstr "Show external-link icons"
+msgstr "顯示外鏈圖標"
 
 msgid "Show footer content statistics"
-msgstr "Show footer content statistics"
+msgstr "顯示頁腳內容統計"
 
 msgid "Show navigation search"
-msgstr "Show navigation search"
+msgstr "顯示導航搜索"
 
 msgid "Show reading percentage"
-msgstr "Show reading percentage"
+msgstr "顯示閱讀百分比"
 
 msgid "Show reading progress bar"
-msgstr "Show reading progress bar"
+msgstr "顯示閱讀進度條"
 
 msgid "Show sidebar on mobile"
-msgstr "Show sidebar on mobile"
+msgstr "在移動端顯示側邊欄"
 
 msgid "Show site uptime"
-msgstr "Show site uptime"
+msgstr "顯示網站運行時間"
 
 msgid "Show social links"
-msgstr "Show social links"
+msgstr "顯示社交鏈接"
 
 msgid "Show tags on article cards"
-msgstr "Show tags on article cards"
+msgstr "在文章卡片顯示標簽"
 
 msgid "Show total page views"
-msgstr "Show total page views"
+msgstr "顯示總訪問量"
 
 msgid "Show unique visitors"
-msgstr "Show unique visitors"
+msgstr "顯示訪客數"
 
 msgid "Sidebar announcement"
-msgstr "Sidebar announcement"
+msgstr "側邊欄公告"
 
 msgid "Sidebar position"
-msgstr "Sidebar position"
+msgstr "側邊欄位置"
 
 msgid "Simple"
-msgstr "Simple"
+msgstr "簡潔"
 
 msgid "Site author"
-msgstr "Site author"
+msgstr "網站作者"
 
 msgid "Site avatar"
-msgstr "Site avatar"
+msgstr "網站頭像"
 
 msgid "Site configuration"
-msgstr "Site configuration"
+msgstr "網站設定"
 
 msgid "Site configurations"
-msgstr "Site configurations"
+msgstr "網站設定"
 
 msgid "Site description"
-msgstr "Site description"
+msgstr "網站描述"
 
 msgid "Site favicon"
-msgstr "Site favicon"
+msgstr "網站圖標"
 
 msgid "Site identity"
-msgstr "Site identity"
+msgstr "網站標識"
 
 msgid "Site launch date"
-msgstr "Site launch date"
+msgstr "網站上線日期"
 
 msgid "Site logo"
-msgstr "Site logo"
+msgstr "網站 Logo"
 
 msgid "Site name"
-msgstr "Site name"
+msgstr "網站名稱"
 
 msgid "Site overview"
-msgstr "Site overview"
+msgstr "網站概覽"
 
 msgid "Site subtitle"
-msgstr "Site subtitle"
+msgstr "網站副標題"
 
 msgid ""
 "Skipped %(count)d duplicate selection because only one comment can be pinned"
 " per article."
-msgstr ""
-"Skipped %(count)d duplicate selection because only one comment can be pinned"
-" per article."
+msgstr "同一篇文章只能置頂一條留言，已跳過 %(count)d 個重復選擇。"
 
 msgid ""
 "Skipped %(count)d duplicate selections because only one comment can be "
 "pinned per article."
-msgstr ""
-"Skipped %(count)d duplicate selections because only one comment can be "
-"pinned per article."
+msgstr "同一篇文章只能置頂一條留言，已跳過 %(count)d 個重復選擇。"
 
 msgid "Social link layout"
-msgstr "Social link layout"
+msgstr "社交鏈接布局"
 
 msgid "Standalone pages"
-msgstr "Standalone pages"
+msgstr "獨立頁面"
 
 msgid "Static"
-msgstr "Static"
+msgstr "靜態"
 
 msgid "Subtitle text list"
-msgstr "Subtitle text list"
+msgstr "副標題文字列表"
 
 msgid "Tag cloud"
-msgstr "Tag cloud"
+msgstr "標簽云"
 
 msgid "Tag limit on article cards"
-msgstr "Tag limit on article cards"
+msgstr "文章卡片標簽數量上限"
 
 msgid "Tag page style"
-msgstr "Tag page style"
+msgstr "標簽頁樣式"
 
 msgid ""
 "The active configuration cannot be deleted, and at least one configuration "
 "must remain."
-msgstr ""
-"The active configuration cannot be deleted, and at least one configuration "
-"must remain."
+msgstr "無法刪除正在使用的設定，并且至少要保留一項設定。"
 
 msgid "The navigation gradient is independent of the primary colour."
-msgstr "The navigation gradient is independent of the primary colour."
+msgstr "導航欄漸變色獨立于網站主題色。"
 
 msgid "The selected configuration is now active."
-msgstr "The selected configuration is now active."
+msgstr "已啟用選取的設定。"
 
 msgid "This field is required for the selected comment provider."
-msgstr "This field is required for the selected comment provider."
+msgstr "所選留言服務必須填寫此項。"
 
 msgid "This username is already in use."
-msgstr "This username is already in use."
+msgstr "此使用者名已被使用。"
 
 msgid "This value must be a JSON %(type)s."
-msgstr "This value must be a JSON %(type)s."
+msgstr "此值必須是 JSON %(type)s。"
 
 msgid "This value must be a JSON array."
-msgstr "This value must be a JSON array."
+msgstr "此值必須是 JSON 陣列。"
 
 msgid "Top"
-msgstr "Top"
+msgstr "頂部"
 
 msgid "Turnstile site key"
-msgstr "Turnstile site key"
+msgstr "Turnstile 網站金鑰"
 
 msgid "Typing speed"
-msgstr "Typing speed"
+msgstr "打字速度"
 
 msgid "URL"
-msgstr "URL"
+msgstr "網址"
 
 msgid "Unblock selected addresses"
-msgstr "Unblock selected addresses"
+msgstr "解除選中地址的封禁"
 
 msgid "Unpin selected comments"
-msgstr "Unpin selected comments"
+msgstr "取消置頂所選留言"
 
 msgid "Use Hitokoto quotes"
-msgstr "Use Hitokoto quotes"
+msgstr "使用一言"
 
 msgid "Use as the active configuration"
-msgstr "Use as the active configuration"
+msgstr "設為當前啟用設定"
 
 msgid "Use auto, relative, or a Moment.js-style date format."
-msgstr "Use auto, relative, or a Moment.js-style date format."
+msgstr "可填寫 auto、relative 或 Moment.js 風格的日期格式。"
 
 msgid "Use badge or primary colour"
-msgstr "Use badge or primary colour"
+msgstr "使用徽章顏色或主題色"
 
 msgid "Use selected configuration"
-msgstr "Use selected configuration"
+msgstr "使用所選設定"
 
 msgid "Use smart backspace"
-msgstr "Use smart backspace"
+msgstr "使用智能退格"
 
 msgid "Use strict matching"
-msgstr "Use strict matching"
+msgstr "使用嚴格比對"
 
 msgid "Use the Waline service root, not its /ui administration path."
-msgstr "Use the Waline service root, not its /ui administration path."
+msgstr "請填寫 Waline 服務的根網址，移除末尾的 /ui。"
 
 msgid "Used by links, buttons, pagination, and status indicators."
-msgstr "Used by links, buttons, pagination, and status indicators."
+msgstr "用于鏈接、按鈕、分頁和狀態標記。"
 
 msgid ""
 "Used by links, buttons, pagination, and status indicators. Configure the "
 "navigation gradient separately below."
-msgstr ""
-"Used by links, buttons, pagination, and status indicators. Configure the "
-"navigation gradient separately below."
+msgstr "用于鏈接、按鈕、分頁和狀態標記。導航漸變色可在下方單獨設置。"
 
 msgid "User profile"
-msgstr "User profile"
+msgstr "使用者資料"
 
 msgid "User profiles"
-msgstr "User profiles"
+msgstr "使用者資料"
 
 msgid "Verify your email"
-msgstr "Verify your email"
+msgstr "驗證您的電子郵件"
 
 msgid "Verifying…"
-msgstr "Verifying…"
+msgstr "正在驗證…"
 
 msgid "View site"
-msgstr "View site"
+msgstr "查看網站"
 
 msgid "Visit record"
-msgstr "Visit record"
+msgstr "訪問記錄"
 
 msgid "Visit records"
-msgstr "Visit records"
+msgstr "訪問記錄"
 
 msgid "Visit the site"
 msgstr "造訪網站"
 
 msgid "Visits today"
-msgstr "Visits today"
+msgstr "今日瀏覽"
 
 msgid "We could not send a new verification email. Please try again later."
-msgstr "We could not send a new verification email. Please try again later."
+msgstr "暫時無法發送新的驗證郵件，請稍后重試。"
 
 msgid "Welcome — your account is ready"
 msgstr "歡迎，您的帳號已可使用"
 
 msgid "Your display name links to this address when it is set."
-msgstr "Your display name links to this address when it is set."
+msgstr "設置后，您的顯示名稱將鏈接到此地址。"
 
 msgid "Your username cannot be changed after registration."
-msgstr "Your username cannot be changed after registration."
+msgstr "使用者名注冊后無法修改。"
 
 msgid "array"
-msgstr "array"
+msgstr "陣列"
 
 msgid "macOS window"
-msgstr "macOS window"
+msgstr "macOS 窗口"
 
 msgid "object"
-msgstr "object"
+msgstr "物件"
 
 msgid "pending personal website"
-msgstr "pending personal website"
+msgstr "待審核個人網站"
 
 msgid "personal website"
-msgstr "personal website"
+msgstr "個人網站"
 
 msgid "reCAPTCHA v3 site key"
-msgstr "reCAPTCHA v3 site key"
+msgstr "reCAPTCHA v3 網站金鑰"
 
 msgid "Settings"
 msgstr "設定"
@@ -2530,10 +2517,15 @@ msgstr "啟用文章評價"
 msgid "Article rating emoji pack"
 msgstr "文章評價表情包"
 
-msgid "Show Waline-style ratings below articles. Individual articles can disable them."
+msgid ""
+"Show Waline-style ratings below articles. Individual articles can disable "
+"them."
 msgstr "在文章下方顯示 Waline 風格的評價；每篇文章可單獨關閉。"
 
-msgid "Choose an existing comment emoji pack, such as Bilibili. Then assign rating slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use Waline's default Tieba rating icons."
+msgid ""
+"Choose an existing comment emoji pack, such as Bilibili. Then assign rating "
+"slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use "
+"Waline's default Tieba rating icons."
 msgstr "選擇已有的評論表情包（例如嗶哩嗶哩），再為要使用的表情指定 1 至 9 的評價位置。留空則使用 Waline 預設貼吧評價圖示。"
 
 msgid "Enable ratings on selected articles"
@@ -2569,7 +2561,9 @@ msgstr "請輸入不含協定、路徑、連接埠或萬用字元的完整主機
 msgid "allowed path prefix"
 msgstr "允許的路徑前綴"
 
-msgid "Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a directory or /player.html for one endpoint."
+msgid ""
+"Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a "
+"directory or /player.html for one endpoint."
 msgstr "只接受此路徑下的 HTTPS iframe URL。目錄請填寫 /embed/，單一端點請填寫 /player.html。"
 
 msgid "trusted embed provider"
@@ -2590,14 +2584,16 @@ msgstr "啟用"
 msgid "An unsaved article draft from %(time)s was found. Restore it?"
 msgstr "發現一份儲存於 %(time)s 的未儲存文章草稿。是否復原？"
 
-msgid "Draft restored. Select local files such as the cover again before saving."
+msgid ""
+"Draft restored. Select local files such as the cover again before saving."
 msgstr "草稿已復原。儲存前請重新選擇封面等本機檔案。"
 
 msgid "Audio file"
 msgstr "音訊檔案"
 
 #, python-format
-msgid "Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
+msgid ""
+"Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
 msgstr "上傳最大 %(size)s MB 的 MP3、FLAC、M4A、AAC、OGG、OPUS 或 WAV 檔案。"
 
 #, python-format
@@ -2612,6 +2608,7 @@ msgstr "留空時使用播放器預設顏色。"
 
 msgid "Use default colour"
 msgstr "使用預設顏色"
+
 msgid "Human verification is temporarily unavailable. Please try again later."
 msgstr "人機驗證暫時無法使用，請稍後再試。"
 
@@ -2664,13 +2661,17 @@ msgstr "您的留言收到了讚"
 msgid "View comment"
 msgstr "查看留言"
 
-msgid "You received this email because comment notifications are enabled for your account."
+msgid ""
+"You received this email because comment notifications are enabled for your "
+"account."
 msgstr "您收到此郵件，是因為您的帳號已啟用留言通知。"
 
 msgid "Comments per load"
 msgstr "每次載入的留言數"
 
-msgid "Number of top-level comment threads loaded initially and each time visitors choose Load more."
+msgid ""
+"Number of top-level comment threads loaded initially and each time visitors "
+"choose Load more."
 msgstr "首次載入及訪客每次選擇「載入更多」時載入的頂層留言串數量。"
 
 msgid "Name"
@@ -2694,7 +2695,9 @@ msgstr "選擇表情"
 msgid "Current selection"
 msgstr "目前選擇"
 
-msgid "No enabled emoji pack contains selectable emojis. Add or enable a comment emoji pack first."
+msgid ""
+"No enabled emoji pack contains selectable emojis. Add or enable a comment "
+"emoji pack first."
 msgstr "目前沒有已啟用且可選擇的表情包。請先新增或啟用留言表情包。"
 
 msgid "Rating position"
@@ -2703,5 +2706,73 @@ msgstr "評價位置"
 msgid "Select a valid emoji."
 msgstr "請選擇有效的表情。"
 
-msgid "Show Waline-style ratings below articles. Choose the exact icons in Article rating emojis; individual articles can disable ratings."
+msgid ""
+"Show Waline-style ratings below articles. Choose the exact icons in Article "
+"rating emojis; individual articles can disable ratings."
 msgstr "在文章下方顯示 Waline 風格的評價。請在「文章評價表情」中選擇具體圖示；亦可為單篇文章停用評價。"
+
+msgid "Add short post"
+msgstr "發短文"
+
+msgid "Add standalone page"
+msgstr "新增獨立頁面"
+
+msgid "Appearance and site settings"
+msgstr "外觀與網站設定"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Configuration sections"
+msgstr "設定章節"
+
+msgid "Daily creation"
+msgstr "日常創作"
+
+msgid "Django Redefine Admin"
+msgstr "Django Redefine 後台"
+
+msgid "Django Redefine Administration"
+msgstr "Django Redefine 管理後台"
+
+msgid "Filter navigation items"
+msgstr "篩選導覽項目"
+
+msgid "Interaction and comments"
+msgstr "互動與留言"
+
+msgid "No matching settings."
+msgstr "沒有符合的設定。"
+
+msgid "Other models"
+msgstr "其他模型"
+
+msgid "Search configuration"
+msgstr "搜尋設定"
+
+msgid "Search settings, fields, or help text…"
+msgstr "搜尋設定、欄位或說明…"
+
+msgid "Sections and page content"
+msgstr "欄目與頁面內容"
+
+msgid "Security, statistics and permissions"
+msgstr "安全、統計與權限"
+
+msgid "Sidebar"
+msgstr "側邊欄"
+
+msgid "Site appearance"
+msgstr "網站外觀設定"
+
+msgid "Start typing to filter…"
+msgstr "輸入關鍵字篩選…"
+
+msgid "System details and audit"
+msgstr "系統明細與稽核"
+
+msgid "Toggle navigation"
+msgstr "展開或收合導覽"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "你沒有檢視或編輯任何項目的權限。"

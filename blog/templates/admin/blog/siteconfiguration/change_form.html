@@ -1,0 +1,21 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block field_sets %}
+<div class="redefine-config-tools">
+    <div class="redefine-config-search" hidden>
+        <input id="redefine-config-filter" type="search" autocomplete="off" placeholder="{% translate 'Search settings, fields, or help text…' %}" aria-label="{% translate 'Search configuration' %}">
+        <button type="button">{% translate "Clear" %}</button>
+    </div>
+    <p class="redefine-search-empty" role="status" hidden>{% translate "No matching settings." %}</p>
+    <nav class="redefine-config-sections" aria-label="{% translate 'Configuration sections' %}">
+        {% for fieldset in adminform %}
+        <a href="#fieldset-0-{{ forloop.counter0 }}-heading">{{ fieldset.name }}</a>
+        {% endfor %}
+        {% for inline in inline_admin_formsets %}
+        <a href="#{{ inline.formset.prefix }}-heading" data-inline-section>{{ inline.opts.verbose_name_plural|capfirst }}</a>
+        {% endfor %}
+    </nav>
+</div>
+{{ block.super }}
+{% endblock %}

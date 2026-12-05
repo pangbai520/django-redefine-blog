@@ -1011,10 +1011,10 @@ msgid "Active"
 msgstr "Active"
 
 msgid "Active configuration"
-msgstr "Active configuration"
+msgstr "Configuration active"
 
 msgid "Add article"
-msgstr "Add article"
+msgstr "Écrire un article"
 
 msgid "Add site configuration"
 msgstr "Add site configuration"
@@ -1306,7 +1306,7 @@ msgid "Draft"
 msgstr "Draft"
 
 msgid "Drafts"
-msgstr "Drafts"
+msgstr "Brouillons"
 
 msgid "Edit site configuration"
 msgstr "Edit site configuration"
@@ -1676,7 +1676,7 @@ msgid "Pending profile review"
 msgstr "Pending profile review"
 
 msgid "Pending review"
-msgstr "Pending review"
+msgstr "En attente de modération"
 
 msgid "Personal website"
 msgstr "Personal website"
@@ -1712,7 +1712,7 @@ msgid "Publish selected articles"
 msgstr "Publish selected articles"
 
 msgid "Published"
-msgstr "Published"
+msgstr "Publiés"
 
 msgid "Published %(count)d article."
 msgstr "Published %(count)d article."
@@ -1721,7 +1721,7 @@ msgid "Published %(count)d articles."
 msgstr "Published %(count)d articles."
 
 msgid "Quick actions"
-msgstr "Quick actions"
+msgstr "Actions rapides"
 
 msgid "Reactions (JSON array)"
 msgstr "Reactions (JSON array)"
@@ -1775,7 +1775,7 @@ msgid "Reverse"
 msgstr "Reverse"
 
 msgid "Review comments"
-msgstr "Review comments"
+msgstr "Modérer les commentaires"
 
 msgid "Review pending"
 msgstr "Review pending"
@@ -1937,7 +1937,7 @@ msgid "Site name"
 msgstr "Site name"
 
 msgid "Site overview"
-msgstr "Site overview"
+msgstr "Vue d’ensemble du site"
 
 msgid "Site subtitle"
 msgstr "Site subtitle"
@@ -2079,7 +2079,7 @@ msgid "Visit the site"
 msgstr "Visiter le site"
 
 msgid "Visits today"
-msgstr "Visits today"
+msgstr "Visites aujourd’hui"
 
 msgid "We could not send a new verification email. Please try again later."
 msgstr "We could not send a new verification email. Please try again later."
@@ -2588,11 +2588,21 @@ msgstr "Activer les évaluations d’articles"
 msgid "Article rating emoji pack"
 msgstr "Pack d’émojis d’évaluation"
 
-msgid "Show Waline-style ratings below articles. Individual articles can disable them."
-msgstr "Afficher les évaluations de style Waline sous les articles. Chaque article peut les désactiver."
+msgid ""
+"Show Waline-style ratings below articles. Individual articles can disable "
+"them."
+msgstr ""
+"Afficher les évaluations de style Waline sous les articles. Chaque article "
+"peut les désactiver."
 
-msgid "Choose an existing comment emoji pack, such as Bilibili. Then assign rating slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use Waline's default Tieba rating icons."
-msgstr "Choisissez un pack d’émojis existant, tel que Bilibili. Attribuez les positions 1 à 9 aux émojis voulus. Laissez vide pour utiliser les icônes Tieba par défaut de Waline."
+msgid ""
+"Choose an existing comment emoji pack, such as Bilibili. Then assign rating "
+"slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use "
+"Waline's default Tieba rating icons."
+msgstr ""
+"Choisissez un pack d’émojis existant, tel que Bilibili. Attribuez les "
+"positions 1 à 9 aux émojis voulus. Laissez vide pour utiliser les icônes "
+"Tieba par défaut de Waline."
 
 msgid "Enable ratings on selected articles"
 msgstr "Activer les évaluations sur les articles sélectionnés"
@@ -2622,13 +2632,20 @@ msgid "allowed host"
 msgstr "hôte autorisé"
 
 msgid "Enter an exact host without a scheme, path, port, or wildcard."
-msgstr "Saisissez un nom d’hôte exact, sans protocole, chemin, port ni caractère générique."
+msgstr ""
+"Saisissez un nom d’hôte exact, sans protocole, chemin, port ni caractère "
+"générique."
 
 msgid "allowed path prefix"
 msgstr "préfixe de chemin autorisé"
 
-msgid "Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a directory or /player.html for one endpoint."
-msgstr "Seules les URL HTTPS d’iframe correspondant à ce chemin sont acceptées. Utilisez /embed/ pour un répertoire ou /player.html pour un point d’accès unique."
+msgid ""
+"Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a "
+"directory or /player.html for one endpoint."
+msgstr ""
+"Seules les URL HTTPS d’iframe correspondant à ce chemin sont acceptées. "
+"Utilisez /embed/ pour un répertoire ou /player.html pour un point d’accès "
+"unique."
 
 msgid "trusted embed provider"
 msgstr "source d’intégration approuvée"
@@ -2646,21 +2663,30 @@ msgid "enabled"
 msgstr "activé"
 
 msgid "An unsaved article draft from %(time)s was found. Restore it?"
-msgstr "Un brouillon d’article non enregistré datant du %(time)s a été trouvé. Le restaurer ?"
+msgstr ""
+"Un brouillon d’article non enregistré datant du %(time)s a été trouvé. Le "
+"restaurer ?"
 
-msgid "Draft restored. Select local files such as the cover again before saving."
-msgstr "Brouillon restauré. Sélectionnez de nouveau les fichiers locaux, comme l’image de couverture, avant d’enregistrer."
+msgid ""
+"Draft restored. Select local files such as the cover again before saving."
+msgstr ""
+"Brouillon restauré. Sélectionnez de nouveau les fichiers locaux, comme "
+"l’image de couverture, avant d’enregistrer."
 
 msgid "Audio file"
 msgstr "Fichier audio"
 
 #, python-format
-msgid "Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
-msgstr "Importez un fichier MP3, FLAC, M4A, AAC, OGG, OPUS ou WAV de %(size)s Mo maximum."
+msgid ""
+"Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
+msgstr ""
+"Importez un fichier MP3, FLAC, M4A, AAC, OGG, OPUS ou WAV de %(size)s Mo "
+"maximum."
 
 #, python-format
 msgid "The selected audio file exceeds the %(size)s MB upload limit."
-msgstr "Le fichier audio sélectionné dépasse la limite d’envoi de %(size)s Mo."
+msgstr ""
+"Le fichier audio sélectionné dépasse la limite d’envoi de %(size)s Mo."
 
 msgid "Player theme colour"
 msgstr "Couleur du thème du lecteur"
@@ -2670,8 +2696,11 @@ msgstr "Laissez ce champ vide pour utiliser la couleur par défaut du lecteur."
 
 msgid "Use default colour"
 msgstr "Utiliser la couleur par défaut"
+
 msgid "Human verification is temporarily unavailable. Please try again later."
-msgstr "La vérification humaine est temporairement indisponible. Veuillez réessayer plus tard."
+msgstr ""
+"La vérification humaine est temporairement indisponible. Veuillez réessayer "
+"plus tard."
 
 msgid "Please complete the human verification and try again."
 msgstr "Veuillez terminer la vérification humaine et réessayer."
@@ -2707,7 +2736,8 @@ msgstr "%(actor_name)s a aimé votre commentaire"
 
 #, python-format
 msgid "%(actor_name)s replied to your comment on “%(target_title)s”."
-msgstr "%(actor_name)s a répondu à votre commentaire sur « %(target_title)s »."
+msgstr ""
+"%(actor_name)s a répondu à votre commentaire sur « %(target_title)s »."
 
 #, python-format
 msgid "%(actor_name)s liked your comment on “%(target_title)s”."
@@ -2722,14 +2752,22 @@ msgstr "Votre commentaire a reçu une mention J’aime"
 msgid "View comment"
 msgstr "Voir le commentaire"
 
-msgid "You received this email because comment notifications are enabled for your account."
-msgstr "Vous recevez cet e-mail car les notifications de commentaires sont activées pour votre compte."
+msgid ""
+"You received this email because comment notifications are enabled for your "
+"account."
+msgstr ""
+"Vous recevez cet e-mail car les notifications de commentaires sont activées "
+"pour votre compte."
 
 msgid "Comments per load"
 msgstr "Commentaires par chargement"
 
-msgid "Number of top-level comment threads loaded initially and each time visitors choose Load more."
-msgstr "Nombre de fils de commentaires principaux chargés initialement et chaque fois que les visiteurs choisissent Charger plus."
+msgid ""
+"Number of top-level comment threads loaded initially and each time visitors "
+"choose Load more."
+msgstr ""
+"Nombre de fils de commentaires principaux chargés initialement et chaque "
+"fois que les visiteurs choisissent Charger plus."
 
 msgid "Name"
 msgstr "Nom"
@@ -2752,8 +2790,12 @@ msgstr "Choisir un emoji"
 msgid "Current selection"
 msgstr "Sélection actuelle"
 
-msgid "No enabled emoji pack contains selectable emojis. Add or enable a comment emoji pack first."
-msgstr "Aucun pack d’emojis activé ne contient d’emojis sélectionnables. Ajoutez ou activez d’abord un pack d’emojis de commentaire."
+msgid ""
+"No enabled emoji pack contains selectable emojis. Add or enable a comment "
+"emoji pack first."
+msgstr ""
+"Aucun pack d’emojis activé ne contient d’emojis sélectionnables. Ajoutez ou "
+"activez d’abord un pack d’emojis de commentaire."
 
 msgid "Rating position"
 msgstr "Position de l’évaluation"
@@ -2761,5 +2803,77 @@ msgstr "Position de l’évaluation"
 msgid "Select a valid emoji."
 msgstr "Sélectionnez un emoji valide."
 
-msgid "Show Waline-style ratings below articles. Choose the exact icons in Article rating emojis; individual articles can disable ratings."
-msgstr "Affiche les évaluations de style Waline sous les articles. Choisissez les icônes exactes dans « Emojis d’évaluation de l’article » ; chaque article peut désactiver les évaluations."
+msgid ""
+"Show Waline-style ratings below articles. Choose the exact icons in Article "
+"rating emojis; individual articles can disable ratings."
+msgstr ""
+"Affiche les évaluations de style Waline sous les articles. Choisissez les "
+"icônes exactes dans « Emojis d’évaluation de l’article » ; chaque article "
+"peut désactiver les évaluations."
+
+msgid "Add short post"
+msgstr "Ajouter une note courte"
+
+msgid "Add standalone page"
+msgstr "Ajouter une page autonome"
+
+msgid "Appearance and site settings"
+msgstr "Apparence et paramètres du site"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Configuration sections"
+msgstr "Sections de configuration"
+
+msgid "Daily creation"
+msgstr "Création quotidienne"
+
+msgid "Django Redefine Admin"
+msgstr "Administration Django Redefine"
+
+msgid "Django Redefine Administration"
+msgstr "Administration Django Redefine"
+
+msgid "Filter navigation items"
+msgstr "Filtrer les liens de navigation"
+
+msgid "Interaction and comments"
+msgstr "Interactions et commentaires"
+
+msgid "No matching settings."
+msgstr "Aucun paramètre correspondant."
+
+msgid "Other models"
+msgstr "Autres modèles"
+
+msgid "Search configuration"
+msgstr "Rechercher dans la configuration"
+
+msgid "Search settings, fields, or help text…"
+msgstr "Rechercher dans les paramètres, champs ou aides…"
+
+msgid "Sections and page content"
+msgstr "Rubriques et contenu des pages"
+
+msgid "Security, statistics and permissions"
+msgstr "Sécurité, statistiques et permissions"
+
+msgid "Sidebar"
+msgstr "Barre latérale"
+
+msgid "Site appearance"
+msgstr "Apparence du site"
+
+msgid "Start typing to filter…"
+msgstr "Saisissez du texte pour filtrer…"
+
+msgid "System details and audit"
+msgstr "Détails du système et audit"
+
+msgid "Toggle navigation"
+msgstr "Afficher ou masquer la navigation"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr ""
+"Vous n’avez pas l’autorisation de consulter ou de modifier des éléments."

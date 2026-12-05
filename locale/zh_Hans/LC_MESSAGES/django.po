@@ -971,7 +971,7 @@ msgid "Active configuration"
 msgstr "当前启用配置"
 
 msgid "Add article"
-msgstr "添加文章"
+msgstr "写新文章"
 
 msgid "Add site configuration"
 msgstr "添加站点配置"
@@ -1013,10 +1013,10 @@ msgid "Approve selected profile changes"
 msgstr "通过所选资料变更"
 
 msgid "Approved %(count)d profile change."
-msgstr "Approved %(count)d profile change."
+msgstr "已批准 %(count)d 项资料变更。"
 
 msgid "Approved %(count)d profile changes."
-msgstr "Approved %(count)d profile changes."
+msgstr "已批准 %(count)d 项资料变更。"
 
 msgid "Article"
 msgstr "文章"
@@ -1058,7 +1058,7 @@ msgid "Banner title size"
 msgstr "横幅标题大小"
 
 msgid "Blocked"
-msgstr "Blocked"
+msgstr "已封禁"
 
 msgid "Blocked IP address"
 msgstr "已封禁 IP 地址"
@@ -1082,7 +1082,7 @@ msgid "Bookmark category"
 msgstr "书签分类"
 
 msgid "Bottom"
-msgstr "Bottom"
+msgstr "底部"
 
 msgid "Built-in comments"
 msgstr "内置评论"
@@ -1100,20 +1100,19 @@ msgid "Centered"
 msgstr "居中"
 
 msgid "Choose a comment provider when comments are enabled."
-msgstr "Choose a comment provider when comments are enabled."
+msgstr "启用评论后，请选择评论服务。"
 
 msgid "Choose a provider and complete its settings when comments are enabled."
-msgstr ""
-"Choose a provider and complete its settings when comments are enabled."
+msgstr "启用评论后，请选择服务并填写相关设置。"
 
 msgid "Client ID"
-msgstr "Client ID"
+msgstr "客户端 ID"
 
 msgid "Client secret"
-msgstr "Client secret"
+msgstr "客户端密钥"
 
 msgid "Client version"
-msgstr "Client version"
+msgstr "客户端版本"
 
 msgid "Code block frame style"
 msgstr "代码块边框样式"
@@ -1155,7 +1154,7 @@ msgid "Comment badges"
 msgstr "评论徽章"
 
 msgid "Comment box position"
-msgstr "Comment box position"
+msgstr "评论框位置"
 
 msgid "Comment emoji"
 msgstr "评论表情"
@@ -1197,7 +1196,7 @@ msgid "Current avatar"
 msgstr "当前头像"
 
 msgid "Custom navigation labels"
-msgstr "Custom navigation labels"
+msgstr "自定义导航标签"
 
 msgid "Dark"
 msgstr "深色"
@@ -1233,31 +1232,31 @@ msgid "Deleting speed"
 msgstr "删除速度"
 
 msgid "Deployment region"
-msgstr "Deployment region"
+msgstr "部署地区"
 
 msgid "Disable comments on selected articles"
 msgstr "为所选文章禁用评论"
 
 msgid "Disable this to choose a colour for this assignment only."
-msgstr "Disable this to choose a colour for this assignment only."
+msgstr "关闭后即可为本次分配单独选择颜色。"
 
 msgid "Disable this to choose a custom badge colour."
-msgstr "Disable this to choose a custom badge colour."
+msgstr "关闭后即可自定义徽章颜色。"
 
 msgid "Disabled"
 msgstr "已禁用"
 
 msgid "Disabled comments on %(count)d article."
-msgstr "Disabled comments on %(count)d article."
+msgstr "已关闭 %(count)d 篇文章的评论。"
 
 msgid "Disabled comments on %(count)d articles."
-msgstr "Disabled comments on %(count)d articles."
+msgstr "已关闭 %(count)d 篇文章的评论。"
 
 msgid "Discussion category"
-msgstr "Discussion category"
+msgstr "讨论分类"
 
 msgid "Discussion category ID"
-msgstr "Discussion category ID"
+msgstr "讨论分类 ID"
 
 msgid "Draft"
 msgstr "草稿"
@@ -1269,7 +1268,7 @@ msgid "Edit site configuration"
 msgstr "编辑站点配置"
 
 msgid "Emoji URLs (JSON array)"
-msgstr "Emoji URLs (JSON array)"
+msgstr "表情地址（JSON 数组）"
 
 msgid "Enable APlayer"
 msgstr "启用 APlayer"
@@ -1326,7 +1325,7 @@ msgid "Enable page transitions"
 msgstr "启用页面切换动画"
 
 msgid "Enable reactions"
-msgstr "Enable reactions"
+msgstr "启用文章评价"
 
 msgid "Enable related articles"
 msgstr "启用相关文章"
@@ -1343,9 +1342,7 @@ msgstr "启用文章目录"
 msgid ""
 "Enable the player here and manage songs on the Audio tracks page. Use the "
 "JSON field only for advanced APlayer options."
-msgstr ""
-"Enable the player here and manage songs on the Audio tracks page. Use the "
-"JSON field only for advanced APlayer options."
+msgstr "在此启用播放器，在音频曲目页面管理歌曲。JSON 字段仅用于 APlayer 高级选项。"
 
 msgid "Enable visitor counters"
 msgstr "启用访问统计"
@@ -1354,22 +1351,22 @@ msgid "Enabled"
 msgstr "已启用"
 
 msgid "Enabled comments on %(count)d article."
-msgstr "Enabled comments on %(count)d article."
+msgstr "已开启 %(count)d 篇文章的评论。"
 
 msgid "Enabled comments on %(count)d articles."
-msgstr "Enabled comments on %(count)d articles."
+msgstr "已开启 %(count)d 篇文章的评论。"
 
 msgid "Enter a JSON list of paths that should not show recommendations."
-msgstr "Enter a JSON list of paths that should not show recommendations."
+msgstr "输入不显示推荐的路径列表（JSON 格式）。"
 
 msgid "Enter a colour in #RGB or #RRGGBB format."
-msgstr "Enter a colour in #RGB or #RRGGBB format."
+msgstr "请输入 #RGB 或 #RRGGBB 格式的颜色。"
 
 msgid "Enter a valid JSON array."
-msgstr "Enter a valid JSON array."
+msgstr "请输入有效的 JSON 数组。"
 
 msgid "Enter a value between %(minimum)s and %(maximum)s."
-msgstr "Enter a value between %(minimum)s and %(maximum)s."
+msgstr "请输入 %(minimum)s 至 %(maximum)s 之间的值。"
 
 msgid "Enter a value from 0 to 100."
 msgstr "请输入 0 到 100 之间的值。"
@@ -1462,7 +1459,7 @@ msgid "ICP registration number"
 msgstr "ICP备案号"
 
 msgid "Immediate"
-msgstr "Immediate"
+msgstr "立即加载"
 
 msgid "Inactive"
 msgstr "停用"
@@ -1474,10 +1471,10 @@ msgid "Invalid username or password."
 msgstr "用户名或密码错误。"
 
 msgid "Language-specific label"
-msgstr "Language-specific label"
+msgstr "特定语言的标签"
 
 msgid "Lazy"
-msgstr "Lazy"
+msgstr "延迟加载"
 
 msgid "Lazy-load article images"
 msgstr "延迟加载文章图片"
@@ -1498,7 +1495,7 @@ msgid "Light-mode syntax theme"
 msgstr "浅色模式代码高亮主题"
 
 msgid "Likes"
-msgstr "Likes"
+msgstr "点赞"
 
 msgid "Load Font Awesome Duotone"
 msgstr "加载 Font Awesome Duotone"
@@ -1513,7 +1510,7 @@ msgid "Load Font Awesome Thin"
 msgstr "加载 Font Awesome Thin"
 
 msgid "Loading strategy"
-msgstr "Loading strategy"
+msgstr "加载方式"
 
 msgid "Login security event"
 msgstr "登录安全事件"
@@ -1525,19 +1522,19 @@ msgid "Loop subtitle text"
 msgstr "循环副标题"
 
 msgid "Made %(count)d IP block permanent."
-msgstr "Made %(count)d IP block permanent."
+msgstr "已将 %(count)d 条 IP 封禁设为永久。"
 
 msgid "Made %(count)d IP blocks permanent."
-msgstr "Made %(count)d IP blocks permanent."
+msgstr "已将 %(count)d 条 IP 封禁设为永久。"
 
 msgid "Make selected blocks permanent"
-msgstr "Make selected blocks permanent"
+msgstr "将选中的封禁设为永久"
 
 msgid "Mark selected notifications as read"
-msgstr "Mark selected notifications as read"
+msgstr "将选中的通知标为已读"
 
 msgid "Mark selected notifications as unread"
-msgstr "Mark selected notifications as unread"
+msgstr "将选中的通知标为未读"
 
 msgid "Masonry image"
 msgstr "瀑布流图片"
@@ -1561,10 +1558,10 @@ msgid "Move selected articles to drafts"
 msgstr "将所选文章移为草稿"
 
 msgid "Moved %(count)d article to drafts."
-msgstr "Moved %(count)d article to drafts."
+msgstr "已将 %(count)d 篇文章移至草稿。"
 
 msgid "Moved %(count)d articles to drafts."
-msgstr "Moved %(count)d articles to drafts."
+msgstr "已将 %(count)d 篇文章移至草稿。"
 
 msgid "Navigation and sidebar"
 msgstr "导航栏与侧边栏"
@@ -1597,7 +1594,7 @@ msgid "Number table-of-contents entries"
 msgstr "显示目录编号"
 
 msgid "OAuth proxy URL"
-msgstr "OAuth proxy URL"
+msgstr "OAuth 代理地址"
 
 msgid "Only trusted administrators should add HTML or scripts here."
 msgstr "仅可信管理员可在此添加 HTML 或脚本。"
@@ -1609,16 +1606,16 @@ msgid "Optional JSON object for advanced APlayer settings."
 msgstr "可选的 APlayer 高级设置 JSON 对象。"
 
 msgid "Page mapping"
-msgstr "Page mapping"
+msgstr "页面映射"
 
 msgid "Page title"
-msgstr "Page title"
+msgstr "页面标题"
 
 msgid "Passwords do not match."
 msgstr "两次输入的密码不一致。"
 
 msgid "Pathname"
-msgstr "Pathname"
+msgstr "路径名"
 
 msgid "Paths excluded from recommendations"
 msgstr "不显示推荐的路径"
@@ -1633,7 +1630,7 @@ msgid "Pending profile review"
 msgstr "待审核资料"
 
 msgid "Pending review"
-msgstr "待审核"
+msgstr "待审评论"
 
 msgid "Personal website"
 msgstr "个人网站"
@@ -1642,10 +1639,10 @@ msgid "Pin selected comment"
 msgstr "置顶所选评论"
 
 msgid "Pinned %(count)d comment."
-msgstr "Pinned %(count)d comment."
+msgstr "已置顶 %(count)d 条评论。"
 
 msgid "Pinned %(count)d comments."
-msgstr "Pinned %(count)d comments."
+msgstr "已置顶 %(count)d 条评论。"
 
 msgid "Preload search data"
 msgstr "预加载搜索数据"
@@ -1672,25 +1669,25 @@ msgid "Published"
 msgstr "已发布"
 
 msgid "Published %(count)d article."
-msgstr "Published %(count)d article."
+msgstr "已发布 %(count)d 篇文章。"
 
 msgid "Published %(count)d articles."
-msgstr "Published %(count)d articles."
+msgstr "已发布 %(count)d 篇文章。"
 
 msgid "Quick actions"
-msgstr "快捷操作"
+msgstr "常用工作台"
 
 msgid "Reactions (JSON array)"
-msgstr "Reactions (JSON array)"
+msgstr "文章评价（JSON 数组）"
 
 msgid "Reject selected profile changes"
 msgstr "驳回所选资料变更"
 
 msgid "Rejected %(count)d profile change."
-msgstr "Rejected %(count)d profile change."
+msgstr "已拒绝 %(count)d 项资料变更。"
 
 msgid "Rejected %(count)d profile changes."
-msgstr "Rejected %(count)d profile changes."
+msgstr "已拒绝 %(count)d 项资料变更。"
 
 msgid "Related-article limit"
 msgstr "相关文章数量"
@@ -1702,22 +1699,22 @@ msgid "Related-articles title"
 msgstr "相关文章标题"
 
 msgid "Removed %(count)d IP block."
-msgstr "Removed %(count)d IP block."
+msgstr "已解除 %(count)d 条 IP 封禁。"
 
 msgid "Removed %(count)d IP blocks."
-msgstr "Removed %(count)d IP blocks."
+msgstr "已解除 %(count)d 条 IP 封禁。"
 
 msgid "Repository"
-msgstr "Repository"
+msgstr "仓库"
 
 msgid "Repository ID"
-msgstr "Repository ID"
+msgstr "仓库 ID"
 
 msgid "Repository name"
-msgstr "Repository name"
+msgstr "仓库名称"
 
 msgid "Repository owner"
-msgstr "Repository owner"
+msgstr "仓库所有者"
 
 msgid "Require email verification"
 msgstr "要求验证邮箱"
@@ -1732,7 +1729,7 @@ msgid "Reverse"
 msgstr "反向"
 
 msgid "Review comments"
-msgstr "Review comments"
+msgstr "审核评论"
 
 msgid "Review pending"
 msgstr "等待审核"
@@ -1753,28 +1750,28 @@ msgid "Search keywords"
 msgstr "站点关键词"
 
 msgid "Select exactly one configuration."
-msgstr "Select exactly one configuration."
+msgstr "请选择一项配置。"
 
 msgid "Selected comments were approved."
-msgstr "Selected comments were approved."
+msgstr "已通过选中评论的审核。"
 
 msgid "Selected comments were returned to review."
-msgstr "Selected comments were returned to review."
+msgstr "已将选中的评论退回待审。"
 
 msgid "Selected comments were unpinned."
-msgstr "Selected comments were unpinned."
+msgstr "已取消选中评论的置顶。"
 
 msgid "Selected notifications were marked as read."
-msgstr "Selected notifications were marked as read."
+msgstr "已将选中的通知标为已读。"
 
 msgid "Selected notifications were marked as unread."
-msgstr "Selected notifications were marked as unread."
+msgstr "已将选中的通知标为未读。"
 
 msgid "Send comment email notifications"
 msgstr "发送评论邮件通知"
 
 msgid "Send discussion metadata"
-msgstr "Send discussion metadata"
+msgstr "发送讨论元数据"
 
 msgid "Sending reset email…"
 msgstr "正在发送重置邮件…"
@@ -1786,7 +1783,7 @@ msgid "Separate keywords with commas."
 msgstr "使用英文逗号分隔关键词。"
 
 msgid "Server URL"
-msgstr "Server URL"
+msgstr "服务器地址"
 
 msgid "Show Hitokoto author"
 msgstr "显示一言作者"
@@ -1902,16 +1899,12 @@ msgstr "站点副标题"
 msgid ""
 "Skipped %(count)d duplicate selection because only one comment can be pinned"
 " per article."
-msgstr ""
-"Skipped %(count)d duplicate selection because only one comment can be pinned"
-" per article."
+msgstr "同一篇文章只能置顶一条评论，已跳过 %(count)d 个重复选择。"
 
 msgid ""
 "Skipped %(count)d duplicate selections because only one comment can be "
 "pinned per article."
-msgstr ""
-"Skipped %(count)d duplicate selections because only one comment can be "
-"pinned per article."
+msgstr "同一篇文章只能置顶一条评论，已跳过 %(count)d 个重复选择。"
 
 msgid "Social link layout"
 msgstr "社交链接布局"
@@ -1937,42 +1930,40 @@ msgstr "标签页样式"
 msgid ""
 "The active configuration cannot be deleted, and at least one configuration "
 "must remain."
-msgstr ""
-"The active configuration cannot be deleted, and at least one configuration "
-"must remain."
+msgstr "无法删除正在使用的配置，并且至少要保留一项配置。"
 
 msgid "The navigation gradient is independent of the primary colour."
 msgstr "导航栏渐变色独立于站点主题色。"
 
 msgid "The selected configuration is now active."
-msgstr "The selected configuration is now active."
+msgstr "已启用选中的配置。"
 
 msgid "This field is required for the selected comment provider."
-msgstr "This field is required for the selected comment provider."
+msgstr "所选评论服务必须填写此项。"
 
 msgid "This username is already in use."
 msgstr "此用户名已被使用。"
 
 msgid "This value must be a JSON %(type)s."
-msgstr "This value must be a JSON %(type)s."
+msgstr "此值必须是 JSON %(type)s。"
 
 msgid "This value must be a JSON array."
-msgstr "This value must be a JSON array."
+msgstr "此值必须是 JSON 数组。"
 
 msgid "Top"
-msgstr "Top"
+msgstr "顶部"
 
 msgid "Turnstile site key"
-msgstr "Turnstile site key"
+msgstr "Turnstile 站点密钥"
 
 msgid "Typing speed"
 msgstr "打字速度"
 
 msgid "URL"
-msgstr "URL"
+msgstr "网址"
 
 msgid "Unblock selected addresses"
-msgstr "Unblock selected addresses"
+msgstr "解除选中地址的封禁"
 
 msgid "Unpin selected comments"
 msgstr "取消置顶所选评论"
@@ -1996,10 +1987,10 @@ msgid "Use smart backspace"
 msgstr "使用智能退格"
 
 msgid "Use strict matching"
-msgstr "Use strict matching"
+msgstr "使用严格匹配"
 
 msgid "Use the Waline service root, not its /ui administration path."
-msgstr "Use the Waline service root, not its /ui administration path."
+msgstr "请填写 Waline 服务的根地址，去掉末尾的 /ui。"
 
 msgid "Used by links, buttons, pagination, and status indicators."
 msgstr "用于链接、按钮、分页和状态标记。"
@@ -2007,9 +1998,7 @@ msgstr "用于链接、按钮、分页和状态标记。"
 msgid ""
 "Used by links, buttons, pagination, and status indicators. Configure the "
 "navigation gradient separately below."
-msgstr ""
-"Used by links, buttons, pagination, and status indicators. Configure the "
-"navigation gradient separately below."
+msgstr "用于链接、按钮、分页和状态标记。导航渐变色可在下方单独设置。"
 
 msgid "User profile"
 msgstr "用户资料"
@@ -2036,7 +2025,7 @@ msgid "Visit the site"
 msgstr "访问网站"
 
 msgid "Visits today"
-msgstr "Visits today"
+msgstr "今日访问"
 
 msgid "We could not send a new verification email. Please try again later."
 msgstr "暂时无法发送新的验证邮件，请稍后重试。"
@@ -2051,13 +2040,13 @@ msgid "Your username cannot be changed after registration."
 msgstr "用户名注册后无法修改。"
 
 msgid "array"
-msgstr "array"
+msgstr "数组"
 
 msgid "macOS window"
 msgstr "macOS 窗口"
 
 msgid "object"
-msgstr "object"
+msgstr "对象"
 
 msgid "pending personal website"
 msgstr "待审核个人网站"
@@ -2066,7 +2055,7 @@ msgid "personal website"
 msgstr "个人网站"
 
 msgid "reCAPTCHA v3 site key"
-msgstr "reCAPTCHA v3 site key"
+msgstr "reCAPTCHA v3 站点密钥"
 
 msgid "Settings"
 msgstr "设置"
@@ -2527,10 +2516,15 @@ msgstr "启用文章评价"
 msgid "Article rating emoji pack"
 msgstr "文章评价表情包"
 
-msgid "Show Waline-style ratings below articles. Individual articles can disable them."
+msgid ""
+"Show Waline-style ratings below articles. Individual articles can disable "
+"them."
 msgstr "在文章下方显示 Waline 风格的评价；每篇文章可单独关闭。"
 
-msgid "Choose an existing comment emoji pack, such as Bilibili. Then assign rating slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use Waline's default Tieba rating icons."
+msgid ""
+"Choose an existing comment emoji pack, such as Bilibili. Then assign rating "
+"slots 1 to 9 to the exact emoji in Comment emojis. Leave empty to use "
+"Waline's default Tieba rating icons."
 msgstr "选择已有的评论表情包（例如哔哩哔哩），再为要使用的表情指定 1 至 9 的评价位置。留空则使用 Waline 默认贴吧评价图标。"
 
 msgid "Enable ratings on selected articles"
@@ -2566,7 +2560,9 @@ msgstr "请输入不含协议、路径、端口或通配符的完整主机名。
 msgid "allowed path prefix"
 msgstr "允许的路径前缀"
 
-msgid "Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a directory or /player.html for one endpoint."
+msgid ""
+"Only HTTPS iframe URLs on this path are accepted. Use /embed/ for a "
+"directory or /player.html for one endpoint."
 msgstr "只接受此路径下的 HTTPS iframe URL。目录请填写 /embed/，单个端点请填写 /player.html。"
 
 msgid "trusted embed provider"
@@ -2587,14 +2583,16 @@ msgstr "启用"
 msgid "An unsaved article draft from %(time)s was found. Restore it?"
 msgstr "发现一份保存于 %(time)s 的未保存文章草稿。是否恢复？"
 
-msgid "Draft restored. Select local files such as the cover again before saving."
+msgid ""
+"Draft restored. Select local files such as the cover again before saving."
 msgstr "草稿已恢复。保存前请重新选择封面等本地文件。"
 
 msgid "Audio file"
 msgstr "音频文件"
 
 #, python-format
-msgid "Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
+msgid ""
+"Upload an MP3, FLAC, M4A, AAC, OGG, OPUS or WAV file up to %(size)s MB."
 msgstr "上传最大 %(size)s MB 的 MP3、FLAC、M4A、AAC、OGG、OPUS 或 WAV 文件。"
 
 #, python-format
@@ -2609,6 +2607,7 @@ msgstr "留空时使用播放器默认颜色。"
 
 msgid "Use default colour"
 msgstr "使用默认颜色"
+
 msgid "Human verification is temporarily unavailable. Please try again later."
 msgstr "人机验证暂时不可用，请稍后重试。"
 
@@ -2661,7 +2660,9 @@ msgstr "您的评论收到了点赞"
 msgid "View comment"
 msgstr "查看评论"
 
-msgid "You received this email because comment notifications are enabled for your account."
+msgid ""
+"You received this email because comment notifications are enabled for your "
+"account."
 msgstr "您收到此邮件，是因为您的账号已启用评论通知。"
 
 msgid "Article rating emoji"
@@ -2679,7 +2680,9 @@ msgstr "选择表情"
 msgid "Current selection"
 msgstr "当前选择"
 
-msgid "No enabled emoji pack contains selectable emojis. Add or enable a comment emoji pack first."
+msgid ""
+"No enabled emoji pack contains selectable emojis. Add or enable a comment "
+"emoji pack first."
 msgstr "已启用的表情包中没有可选表情。请先添加或启用评论表情包。"
 
 msgid "Select a valid emoji."
@@ -2688,13 +2691,17 @@ msgstr "请选择有效的表情。"
 msgid "Article ratings can use at most 9 emojis."
 msgstr "文章评价最多可使用 9 个表情。"
 
-msgid "Show Waline-style ratings below articles. Choose the exact icons in Article rating emojis; individual articles can disable ratings."
+msgid ""
+"Show Waline-style ratings below articles. Choose the exact icons in Article "
+"rating emojis; individual articles can disable ratings."
 msgstr "在文章下方显示 Waline 风格的评价。请在“文章评价表情”中选择具体图标；也可为单篇文章关闭评价。"
 
 msgid "Comments per load"
 msgstr "每次加载的评论数"
 
-msgid "Number of top-level comment threads loaded initially and each time visitors choose Load more."
+msgid ""
+"Number of top-level comment threads loaded initially and each time visitors "
+"choose Load more."
 msgstr "首次加载及访客每次选择“加载更多”时载入的顶层评论串数量。"
 
 msgid "Name"
@@ -2702,3 +2709,69 @@ msgstr "名称"
 
 msgid "Image URL"
 msgstr "图片网址"
+
+msgid "Add short post"
+msgstr "发说说"
+
+msgid "Add standalone page"
+msgstr "新建独立页面"
+
+msgid "Appearance and site settings"
+msgstr "外观与站点配置"
+
+msgid "Clear"
+msgstr "清空"
+
+msgid "Configuration sections"
+msgstr "配置章节"
+
+msgid "Daily creation"
+msgstr "日常创作"
+
+msgid "Django Redefine Admin"
+msgstr "Django Redefine 后台"
+
+msgid "Django Redefine Administration"
+msgstr "Django Redefine 管理后台"
+
+msgid "Filter navigation items"
+msgstr "筛选导航项目"
+
+msgid "Interaction and comments"
+msgstr "互动与评论"
+
+msgid "No matching settings."
+msgstr "没有匹配的设置。"
+
+msgid "Other models"
+msgstr "其他模型"
+
+msgid "Search configuration"
+msgstr "搜索配置"
+
+msgid "Search settings, fields, or help text…"
+msgstr "搜索设置、字段或帮助说明…"
+
+msgid "Sections and page content"
+msgstr "栏目与页面内容"
+
+msgid "Security, statistics and permissions"
+msgstr "安全、统计与权限"
+
+msgid "Sidebar"
+msgstr "侧边栏"
+
+msgid "Site appearance"
+msgstr "站点外观设置"
+
+msgid "Start typing to filter…"
+msgstr "输入关键词筛选…"
+
+msgid "System details and audit"
+msgstr "系统明细与审计"
+
+msgid "Toggle navigation"
+msgstr "展开或收起导航"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "你没有查看或编辑任何项目的权限。"

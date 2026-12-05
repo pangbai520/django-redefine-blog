@@ -1,59 +1,69 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static log admin_dashboard %}
+{% load i18n log admin_dashboard %}
 
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}">{% endblock %}
-{% block coltype %}colMS{% endblock %}
 {% block bodyclass %}{{ block.super }} dashboard redefine-dashboard{% endblock %}
 {% block nav-breadcrumbs %}{% endblock %}
-{% block nav-sidebar %}{% endblock %}
 {% block content_title %}{% endblock %}
 
 {% block content %}
-{% admin_dashboard_stats as stats %}
+{% admin_workbench as workbench %}
+{% admin_groups as groups %}
 <div class="redefine-dashboard-heading">
     <h1>{% translate "Administration" %}</h1>
-    <a href="{{ site_url|default:'/' }}" target="_blank" rel="noopener">{% translate "View site" %}</a>
+    {% if site_url %}<a href="{{ site_url }}">{% translate "View site" %}</a>{% endif %}
 </div>
 
-<div class="redefine-dashboard-summary" aria-label="{% translate 'Site overview' %}">
-    <a href="{% url 'admin:blog_articlemodel_changelist' %}?is_published__exact=1">{% translate "Published" %} <strong>{{ stats.published_articles }}</strong></a>
-    <a href="{% url 'admin:blog_articlemodel_changelist' %}?is_published__exact=0">{% translate "Drafts" %} <strong>{{ stats.draft_articles }}</strong></a>
-    <a href="{% url 'admin:blog_comment_changelist' %}?is_approved__exact=0">{% translate "Pending review" %} <strong>{{ stats.pending_comments }}</strong></a>
-    <a href="{% url 'admin:blog_trafficmodel_changelist' %}">{% translate "Visits today" %} <strong>{{ stats.visits_today }}</strong></a>
-    <span class="redefine-dashboard-config">{% translate "Active configuration" %}: <a href="{% url 'admin:blog_siteconfiguration_changelist' %}">{{ stats.active_config }}</a></span>
-</div>
+{% if workbench.metrics %}
+<section class="redefine-dashboard-summary" aria-label="{% translate 'Site overview' %}">
+    {% for metric in workbench.metrics %}
+    <a href="{{ metric.url }}"><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></a>
+    {% endfor %}
+</section>
+{% endif %}
 
-<div id="content-main" class="app-list redefine-app-list">
-    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
-</div>
-{% endblock %}
-
-{% block sidebar %}
-<div id="content-related">
-    {% if perms.blog.add_articlemodel or perms.blog.change_comment or perms.blog.change_siteconfiguration %}
-    <div class="module redefine-quick-actions">
-        <h2>{% translate "Quick actions" %}</h2>
-        {% if perms.blog.add_articlemodel %}<a href="{% url 'admin:blog_articlemodel_add' %}">{% translate "Add article" %}</a>{% endif %}
-        {% if perms.blog.change_comment %}<a href="{% url 'admin:blog_comment_changelist' %}?is_approved__exact=0">{% translate "Review comments" %}</a>{% endif %}
-        {% if perms.blog.change_siteconfiguration %}<a href="{% url 'admin:blog_siteconfiguration_changelist' %}">{% translate "Site configuration" %}</a>{% endif %}
+{% if workbench.shortcuts %}
+<section class="redefine-workbench" aria-labelledby="workbench-heading">
+    <h2 id="workbench-heading">{% translate "Quick actions" %}</h2>
+    <div class="redefine-shortcuts">
+        {% for shortcut in workbench.shortcuts %}
+        <a href="{{ shortcut.url }}"{% if forloop.first and shortcut.key == 'articlemodel' %} class="redefine-primary-shortcut"{% endif %}>
+            {{ shortcut.label }} <span aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
     </div>
-    {% endif %}
-    <div class="module" id="recent-actions-module">
-        <h2>{% translate 'Recent actions' %}</h2>
-        <h3>{% translate 'My actions' %}</h3>
-        {% get_admin_log 8 as admin_log for_user user %}
-        {% if not admin_log %}
-        <p>{% translate 'None available' %}</p>
-        {% else %}
+</section>
+{% endif %}
+
+<div class="redefine-dashboard-columns">
+    <div id="content-main" class="redefine-dashboard-groups">
+        {% for group in groups %}
+        <details class="redefine-dashboard-group{% if group.key == 'creation' %} redefine-creation{% endif %}" data-admin-group="{{ group.key }}"{% if not group.collapsed %} open{% endif %}>
+            <summary>{{ group.label }}</summary>
+            <ul>
+                {% for model in group.models %}
+                <li>{% if model.navigation_url %}<a href="{{ model.navigation_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% empty %}
+        <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+        {% endfor %}
+    </div>
+    <section class="module redefine-recent-actions" id="recent-actions-module" aria-labelledby="recent-actions-heading">
+        <h2 id="recent-actions-heading">{% translate 'Recent actions' %}</h2>
+        {% get_admin_log 6 as admin_log for_user user %}
+        {% if admin_log %}
         <ul class="actionlist">
             {% for entry in admin_log %}
-            <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %} changelink{% endif %}{% if entry.is_deletion %} deletelink{% endif %}">
+            <li class="{% if entry.is_addition %}addlink{% elif entry.is_change %}changelink{% elif entry.is_deletion %}deletelink{% endif %}">
                 {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
-                {% if entry.content_type %}<br><span class="mini quiet">{{ entry.content_type.name|capfirst }}</span>{% endif %}
+                <small>{{ entry.action_time|date:"SHORT_DATETIME_FORMAT" }}</small>
             </li>
             {% endfor %}
         </ul>
+        {% else %}
+        <p>{% translate 'None available' %}</p>
         {% endif %}
-    </div>
+    </section>
 </div>
 {% endblock %}

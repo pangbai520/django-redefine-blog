@@ -380,3 +380,10 @@ class TrafficModel(models.Model):
 
     def __str__(self):
         return f"{self.ip} -> {self.path}"
+
+
+class TrafficTotal(models.Model):
+    """Lifetime accepted page views per pseudonymous network address."""
+
+    address_digest = models.CharField(max_length=64, primary_key=True)
+    page_views = models.PositiveBigIntegerField(default=0)

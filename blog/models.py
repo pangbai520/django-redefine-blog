@@ -34,6 +34,7 @@ from .entities.comments import (
     CommentLike,
     CommentNotification,
     TrafficModel,
+    TrafficTotal,
 )
 from .entities.embeds import EmbedProvider
 from .entities.navigation import Font, MenuLink, MenuLinkTranslation
