@@ -948,26 +948,24 @@ msgid "Status"
 msgstr "状態"
 
 msgid "2 columns"
-msgstr "2 columns"
+msgstr "2 列"
 
 msgid "3 columns"
-msgstr "3 columns"
+msgstr "3 列"
 
 msgid ""
 "A new verification email was sent. Please check your inbox before signing "
 "in."
-msgstr ""
-"A new verification email was sent. Please check your inbox before signing "
-"in."
+msgstr "確認メールを再送しました。受信箱を確認してからログインしてください。"
 
 msgid "APlayer"
 msgstr "APlayer"
 
 msgid "APlayer layout"
-msgstr "APlayer layout"
+msgstr "APlayer のレイアウト"
 
 msgid "Active"
-msgstr "Active"
+msgstr "有効"
 
 msgid "Active configuration"
 msgstr "有効な設定"
@@ -976,1063 +974,1052 @@ msgid "Add article"
 msgstr "記事を書く"
 
 msgid "Add site configuration"
-msgstr "Add site configuration"
+msgstr "サイト設定を追加"
 
 msgid "Additional footer text"
-msgstr "Additional footer text"
+msgstr "フッターの追加テキスト"
 
 msgid "Administration"
-msgstr "Administration"
+msgstr "管理画面"
 
 msgid "Advanced APlayer options"
-msgstr "Advanced APlayer options"
+msgstr "APlayer の詳細オプション"
 
 msgid "Advanced settings"
-msgstr "Advanced settings"
+msgstr "詳細設定"
 
 msgid "All rights reserved"
-msgstr "All rights reserved"
+msgstr "無断転載を禁じます"
 
 msgid "Allow comment likes"
-msgstr "Allow comment likes"
+msgstr "コメントへの「いいね」を許可"
 
 msgid "Allow comment-account registration"
-msgstr "Allow comment-account registration"
+msgstr "コメント用アカウントの登録を許可"
 
 msgid "Allow guest comments"
-msgstr "Allow guest comments"
+msgstr "ゲストのコメントを許可"
 
 msgid "Apply Pangu spacing"
-msgstr "Apply Pangu spacing"
+msgstr "Pangu の字間調整を適用"
 
 msgid "Approve new comments automatically"
-msgstr "Approve new comments automatically"
+msgstr "新しいコメントを自動承認"
 
 msgid "Approve selected comments"
-msgstr "Approve selected comments"
+msgstr "選択したコメントを承認"
 
 msgid "Approve selected profile changes"
-msgstr "Approve selected profile changes"
+msgstr "選択したプロフィール変更を承認"
 
 msgid "Approved %(count)d profile change."
-msgstr "Approved %(count)d profile change."
+msgstr "プロフィール変更を %(count)d 件承認しました。"
 
 msgid "Approved %(count)d profile changes."
-msgstr "Approved %(count)d profile changes."
+msgstr "プロフィール変更を %(count)d 件承認しました。"
 
 msgid "Article"
-msgstr "Article"
+msgstr "記事"
 
 msgid "Article date format"
-msgstr "Article date format"
+msgstr "記事の日付形式"
 
 msgid "Article display"
-msgstr "Article display"
+msgstr "記事の表示"
 
 msgid "Article image alignment"
-msgstr "Article image alignment"
+msgstr "記事画像の配置"
 
 msgid "Article title alignment"
-msgstr "Article title alignment"
+msgstr "記事タイトルの配置"
 
 msgid "Articles"
-msgstr "Articles"
+msgstr "記事"
 
 msgid "Audio track"
-msgstr "Audio track"
+msgstr "音声トラック"
 
 msgid "Audio tracks"
-msgstr "Audio tracks"
+msgstr "音声トラック"
 
 msgid "Author level thresholds"
-msgstr "Author level thresholds"
+msgstr "著者レベルのしきい値"
 
 msgid "Automatic excerpt length"
-msgstr "Automatic excerpt length"
+msgstr "自動抜粋の長さ"
 
 msgid "Banner subtitle size"
-msgstr "Banner subtitle size"
+msgstr "バナーのサブタイトルの文字サイズ"
 
 msgid "Banner text line height"
-msgstr "Banner text line height"
+msgstr "バナーの行間"
 
 msgid "Banner title size"
-msgstr "Banner title size"
+msgstr "バナータイトルの文字サイズ"
 
 msgid "Blocked"
-msgstr "Blocked"
+msgstr "ブロック済み"
 
 msgid "Blocked IP address"
-msgstr "Blocked IP address"
+msgstr "ブロック済み IP アドレス"
 
 msgid "Blocked IP addresses"
-msgstr "Blocked IP addresses"
+msgstr "ブロック済み IP アドレス"
 
 msgid "Blog content"
-msgstr "Blog content"
+msgstr "ブログのコンテンツ"
 
 msgid "Blur"
-msgstr "Blur"
+msgstr "ぼかし"
 
 msgid "Bookmark"
-msgstr "Bookmark"
+msgstr "ブックマーク"
 
 msgid "Bookmark categories"
-msgstr "Bookmark categories"
+msgstr "ブックマークのカテゴリー"
 
 msgid "Bookmark category"
-msgstr "Bookmark category"
+msgstr "ブックマークのカテゴリー"
 
 msgid "Bottom"
-msgstr "Bottom"
+msgstr "下"
 
 msgid "Built-in comments"
-msgstr "Built-in comments"
+msgstr "内蔵コメント"
 
 msgid "Calculate author level automatically"
-msgstr "Calculate author level automatically"
+msgstr "著者レベルを自動計算"
 
 msgid "Category limit on article cards"
-msgstr "Category limit on article cards"
+msgstr "記事カードのカテゴリー表示上限"
 
 msgid "Center"
-msgstr "Center"
+msgstr "中央"
 
 msgid "Centered"
-msgstr "Centered"
+msgstr "中央揃え"
 
 msgid "Choose a comment provider when comments are enabled."
-msgstr "Choose a comment provider when comments are enabled."
+msgstr "コメントを有効にするには、サービスを選択してください。"
 
 msgid "Choose a provider and complete its settings when comments are enabled."
-msgstr ""
-"Choose a provider and complete its settings when comments are enabled."
+msgstr "コメントを有効にするには、サービスを選択して設定を入力してください。"
 
 msgid "Client ID"
-msgstr "Client ID"
+msgstr "クライアント ID"
 
 msgid "Client secret"
-msgstr "Client secret"
+msgstr "クライアントシークレット"
 
 msgid "Client version"
-msgstr "Client version"
+msgstr "クライアントのバージョン"
 
 msgid "Code block frame style"
-msgstr "Code block frame style"
+msgstr "コードブロックの枠のスタイル"
 
 msgid "Code blocks and table of contents"
-msgstr "Code blocks and table of contents"
+msgstr "コードブロックと目次"
 
 msgid "Code injected before the closing body tag"
-msgstr "Code injected before the closing body tag"
+msgstr "body の閉じタグ前に挿入するコード"
 
 msgid "Code injected into the page head"
-msgstr "Code injected into the page head"
+msgstr "head に挿入するコード"
 
 msgid "Colour"
-msgstr "Colour"
+msgstr "色"
 
 msgid "Colour override"
-msgstr "Colour override"
+msgstr "個別の色"
 
 msgid "Colours and preloader"
-msgstr "Colours and preloader"
+msgstr "配色と読み込み画面"
 
 msgid "Comment GIF provider"
-msgstr "Comment GIF provider"
+msgstr "コメント用 GIF サービス"
 
 msgid "Comment GIF providers"
-msgstr "Comment GIF providers"
+msgstr "コメント用 GIF サービス"
 
 msgid "Comment badge"
-msgstr "Comment badge"
+msgstr "コメントバッジ"
 
 msgid "Comment badge assignment"
-msgstr "Comment badge assignment"
+msgstr "コメントバッジの割り当て"
 
 msgid "Comment badge assignments"
-msgstr "Comment badge assignments"
+msgstr "コメントバッジの割り当て"
 
 msgid "Comment badges"
-msgstr "Comment badges"
+msgstr "コメントバッジ"
 
 msgid "Comment box position"
-msgstr "Comment box position"
+msgstr "コメント入力欄の位置"
 
 msgid "Comment emoji"
-msgstr "Comment emoji"
+msgstr "コメント用絵文字"
 
 msgid "Comment emoji pack"
-msgstr "Comment emoji pack"
+msgstr "コメント用絵文字パック"
 
 msgid "Comment emoji packs"
-msgstr "Comment emoji packs"
+msgstr "コメント用絵文字パック"
 
 msgid "Comment emojis"
-msgstr "Comment emojis"
+msgstr "コメント用絵文字"
 
 msgid "Comment like"
-msgstr "Comment like"
+msgstr "コメントへの「いいね」"
 
 msgid "Comment likes"
-msgstr "Comment likes"
+msgstr "コメントへの「いいね」"
 
 msgid "Comment notification"
-msgstr "Comment notification"
+msgstr "コメント通知"
 
 msgid "Comment notifications"
-msgstr "Comment notifications"
+msgstr "コメント通知"
 
 msgid "Comment provider"
-msgstr "Comment provider"
+msgstr "コメントサービス"
 
 msgid "Configuration"
-msgstr "Configuration"
+msgstr "設定"
 
 msgid "Configuration name"
-msgstr "Configuration name"
+msgstr "設定名"
 
 msgid "Confirm that you want to activate this account: %(email)s"
-msgstr "Confirm that you want to activate this account: %(email)s"
+msgstr "このアカウントを有効にすることを確認してください：%(email)s"
 
 msgid "Current avatar"
-msgstr "Current avatar"
+msgstr "現在のプロフィール画像"
 
 msgid "Custom navigation labels"
-msgstr "Custom navigation labels"
+msgstr "カスタムナビゲーションラベル"
 
 msgid "Dark"
-msgstr "Dark"
+msgstr "ダーク"
 
 msgid "Dark-mode banner image"
-msgstr "Dark-mode banner image"
+msgstr "ダークモードのバナー画像"
 
 msgid "Dark-mode banner text colour"
-msgstr "Dark-mode banner text colour"
+msgstr "ダークモードのバナー文字色"
 
 msgid "Dark-mode syntax theme"
-msgstr "Dark-mode syntax theme"
+msgstr "ダークモードの構文ハイライトテーマ"
 
 msgid "Default"
-msgstr "Default"
+msgstr "既定"
 
 msgid "Default article licence"
-msgstr "Default article licence"
+msgstr "記事の既定ライセンス"
 
 msgid "Default colour mode"
-msgstr "Default colour mode"
+msgstr "既定の配色モード"
 
 msgid "Default social preview description"
-msgstr "Default social preview description"
+msgstr "SNS 共有時の既定の説明"
 
 msgid "Default social preview image"
-msgstr "Default social preview image"
+msgstr "SNS 共有時の既定の画像"
 
 msgid "Delay before deleting"
-msgstr "Delay before deleting"
+msgstr "消去を始めるまでの待ち時間"
 
 msgid "Deleting speed"
-msgstr "Deleting speed"
+msgstr "消去速度"
 
 msgid "Deployment region"
-msgstr "Deployment region"
+msgstr "デプロイ先のリージョン"
 
 msgid "Disable comments on selected articles"
-msgstr "Disable comments on selected articles"
+msgstr "選択した記事のコメントを無効化"
 
 msgid "Disable this to choose a colour for this assignment only."
-msgstr "Disable this to choose a colour for this assignment only."
+msgstr "この割り当てに個別の色を設定するには、オフにしてください。"
 
 msgid "Disable this to choose a custom badge colour."
-msgstr "Disable this to choose a custom badge colour."
+msgstr "バッジの色を個別に指定するには、オフにしてください。"
 
 msgid "Disabled"
-msgstr "Disabled"
+msgstr "無効"
 
 msgid "Disabled comments on %(count)d article."
-msgstr "Disabled comments on %(count)d article."
+msgstr "%(count)d 件の記事のコメントを無効にしました。"
 
 msgid "Disabled comments on %(count)d articles."
-msgstr "Disabled comments on %(count)d articles."
+msgstr "%(count)d 件の記事のコメントを無効にしました。"
 
 msgid "Discussion category"
-msgstr "Discussion category"
+msgstr "ディスカッションのカテゴリー"
 
 msgid "Discussion category ID"
-msgstr "Discussion category ID"
+msgstr "ディスカッションカテゴリー ID"
 
 msgid "Draft"
-msgstr "Draft"
+msgstr "下書き"
 
 msgid "Drafts"
 msgstr "下書き"
 
 msgid "Edit site configuration"
-msgstr "Edit site configuration"
+msgstr "サイト設定を編集"
 
 msgid "Emoji URLs (JSON array)"
-msgstr "Emoji URLs (JSON array)"
+msgstr "絵文字の URL（JSON 配列）"
 
 msgid "Enable APlayer"
-msgstr "Enable APlayer"
+msgstr "APlayer を有効化"
 
 msgid "Enable GIF picker"
-msgstr "Enable GIF picker"
+msgstr "GIF ピッカーを有効化"
 
 msgid "Enable Google Analytics"
-msgstr "Enable Google Analytics"
+msgstr "Google Analytics を有効化"
 
 msgid "Enable Mermaid diagrams"
-msgstr "Enable Mermaid diagrams"
+msgstr "Mermaid 図を有効化"
 
 msgid "Enable Open Graph metadata"
-msgstr "Enable Open Graph metadata"
+msgstr "Open Graph メタデータを有効化"
 
 msgid "Enable RSS feed"
-msgstr "Enable RSS feed"
+msgstr "RSS フィードを有効化"
 
 msgid "Enable bookmarks page"
-msgstr "Enable bookmarks page"
+msgstr "ブックマークページを有効化"
 
 msgid "Enable comments"
-msgstr "Enable comments"
+msgstr "コメントを有効化"
 
 msgid "Enable comments on selected articles"
-msgstr "Enable comments on selected articles"
+msgstr "選択した記事のコメントを有効化"
 
 msgid "Enable custom code injection"
-msgstr "Enable custom code injection"
+msgstr "カスタムコードの挿入を有効化"
 
 msgid "Enable emoji picker"
-msgstr "Enable emoji picker"
+msgstr "絵文字ピッカーを有効化"
 
 msgid "Enable essays page"
-msgstr "Enable essays page"
+msgstr "ひとことページを有効化"
 
 msgid "Enable friend-links page"
-msgstr "Enable friend-links page"
+msgstr "相互リンクページを有効化"
 
 msgid "Enable home banner"
-msgstr "Enable home banner"
+msgstr "ホームバナーを有効化"
 
 msgid "Enable home subtitle"
-msgstr "Enable home subtitle"
+msgstr "ホームのサブタイトルを有効化"
 
 msgid "Enable masonry gallery"
-msgstr "Enable masonry gallery"
+msgstr "タイル表示のギャラリーを有効化"
 
 msgid "Enable page preloader"
-msgstr "Enable page preloader"
+msgstr "読み込み画面を有効化"
 
 msgid "Enable page transitions"
-msgstr "Enable page transitions"
+msgstr "ページ遷移のアニメーションを有効化"
 
 msgid "Enable reactions"
-msgstr "Enable reactions"
+msgstr "リアクションを有効化"
 
 msgid "Enable related articles"
-msgstr "Enable related articles"
+msgstr "関連記事を有効化"
 
 msgid "Enable sidebar"
-msgstr "Enable sidebar"
+msgstr "サイドバーを有効化"
 
 msgid "Enable spoiler masking"
-msgstr "Enable spoiler masking"
+msgstr "ネタバレを非表示"
 
 msgid "Enable table of contents"
-msgstr "Enable table of contents"
+msgstr "目次を有効化"
 
 msgid ""
 "Enable the player here and manage songs on the Audio tracks page. Use the "
 "JSON field only for advanced APlayer options."
-msgstr ""
-"Enable the player here and manage songs on the Audio tracks page. Use the "
-"JSON field only for advanced APlayer options."
+msgstr "ここでプレーヤーを有効にし、曲は「音声トラック」で管理します。JSON 欄は APlayer の詳細設定にのみ使います。"
 
 msgid "Enable visitor counters"
-msgstr "Enable visitor counters"
+msgstr "アクセスカウンターを有効化"
 
 msgid "Enabled"
-msgstr "Enabled"
+msgstr "有効"
 
 msgid "Enabled comments on %(count)d article."
-msgstr "Enabled comments on %(count)d article."
+msgstr "%(count)d 件の記事のコメントを有効にしました。"
 
 msgid "Enabled comments on %(count)d articles."
-msgstr "Enabled comments on %(count)d articles."
+msgstr "%(count)d 件の記事のコメントを有効にしました。"
 
 msgid "Enter a JSON list of paths that should not show recommendations."
-msgstr "Enter a JSON list of paths that should not show recommendations."
+msgstr "おすすめを表示しないパスの一覧を JSON 配列で入力してください。"
 
 msgid "Enter a colour in #RGB or #RRGGBB format."
-msgstr "Enter a colour in #RGB or #RRGGBB format."
+msgstr "#RGB または #RRGGBB 形式で色を入力してください。"
 
 msgid "Enter a valid JSON array."
-msgstr "Enter a valid JSON array."
+msgstr "有効な JSON 配列を入力してください。"
 
 msgid "Enter a value between %(minimum)s and %(maximum)s."
-msgstr "Enter a value between %(minimum)s and %(maximum)s."
+msgstr "%(minimum)s から %(maximum)s までの値を入力してください。"
 
 msgid "Enter a value from 0 to 100."
-msgstr "Enter a value from 0 to 100."
+msgstr "0 から 100 までの値を入力してください。"
 
 msgid "Essay"
-msgstr "Essay"
+msgstr "ひとこと"
 
 msgid "Expand side tools automatically"
-msgstr "Expand side tools automatically"
+msgstr "サイドツールを自動で展開"
 
 msgid "Expand table of contents"
-msgstr "Expand table of contents"
+msgstr "目次を展開"
 
 msgid "Extensions"
-msgstr "Extensions"
+msgstr "拡張機能"
 
 msgid "External RSS feed URL"
-msgstr "External RSS feed URL"
+msgstr "外部 RSS フィードの URL"
 
 msgid "First sidebar panel"
-msgstr "First sidebar panel"
+msgstr "サイドバーの最初のパネル"
 
 msgid "Fixed"
-msgstr "Fixed"
+msgstr "固定"
 
 msgid "Fixed bottom player"
-msgstr "Fixed bottom player"
+msgstr "画面下部に固定するプレーヤー"
 
 msgid "Follow primary colour"
-msgstr "Follow primary colour"
+msgstr "メインカラーに合わせる"
 
 msgid "Font"
-msgstr "Font"
+msgstr "フォント"
 
 msgid "Font Awesome"
 msgstr "Font Awesome"
 
 msgid "Fonts"
-msgstr "Fonts"
+msgstr "フォント"
 
 msgid "Footer icon HTML"
-msgstr "Footer icon HTML"
+msgstr "フッターアイコンの HTML"
 
 msgid "Friend link"
-msgstr "Friend link"
+msgstr "相互リンク"
 
 msgid "Friend links"
-msgstr "Friend links"
+msgstr "相互リンク"
 
 msgid "Friend-link categories"
-msgstr "Friend-link categories"
+msgstr "相互リンクのカテゴリー"
 
 msgid "Friend-link category"
-msgstr "Friend-link category"
+msgstr "相互リンクのカテゴリー"
 
 msgid "Friend-link columns"
-msgstr "Friend-link columns"
+msgstr "相互リンクの列数"
 
 msgid "Google Analytics measurement ID"
-msgstr "Google Analytics measurement ID"
+msgstr "Google Analytics 測定 ID"
 
 msgid "Hide navigation bar while scrolling"
-msgstr "Hide navigation bar while scrolling"
+msgstr "スクロール時にナビゲーションバーを隠す"
 
 msgid "Hitokoto API URL"
-msgstr "Hitokoto API URL"
+msgstr "Hitokoto API の URL"
 
 msgid "Home banner"
-msgstr "Home banner"
+msgstr "ホームバナー"
 
 msgid "Home banner style"
-msgstr "Home banner style"
+msgstr "ホームバナーのスタイル"
 
 msgid "Home banner title"
-msgstr "Home banner title"
+msgstr "ホームバナーのタイトル"
 
 msgid "Home subtitle"
-msgstr "Home subtitle"
+msgstr "ホームのサブタイトル"
 
 msgid "Hover scale effect"
-msgstr "Hover scale effect"
+msgstr "ホバー時の拡大"
 
 msgid "Hover shadow"
-msgstr "Hover shadow"
+msgstr "ホバー時の影"
 
 msgid "ICP registration URL"
-msgstr "ICP registration URL"
+msgstr "ICP 登録先の URL"
 
 msgid "ICP registration number"
-msgstr "ICP registration number"
+msgstr "ICP 登録番号"
 
 msgid "Immediate"
-msgstr "Immediate"
+msgstr "即時"
 
 msgid "Inactive"
-msgstr "Inactive"
+msgstr "無効"
 
 msgid "Initial typing delay"
-msgstr "Initial typing delay"
+msgstr "入力を始めるまでの待ち時間"
 
 msgid "Invalid username or password."
-msgstr "Invalid username or password."
+msgstr "ユーザー名またはパスワードが正しくありません。"
 
 msgid "Language-specific label"
-msgstr "Language-specific label"
+msgstr "言語別ラベル"
 
 msgid "Lazy"
-msgstr "Lazy"
+msgstr "遅延"
 
 msgid "Lazy-load article images"
-msgstr "Lazy-load article images"
+msgstr "記事画像を遅延読み込み"
 
 msgid "Left"
-msgstr "Left"
+msgstr "左"
 
 msgid "Light"
-msgstr "Light"
+msgstr "ライト"
 
 msgid "Light-mode banner image"
-msgstr "Light-mode banner image"
+msgstr "ライトモードのバナー画像"
 
 msgid "Light-mode banner text colour"
-msgstr "Light-mode banner text colour"
+msgstr "ライトモードのバナー文字色"
 
 msgid "Light-mode syntax theme"
-msgstr "Light-mode syntax theme"
+msgstr "ライトモードの構文ハイライトテーマ"
 
 msgid "Likes"
-msgstr "Likes"
+msgstr "いいね"
 
 msgid "Load Font Awesome Duotone"
-msgstr "Load Font Awesome Duotone"
+msgstr "Font Awesome Duotone を読み込む"
 
 msgid "Load Font Awesome Light"
-msgstr "Load Font Awesome Light"
+msgstr "Font Awesome Light を読み込む"
 
 msgid "Load Font Awesome Sharp Solid"
-msgstr "Load Font Awesome Sharp Solid"
+msgstr "Font Awesome Sharp Solid を読み込む"
 
 msgid "Load Font Awesome Thin"
-msgstr "Load Font Awesome Thin"
+msgstr "Font Awesome Thin を読み込む"
 
 msgid "Loading strategy"
-msgstr "Loading strategy"
+msgstr "読み込み方式"
 
 msgid "Login security event"
-msgstr "Login security event"
+msgstr "ログインのセキュリティイベント"
 
 msgid "Login security events"
-msgstr "Login security events"
+msgstr "ログインのセキュリティイベント"
 
 msgid "Loop subtitle text"
-msgstr "Loop subtitle text"
+msgstr "サブタイトルを繰り返す"
 
 msgid "Made %(count)d IP block permanent."
-msgstr "Made %(count)d IP block permanent."
+msgstr "%(count)d 件の IP ブロックを無期限にしました。"
 
 msgid "Made %(count)d IP blocks permanent."
-msgstr "Made %(count)d IP blocks permanent."
+msgstr "%(count)d 件の IP ブロックを無期限にしました。"
 
 msgid "Make selected blocks permanent"
-msgstr "Make selected blocks permanent"
+msgstr "選択したブロックを無期限にする"
 
 msgid "Mark selected notifications as read"
-msgstr "Mark selected notifications as read"
+msgstr "選択した通知を既読にする"
 
 msgid "Mark selected notifications as unread"
-msgstr "Mark selected notifications as unread"
+msgstr "選択した通知を未読にする"
 
 msgid "Masonry image"
-msgstr "Masonry image"
+msgstr "ギャラリー画像"
 
 msgid "Masonry images"
-msgstr "Masonry images"
+msgstr "ギャラリー画像"
 
 msgid "Maximum heading depth"
-msgstr "Maximum heading depth"
+msgstr "見出しの最大レベル"
 
 msgid "Menu"
-msgstr "Menu"
+msgstr "メニュー"
 
 msgid "Mini player"
-msgstr "Mini player"
+msgstr "ミニプレーヤー"
 
 msgid "Mobile related-article limit"
-msgstr "Mobile related-article limit"
+msgstr "モバイルでの関連記事の表示上限"
 
 msgid "Move selected articles to drafts"
-msgstr "Move selected articles to drafts"
+msgstr "選択した記事を下書きに戻す"
 
 msgid "Moved %(count)d article to drafts."
-msgstr "Moved %(count)d article to drafts."
+msgstr "%(count)d 件の記事を下書きに戻しました。"
 
 msgid "Moved %(count)d articles to drafts."
-msgstr "Moved %(count)d articles to drafts."
+msgstr "%(count)d 件の記事を下書きに戻しました。"
 
 msgid "Navigation and sidebar"
-msgstr "Navigation and sidebar"
+msgstr "ナビゲーションとサイドバー"
 
 msgid "Navigation gradient end colour"
-msgstr "Navigation gradient end colour"
+msgstr "ナビゲーションのグラデーション終了色"
 
 msgid "Navigation gradient start colour"
-msgstr "Navigation gradient start colour"
+msgstr "ナビゲーションのグラデーション開始色"
 
 msgid "Navigation label translation"
-msgstr "Navigation label translation"
+msgstr "ナビゲーションラベルの翻訳"
 
 msgid "Navigation label translations"
-msgstr "Navigation label translations"
+msgstr "ナビゲーションラベルの翻訳"
 
 msgid "Navigation link"
-msgstr "Navigation link"
+msgstr "ナビゲーションリンク"
 
 msgid "Navigation links"
-msgstr "Navigation links"
+msgstr "ナビゲーションリンク"
 
 msgid "Navigation transparency"
-msgstr "Navigation transparency"
+msgstr "ナビゲーションの透明度"
 
 msgid "No avatar change"
-msgstr "No avatar change"
+msgstr "プロフィール画像を変更しない"
 
 msgid "Number table-of-contents entries"
-msgstr "Number table-of-contents entries"
+msgstr "目次の項目に番号を付ける"
 
 msgid "OAuth proxy URL"
-msgstr "OAuth proxy URL"
+msgstr "OAuth プロキシの URL"
 
 msgid "Only trusted administrators should add HTML or scripts here."
-msgstr "Only trusted administrators should add HTML or scripts here."
+msgstr "ここに HTML やスクリプトを追加できるのは、信頼できる管理者に限ります。"
 
 msgid "Open table of contents by default"
-msgstr "Open table of contents by default"
+msgstr "既定で目次を開く"
 
 msgid "Optional JSON object for advanced APlayer settings."
-msgstr "Optional JSON object for advanced APlayer settings."
+msgstr "APlayer の詳細設定用の任意の JSON オブジェクト。"
 
 msgid "Page mapping"
-msgstr "Page mapping"
+msgstr "ページの対応付け"
 
 msgid "Page title"
-msgstr "Page title"
+msgstr "ページタイトル"
 
 msgid "Passwords do not match."
-msgstr "Passwords do not match."
+msgstr "パスワードが一致しません。"
 
 msgid "Pathname"
-msgstr "Pathname"
+msgstr "パス名"
 
 msgid "Paths excluded from recommendations"
-msgstr "Paths excluded from recommendations"
+msgstr "おすすめから除外するパス"
 
 msgid "Pending avatar"
-msgstr "Pending avatar"
+msgstr "承認待ちのプロフィール画像"
 
 msgid "Pending email change"
-msgstr "Pending email change"
+msgstr "確認待ちのメールアドレス変更"
 
 msgid "Pending profile review"
-msgstr "Pending profile review"
+msgstr "確認待ちのプロフィール"
 
 msgid "Pending review"
 msgstr "承認待ち"
 
 msgid "Personal website"
-msgstr "Personal website"
+msgstr "個人サイト"
 
 msgid "Pin selected comment"
-msgstr "Pin selected comment"
+msgstr "選択したコメントを固定"
 
 msgid "Pinned %(count)d comment."
-msgstr "Pinned %(count)d comment."
+msgstr "%(count)d 件のコメントを固定しました。"
 
 msgid "Pinned %(count)d comments."
-msgstr "Pinned %(count)d comments."
+msgstr "%(count)d 件のコメントを固定しました。"
 
 msgid "Preload search data"
-msgstr "Preload search data"
+msgstr "検索データを事前に読み込む"
 
 msgid "Preloader message"
-msgstr "Preloader message"
+msgstr "読み込み画面のメッセージ"
 
 msgid "Primary colour"
-msgstr "Primary colour"
+msgstr "メインカラー"
 
 msgid "Public domain"
-msgstr "Public domain"
+msgstr "パブリックドメイン"
 
 msgid "Public profile"
-msgstr "Public profile"
+msgstr "公開プロフィール"
 
 msgid "Publication status"
-msgstr "Publication status"
+msgstr "公開状態"
 
 msgid "Publish selected articles"
-msgstr "Publish selected articles"
+msgstr "選択した記事を公開"
 
 msgid "Published"
 msgstr "公開済み"
 
 msgid "Published %(count)d article."
-msgstr "Published %(count)d article."
+msgstr "%(count)d 件の記事を公開しました。"
 
 msgid "Published %(count)d articles."
-msgstr "Published %(count)d articles."
+msgstr "%(count)d 件の記事を公開しました。"
 
 msgid "Quick actions"
 msgstr "よく使う操作"
 
 msgid "Reactions (JSON array)"
-msgstr "Reactions (JSON array)"
+msgstr "リアクション（JSON 配列）"
 
 msgid "Reject selected profile changes"
-msgstr "Reject selected profile changes"
+msgstr "選択したプロフィール変更を却下"
 
 msgid "Rejected %(count)d profile change."
-msgstr "Rejected %(count)d profile change."
+msgstr "プロフィール変更を %(count)d 件却下しました。"
 
 msgid "Rejected %(count)d profile changes."
-msgstr "Rejected %(count)d profile changes."
+msgstr "プロフィール変更を %(count)d 件却下しました。"
 
 msgid "Related-article limit"
-msgstr "Related-article limit"
+msgstr "関連記事の表示上限"
 
 msgid "Related-article placeholder image"
-msgstr "Related-article placeholder image"
+msgstr "関連記事の代替画像"
 
 msgid "Related-articles title"
-msgstr "Related-articles title"
+msgstr "関連記事セクションのタイトル"
 
 msgid "Removed %(count)d IP block."
-msgstr "Removed %(count)d IP block."
+msgstr "%(count)d 件の IP ブロックを解除しました。"
 
 msgid "Removed %(count)d IP blocks."
-msgstr "Removed %(count)d IP blocks."
+msgstr "%(count)d 件の IP ブロックを解除しました。"
 
 msgid "Repository"
-msgstr "Repository"
+msgstr "リポジトリ"
 
 msgid "Repository ID"
-msgstr "Repository ID"
+msgstr "リポジトリ ID"
 
 msgid "Repository name"
-msgstr "Repository name"
+msgstr "リポジトリ名"
 
 msgid "Repository owner"
-msgstr "Repository owner"
+msgstr "リポジトリの所有者"
 
 msgid "Require email verification"
-msgstr "Require email verification"
+msgstr "メールアドレスの確認を必須にする"
 
 msgid "Require sign-in to comment"
-msgstr "Require sign-in to comment"
+msgstr "コメントにはログインが必要"
 
 msgid "Return selected comments to review"
-msgstr "Return selected comments to review"
+msgstr "選択したコメントを承認待ちに戻す"
 
 msgid "Reverse"
-msgstr "Reverse"
+msgstr "逆順"
 
 msgid "Review comments"
 msgstr "コメントを確認"
 
 msgid "Review pending"
-msgstr "Review pending"
+msgstr "確認待ち"
 
 msgid "Right"
-msgstr "Right"
+msgstr "右"
 
 msgid "Rotate the settings icon"
-msgstr "Rotate the settings icon"
+msgstr "設定アイコンを回転させる"
 
 msgid "SEO, analytics, and footer"
-msgstr "SEO, analytics, and footer"
+msgstr "SEO・アクセス解析・フッター"
 
 msgid "Saving…"
-msgstr "Saving…"
+msgstr "保存中…"
 
 msgid "Search keywords"
-msgstr "Search keywords"
+msgstr "検索キーワード"
 
 msgid "Select exactly one configuration."
-msgstr "Select exactly one configuration."
+msgstr "設定を 1 件だけ選択してください。"
 
 msgid "Selected comments were approved."
-msgstr "Selected comments were approved."
+msgstr "選択したコメントを承認しました。"
 
 msgid "Selected comments were returned to review."
-msgstr "Selected comments were returned to review."
+msgstr "選択したコメントを承認待ちに戻しました。"
 
 msgid "Selected comments were unpinned."
-msgstr "Selected comments were unpinned."
+msgstr "選択したコメントの固定を解除しました。"
 
 msgid "Selected notifications were marked as read."
-msgstr "Selected notifications were marked as read."
+msgstr "選択した通知を既読にしました。"
 
 msgid "Selected notifications were marked as unread."
-msgstr "Selected notifications were marked as unread."
+msgstr "選択した通知を未読にしました。"
 
 msgid "Send comment email notifications"
-msgstr "Send comment email notifications"
+msgstr "コメント通知メールを送信"
 
 msgid "Send discussion metadata"
-msgstr "Send discussion metadata"
+msgstr "ディスカッションのメタデータを送信"
 
 msgid "Sending reset email…"
-msgstr "Sending reset email…"
+msgstr "再設定メールを送信中…"
 
 msgid "Sending verification email…"
-msgstr "Sending verification email…"
+msgstr "確認メールを送信中…"
 
 msgid "Separate keywords with commas."
-msgstr "Separate keywords with commas."
+msgstr "キーワードをカンマで区切ってください。"
 
 msgid "Server URL"
-msgstr "Server URL"
+msgstr "サーバーの URL"
 
 msgid "Show Hitokoto author"
-msgstr "Show Hitokoto author"
+msgstr "Hitokoto の引用者名を表示"
 
 msgid "Show ICP registration"
-msgstr "Show ICP registration"
+msgstr "ICP 登録情報を表示"
 
 msgid "Show article copyright notice"
-msgstr "Show article copyright notice"
+msgstr "記事の著作権表示を表示"
 
 msgid "Show article image captions"
-msgstr "Show article image captions"
+msgstr "記事画像のキャプションを表示"
 
 msgid "Show article statistics"
-msgstr "Show article statistics"
+msgstr "記事の統計を表示"
 
 msgid "Show article views"
-msgstr "Show article views"
+msgstr "記事の閲覧数を表示"
 
 msgid "Show article word count"
-msgstr "Show article word count"
+msgstr "記事の文字数を表示"
 
 msgid "Show author level"
-msgstr "Show author level"
+msgstr "著者レベルを表示"
 
 msgid "Show categories on article cards"
-msgstr "Show categories on article cards"
+msgstr "記事カードにカテゴリーを表示"
 
 msgid "Show code copy button"
-msgstr "Show code copy button"
+msgstr "コードのコピーボタンを表示"
 
 msgid "Show estimated reading time"
-msgstr "Show estimated reading time"
+msgstr "推定読了時間を表示"
 
 msgid "Show external-link icons"
-msgstr "Show external-link icons"
+msgstr "外部リンクのアイコンを表示"
 
 msgid "Show footer content statistics"
-msgstr "Show footer content statistics"
+msgstr "フッターにコンテンツ統計を表示"
 
 msgid "Show navigation search"
-msgstr "Show navigation search"
+msgstr "ナビゲーションに検索を表示"
 
 msgid "Show reading percentage"
-msgstr "Show reading percentage"
+msgstr "読了率を表示"
 
 msgid "Show reading progress bar"
-msgstr "Show reading progress bar"
+msgstr "読書進捗バーを表示"
 
 msgid "Show sidebar on mobile"
-msgstr "Show sidebar on mobile"
+msgstr "モバイルでサイドバーを表示"
 
 msgid "Show site uptime"
-msgstr "Show site uptime"
+msgstr "サイトの運営期間を表示"
 
 msgid "Show social links"
-msgstr "Show social links"
+msgstr "SNS リンクを表示"
 
 msgid "Show tags on article cards"
-msgstr "Show tags on article cards"
+msgstr "記事カードにタグを表示"
 
 msgid "Show total page views"
-msgstr "Show total page views"
+msgstr "総ページビュー数を表示"
 
 msgid "Show unique visitors"
-msgstr "Show unique visitors"
+msgstr "ユニーク訪問者数を表示"
 
 msgid "Sidebar announcement"
-msgstr "Sidebar announcement"
+msgstr "サイドバーのお知らせ"
 
 msgid "Sidebar position"
-msgstr "Sidebar position"
+msgstr "サイドバーの位置"
 
 msgid "Simple"
-msgstr "Simple"
+msgstr "シンプル"
 
 msgid "Site author"
-msgstr "Site author"
+msgstr "サイトの著者"
 
 msgid "Site avatar"
-msgstr "Site avatar"
+msgstr "サイトのプロフィール画像"
 
 msgid "Site configuration"
-msgstr "Site configuration"
+msgstr "サイト設定"
 
 msgid "Site configurations"
-msgstr "Site configurations"
+msgstr "サイト設定"
 
 msgid "Site description"
-msgstr "Site description"
+msgstr "サイトの説明"
 
 msgid "Site favicon"
-msgstr "Site favicon"
+msgstr "サイトのファビコン"
 
 msgid "Site identity"
-msgstr "Site identity"
+msgstr "サイトの基本情報"
 
 msgid "Site launch date"
-msgstr "Site launch date"
+msgstr "サイトの公開日"
 
 msgid "Site logo"
-msgstr "Site logo"
+msgstr "サイトのロゴ"
 
 msgid "Site name"
-msgstr "Site name"
+msgstr "サイト名"
 
 msgid "Site overview"
 msgstr "サイトの概要"
 
 msgid "Site subtitle"
-msgstr "Site subtitle"
+msgstr "サイトのサブタイトル"
 
 msgid ""
 "Skipped %(count)d duplicate selection because only one comment can be pinned"
 " per article."
-msgstr ""
-"Skipped %(count)d duplicate selection because only one comment can be pinned"
-" per article."
+msgstr "記事ごとに固定できるコメントは 1 件のため、重複する選択を %(count)d 件除外しました。"
 
 msgid ""
 "Skipped %(count)d duplicate selections because only one comment can be "
 "pinned per article."
-msgstr ""
-"Skipped %(count)d duplicate selections because only one comment can be "
-"pinned per article."
+msgstr "記事ごとに固定できるコメントは 1 件のため、重複する選択を %(count)d 件除外しました。"
 
 msgid "Social link layout"
-msgstr "Social link layout"
+msgstr "SNS リンクの配置"
 
 msgid "Standalone pages"
-msgstr "Standalone pages"
+msgstr "独立ページ"
 
 msgid "Static"
-msgstr "Static"
+msgstr "静止画"
 
 msgid "Subtitle text list"
-msgstr "Subtitle text list"
+msgstr "サブタイトルのテキスト一覧"
 
 msgid "Tag cloud"
-msgstr "Tag cloud"
+msgstr "タグクラウド"
 
 msgid "Tag limit on article cards"
-msgstr "Tag limit on article cards"
+msgstr "記事カードのタグ表示上限"
 
 msgid "Tag page style"
-msgstr "Tag page style"
+msgstr "タグページのスタイル"
 
 msgid ""
 "The active configuration cannot be deleted, and at least one configuration "
 "must remain."
-msgstr ""
-"The active configuration cannot be deleted, and at least one configuration "
-"must remain."
+msgstr "有効な設定は削除できません。少なくとも 1 件の設定が必要です。"
 
 msgid "The navigation gradient is independent of the primary colour."
-msgstr "The navigation gradient is independent of the primary colour."
+msgstr "ナビゲーションのグラデーションはメインカラーとは別に設定します。"
 
 msgid "The selected configuration is now active."
-msgstr "The selected configuration is now active."
+msgstr "選択した設定を有効にしました。"
 
 msgid "This field is required for the selected comment provider."
-msgstr "This field is required for the selected comment provider."
+msgstr "選択したコメントサービスでは、この項目は必須です。"
 
 msgid "This username is already in use."
-msgstr "This username is already in use."
+msgstr "このユーザー名はすでに使われています。"
 
 msgid "This value must be a JSON %(type)s."
-msgstr "This value must be a JSON %(type)s."
+msgstr "この値は JSON の %(type)s である必要があります。"
 
 msgid "This value must be a JSON array."
-msgstr "This value must be a JSON array."
+msgstr "この値は JSON 配列である必要があります。"
 
 msgid "Top"
-msgstr "Top"
+msgstr "上"
 
 msgid "Turnstile site key"
-msgstr "Turnstile site key"
+msgstr "Turnstile のサイトキー"
 
 msgid "Typing speed"
-msgstr "Typing speed"
+msgstr "入力速度"
 
 msgid "URL"
 msgstr "URL"
 
 msgid "Unblock selected addresses"
-msgstr "Unblock selected addresses"
+msgstr "選択したアドレスのブロックを解除"
 
 msgid "Unpin selected comments"
-msgstr "Unpin selected comments"
+msgstr "選択したコメントの固定を解除"
 
 msgid "Use Hitokoto quotes"
-msgstr "Use Hitokoto quotes"
+msgstr "Hitokoto の引用を使う"
 
 msgid "Use as the active configuration"
-msgstr "Use as the active configuration"
+msgstr "有効な設定として使用"
 
 msgid "Use auto, relative, or a Moment.js-style date format."
-msgstr "Use auto, relative, or a Moment.js-style date format."
+msgstr "auto、relative、または Moment.js 形式の日付書式を指定してください。"
 
 msgid "Use badge or primary colour"
-msgstr "Use badge or primary colour"
+msgstr "バッジの色またはメインカラーを使用"
 
 msgid "Use selected configuration"
-msgstr "Use selected configuration"
+msgstr "選択した設定を使用"
 
 msgid "Use smart backspace"
-msgstr "Use smart backspace"
+msgstr "スマート消去を使用"
 
 msgid "Use strict matching"
-msgstr "Use strict matching"
+msgstr "厳密一致を使用"
 
 msgid "Use the Waline service root, not its /ui administration path."
-msgstr "Use the Waline service root, not its /ui administration path."
+msgstr "Waline の管理画面 /ui ではなく、サービスのルート URL を指定してください。"
 
 msgid "Used by links, buttons, pagination, and status indicators."
-msgstr "Used by links, buttons, pagination, and status indicators."
+msgstr "リンク、ボタン、ページ送り、ステータス表示に使用します。"
 
 msgid ""
 "Used by links, buttons, pagination, and status indicators. Configure the "
 "navigation gradient separately below."
-msgstr ""
-"Used by links, buttons, pagination, and status indicators. Configure the "
-"navigation gradient separately below."
+msgstr "リンク、ボタン、ページ送り、ステータス表示に使用します。ナビゲーションのグラデーションは下で別途設定してください。"
 
 msgid "User profile"
-msgstr "User profile"
+msgstr "ユーザープロフィール"
 
 msgid "User profiles"
-msgstr "User profiles"
+msgstr "ユーザープロフィール"
 
 msgid "Verify your email"
-msgstr "Verify your email"
+msgstr "メールアドレスを確認"
 
 msgid "Verifying…"
-msgstr "Verifying…"
+msgstr "確認中…"
 
 msgid "View site"
-msgstr "View site"
+msgstr "サイトを表示"
 
 msgid "Visit record"
-msgstr "Visit record"
+msgstr "アクセス記録"
 
 msgid "Visit records"
-msgstr "Visit records"
+msgstr "アクセス記録"
 
 msgid "Visit the site"
 msgstr "サイトを開く"
@@ -2041,34 +2028,34 @@ msgid "Visits today"
 msgstr "今日のアクセス"
 
 msgid "We could not send a new verification email. Please try again later."
-msgstr "We could not send a new verification email. Please try again later."
+msgstr "確認メールを再送できませんでした。時間をおいてもう一度お試しください。"
 
 msgid "Welcome — your account is ready"
 msgstr "ようこそ。アカウントの準備ができました"
 
 msgid "Your display name links to this address when it is set."
-msgstr "Your display name links to this address when it is set."
+msgstr "このアドレスを設定すると、表示名からリンクされます。"
 
 msgid "Your username cannot be changed after registration."
-msgstr "Your username cannot be changed after registration."
+msgstr "登録後はユーザー名を変更できません。"
 
 msgid "array"
-msgstr "array"
+msgstr "配列"
 
 msgid "macOS window"
-msgstr "macOS window"
+msgstr "macOS ウィンドウ"
 
 msgid "object"
-msgstr "object"
+msgstr "オブジェクト"
 
 msgid "pending personal website"
-msgstr "pending personal website"
+msgstr "承認待ちの個人サイト"
 
 msgid "personal website"
-msgstr "personal website"
+msgstr "個人サイト"
 
 msgid "reCAPTCHA v3 site key"
-msgstr "reCAPTCHA v3 site key"
+msgstr "reCAPTCHA v3 のサイトキー"
 
 msgid "Settings"
 msgstr "設定"

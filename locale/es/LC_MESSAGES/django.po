@@ -37,7 +37,7 @@ msgid "hrs"
 msgstr "horas"
 
 msgid "Min"
-msgstr "Min"
+msgstr "min"
 
 msgid "Sec"
 msgstr "Seg"
@@ -704,7 +704,7 @@ msgid "Leave this empty to use your username."
 msgstr "Déjalo vacío para usar tu nombre de usuario."
 
 msgid "Avatar"
-msgstr "Avatar"
+msgstr "Imagen de perfil"
 
 msgid "JPEG, PNG, GIF or WebP; no larger than 2 MB."
 msgstr "JPEG, PNG, GIF o WebP; máximo 2 MB."
@@ -812,7 +812,7 @@ msgid "display name"
 msgstr "nombre visible"
 
 msgid "avatar"
-msgstr "avatar"
+msgstr "imagen de perfil"
 
 msgid "pending email"
 msgstr "correo pendiente"
@@ -955,7 +955,7 @@ msgid "Timeline"
 msgstr "Cronología"
 
 msgid "Shuoshuo"
-msgstr "Shuoshuo"
+msgstr "Notas breves"
 
 msgid "Recent Posts"
 msgstr "Publicaciones recientes"
@@ -967,7 +967,7 @@ msgid "Comment"
 msgstr "Comentario"
 
 msgid "RSS Feed"
-msgstr "RSS Feed"
+msgstr "Fuente RSS"
 
 msgid "Share"
 msgstr "Compartir"
@@ -982,26 +982,24 @@ msgid "Status"
 msgstr "Estado"
 
 msgid "2 columns"
-msgstr "2 columns"
+msgstr "2 columnas"
 
 msgid "3 columns"
-msgstr "3 columns"
+msgstr "3 columnas"
 
 msgid ""
 "A new verification email was sent. Please check your inbox before signing "
 "in."
-msgstr ""
-"A new verification email was sent. Please check your inbox before signing "
-"in."
+msgstr "Se ha enviado un nuevo correo de verificación. Revisa tu bandeja de entrada antes de iniciar sesión."
 
 msgid "APlayer"
 msgstr "APlayer"
 
 msgid "APlayer layout"
-msgstr "APlayer layout"
+msgstr "Diseño de APlayer"
 
 msgid "Active"
-msgstr "Active"
+msgstr "Activo"
 
 msgid "Active configuration"
 msgstr "Configuración activa"
@@ -1010,1063 +1008,1052 @@ msgid "Add article"
 msgstr "Escribir un artículo"
 
 msgid "Add site configuration"
-msgstr "Add site configuration"
+msgstr "Añadir configuración del sitio"
 
 msgid "Additional footer text"
-msgstr "Additional footer text"
+msgstr "Texto adicional del pie de página"
 
 msgid "Administration"
-msgstr "Administration"
+msgstr "Administración"
 
 msgid "Advanced APlayer options"
-msgstr "Advanced APlayer options"
+msgstr "Opciones avanzadas de APlayer"
 
 msgid "Advanced settings"
-msgstr "Advanced settings"
+msgstr "Ajustes avanzados"
 
 msgid "All rights reserved"
-msgstr "All rights reserved"
+msgstr "Todos los derechos reservados"
 
 msgid "Allow comment likes"
-msgstr "Allow comment likes"
+msgstr "Permitir «Me gusta» en comentarios"
 
 msgid "Allow comment-account registration"
-msgstr "Allow comment-account registration"
+msgstr "Permitir el registro de cuentas para comentar"
 
 msgid "Allow guest comments"
-msgstr "Allow guest comments"
+msgstr "Permitir comentarios de invitados"
 
 msgid "Apply Pangu spacing"
-msgstr "Apply Pangu spacing"
+msgstr "Aplicar el espaciado Pangu"
 
 msgid "Approve new comments automatically"
-msgstr "Approve new comments automatically"
+msgstr "Aprobar automáticamente los comentarios nuevos"
 
 msgid "Approve selected comments"
-msgstr "Approve selected comments"
+msgstr "Aprobar los comentarios seleccionados"
 
 msgid "Approve selected profile changes"
-msgstr "Approve selected profile changes"
+msgstr "Aprobar los cambios de perfil seleccionados"
 
 msgid "Approved %(count)d profile change."
-msgstr "Approved %(count)d profile change."
+msgstr "Se aprobó %(count)d cambio de perfil."
 
 msgid "Approved %(count)d profile changes."
-msgstr "Approved %(count)d profile changes."
+msgstr "Se aprobaron %(count)d cambios de perfil."
 
 msgid "Article"
-msgstr "Article"
+msgstr "Artículo"
 
 msgid "Article date format"
-msgstr "Article date format"
+msgstr "Formato de fecha de los artículos"
 
 msgid "Article display"
-msgstr "Article display"
+msgstr "Visualización de artículos"
 
 msgid "Article image alignment"
-msgstr "Article image alignment"
+msgstr "Alineación de las imágenes del artículo"
 
 msgid "Article title alignment"
-msgstr "Article title alignment"
+msgstr "Alineación del título del artículo"
 
 msgid "Articles"
-msgstr "Articles"
+msgstr "Artículos"
 
 msgid "Audio track"
-msgstr "Audio track"
+msgstr "Pista de audio"
 
 msgid "Audio tracks"
-msgstr "Audio tracks"
+msgstr "Pistas de audio"
 
 msgid "Author level thresholds"
-msgstr "Author level thresholds"
+msgstr "Umbrales de nivel de autor"
 
 msgid "Automatic excerpt length"
-msgstr "Automatic excerpt length"
+msgstr "Longitud del extracto automático"
 
 msgid "Banner subtitle size"
-msgstr "Banner subtitle size"
+msgstr "Tamaño del subtítulo del banner"
 
 msgid "Banner text line height"
-msgstr "Banner text line height"
+msgstr "Interlineado del banner"
 
 msgid "Banner title size"
-msgstr "Banner title size"
+msgstr "Tamaño del título del banner"
 
 msgid "Blocked"
-msgstr "Blocked"
+msgstr "Bloqueado"
 
 msgid "Blocked IP address"
-msgstr "Blocked IP address"
+msgstr "Dirección IP bloqueada"
 
 msgid "Blocked IP addresses"
-msgstr "Blocked IP addresses"
+msgstr "Direcciones IP bloqueadas"
 
 msgid "Blog content"
-msgstr "Blog content"
+msgstr "Contenido del blog"
 
 msgid "Blur"
-msgstr "Blur"
+msgstr "Desenfoque"
 
 msgid "Bookmark"
-msgstr "Bookmark"
+msgstr "Marcador"
 
 msgid "Bookmark categories"
-msgstr "Bookmark categories"
+msgstr "Categorías de marcadores"
 
 msgid "Bookmark category"
-msgstr "Bookmark category"
+msgstr "Categoría de marcadores"
 
 msgid "Bottom"
-msgstr "Bottom"
+msgstr "Inferior"
 
 msgid "Built-in comments"
-msgstr "Built-in comments"
+msgstr "Comentarios integrados"
 
 msgid "Calculate author level automatically"
-msgstr "Calculate author level automatically"
+msgstr "Calcular automáticamente el nivel del autor"
 
 msgid "Category limit on article cards"
-msgstr "Category limit on article cards"
+msgstr "Límite de categorías en las tarjetas de artículos"
 
 msgid "Center"
-msgstr "Center"
+msgstr "Centro"
 
 msgid "Centered"
-msgstr "Centered"
+msgstr "Centrado"
 
 msgid "Choose a comment provider when comments are enabled."
-msgstr "Choose a comment provider when comments are enabled."
+msgstr "Elige un proveedor si activas los comentarios."
 
 msgid "Choose a provider and complete its settings when comments are enabled."
-msgstr ""
-"Choose a provider and complete its settings when comments are enabled."
+msgstr "Si activas los comentarios, elige un proveedor y completa sus ajustes."
 
 msgid "Client ID"
-msgstr "Client ID"
+msgstr "ID de cliente"
 
 msgid "Client secret"
-msgstr "Client secret"
+msgstr "Secreto de cliente"
 
 msgid "Client version"
-msgstr "Client version"
+msgstr "Versión del cliente"
 
 msgid "Code block frame style"
-msgstr "Code block frame style"
+msgstr "Estilo del marco de los bloques de código"
 
 msgid "Code blocks and table of contents"
-msgstr "Code blocks and table of contents"
+msgstr "Bloques de código e índice"
 
 msgid "Code injected before the closing body tag"
-msgstr "Code injected before the closing body tag"
+msgstr "Código insertado antes del cierre de body"
 
 msgid "Code injected into the page head"
-msgstr "Code injected into the page head"
+msgstr "Código insertado en head"
 
 msgid "Colour"
-msgstr "Colour"
+msgstr "Color"
 
 msgid "Colour override"
-msgstr "Colour override"
+msgstr "Color personalizado"
 
 msgid "Colours and preloader"
-msgstr "Colours and preloader"
+msgstr "Colores y pantalla de carga"
 
 msgid "Comment GIF provider"
-msgstr "Comment GIF provider"
+msgstr "Proveedor de GIF para comentarios"
 
 msgid "Comment GIF providers"
-msgstr "Comment GIF providers"
+msgstr "Proveedores de GIF para comentarios"
 
 msgid "Comment badge"
-msgstr "Comment badge"
+msgstr "Insignia de comentarios"
 
 msgid "Comment badge assignment"
-msgstr "Comment badge assignment"
+msgstr "Asignación de insignia de comentarios"
 
 msgid "Comment badge assignments"
-msgstr "Comment badge assignments"
+msgstr "Asignaciones de insignias de comentarios"
 
 msgid "Comment badges"
-msgstr "Comment badges"
+msgstr "Insignias de comentarios"
 
 msgid "Comment box position"
-msgstr "Comment box position"
+msgstr "Posición del cuadro de comentarios"
 
 msgid "Comment emoji"
-msgstr "Comment emoji"
+msgstr "Emoji para comentarios"
 
 msgid "Comment emoji pack"
-msgstr "Comment emoji pack"
+msgstr "Paquete de emojis para comentarios"
 
 msgid "Comment emoji packs"
-msgstr "Comment emoji packs"
+msgstr "Paquetes de emojis para comentarios"
 
 msgid "Comment emojis"
-msgstr "Comment emojis"
+msgstr "Emojis para comentarios"
 
 msgid "Comment like"
-msgstr "Comment like"
+msgstr "«Me gusta» en un comentario"
 
 msgid "Comment likes"
-msgstr "Comment likes"
+msgstr "«Me gusta» en comentarios"
 
 msgid "Comment notification"
-msgstr "Comment notification"
+msgstr "Notificación de comentario"
 
 msgid "Comment notifications"
-msgstr "Comment notifications"
+msgstr "Notificaciones de comentarios"
 
 msgid "Comment provider"
-msgstr "Comment provider"
+msgstr "Proveedor de comentarios"
 
 msgid "Configuration"
-msgstr "Configuration"
+msgstr "Configuración"
 
 msgid "Configuration name"
-msgstr "Configuration name"
+msgstr "Nombre de la configuración"
 
 msgid "Confirm that you want to activate this account: %(email)s"
-msgstr "Confirm that you want to activate this account: %(email)s"
+msgstr "Confirma que quieres activar esta cuenta: %(email)s"
 
 msgid "Current avatar"
-msgstr "Current avatar"
+msgstr "Imagen de perfil actual"
 
 msgid "Custom navigation labels"
-msgstr "Custom navigation labels"
+msgstr "Etiquetas de navegación personalizadas"
 
 msgid "Dark"
-msgstr "Dark"
+msgstr "Oscuro"
 
 msgid "Dark-mode banner image"
-msgstr "Dark-mode banner image"
+msgstr "Imagen del banner en modo oscuro"
 
 msgid "Dark-mode banner text colour"
-msgstr "Dark-mode banner text colour"
+msgstr "Color del texto del banner en modo oscuro"
 
 msgid "Dark-mode syntax theme"
-msgstr "Dark-mode syntax theme"
+msgstr "Tema de sintaxis para el modo oscuro"
 
 msgid "Default"
-msgstr "Default"
+msgstr "Predeterminado"
 
 msgid "Default article licence"
-msgstr "Default article licence"
+msgstr "Licencia predeterminada de los artículos"
 
 msgid "Default colour mode"
-msgstr "Default colour mode"
+msgstr "Modo de color predeterminado"
 
 msgid "Default social preview description"
-msgstr "Default social preview description"
+msgstr "Descripción predeterminada para compartir"
 
 msgid "Default social preview image"
-msgstr "Default social preview image"
+msgstr "Imagen predeterminada para compartir"
 
 msgid "Delay before deleting"
-msgstr "Delay before deleting"
+msgstr "Pausa antes de borrar"
 
 msgid "Deleting speed"
-msgstr "Deleting speed"
+msgstr "Velocidad de borrado"
 
 msgid "Deployment region"
-msgstr "Deployment region"
+msgstr "Región de despliegue"
 
 msgid "Disable comments on selected articles"
-msgstr "Disable comments on selected articles"
+msgstr "Desactivar comentarios en los artículos seleccionados"
 
 msgid "Disable this to choose a colour for this assignment only."
-msgstr "Disable this to choose a colour for this assignment only."
+msgstr "Desactiva esta opción para elegir un color solo para esta asignación."
 
 msgid "Disable this to choose a custom badge colour."
-msgstr "Disable this to choose a custom badge colour."
+msgstr "Desactiva esta opción para elegir un color de insignia personalizado."
 
 msgid "Disabled"
-msgstr "Disabled"
+msgstr "Desactivado"
 
 msgid "Disabled comments on %(count)d article."
-msgstr "Disabled comments on %(count)d article."
+msgstr "Se desactivaron los comentarios en %(count)d artículo."
 
 msgid "Disabled comments on %(count)d articles."
-msgstr "Disabled comments on %(count)d articles."
+msgstr "Se desactivaron los comentarios en %(count)d artículos."
 
 msgid "Discussion category"
-msgstr "Discussion category"
+msgstr "Categoría de discusión"
 
 msgid "Discussion category ID"
-msgstr "Discussion category ID"
+msgstr "ID de la categoría de discusión"
 
 msgid "Draft"
-msgstr "Draft"
+msgstr "Borrador"
 
 msgid "Drafts"
 msgstr "Borradores"
 
 msgid "Edit site configuration"
-msgstr "Edit site configuration"
+msgstr "Editar configuración del sitio"
 
 msgid "Emoji URLs (JSON array)"
-msgstr "Emoji URLs (JSON array)"
+msgstr "URL de emojis (lista JSON)"
 
 msgid "Enable APlayer"
-msgstr "Enable APlayer"
+msgstr "Activar APlayer"
 
 msgid "Enable GIF picker"
-msgstr "Enable GIF picker"
+msgstr "Activar el selector de GIF"
 
 msgid "Enable Google Analytics"
-msgstr "Enable Google Analytics"
+msgstr "Activar Google Analytics"
 
 msgid "Enable Mermaid diagrams"
-msgstr "Enable Mermaid diagrams"
+msgstr "Activar diagramas Mermaid"
 
 msgid "Enable Open Graph metadata"
-msgstr "Enable Open Graph metadata"
+msgstr "Activar los metadatos de Open Graph"
 
 msgid "Enable RSS feed"
-msgstr "Enable RSS feed"
+msgstr "Activar la fuente RSS"
 
 msgid "Enable bookmarks page"
-msgstr "Enable bookmarks page"
+msgstr "Activar la página de marcadores"
 
 msgid "Enable comments"
-msgstr "Enable comments"
+msgstr "Activar comentarios"
 
 msgid "Enable comments on selected articles"
-msgstr "Enable comments on selected articles"
+msgstr "Activar comentarios en los artículos seleccionados"
 
 msgid "Enable custom code injection"
-msgstr "Enable custom code injection"
+msgstr "Permitir la inserción de código personalizado"
 
 msgid "Enable emoji picker"
-msgstr "Enable emoji picker"
+msgstr "Activar el selector de emojis"
 
 msgid "Enable essays page"
-msgstr "Enable essays page"
+msgstr "Activar la página de notas breves"
 
 msgid "Enable friend-links page"
-msgstr "Enable friend-links page"
+msgstr "Activar la página de enlaces amigos"
 
 msgid "Enable home banner"
-msgstr "Enable home banner"
+msgstr "Activar el banner de inicio"
 
 msgid "Enable home subtitle"
-msgstr "Enable home subtitle"
+msgstr "Activar el subtítulo de inicio"
 
 msgid "Enable masonry gallery"
-msgstr "Enable masonry gallery"
+msgstr "Activar la galería en mosaico"
 
 msgid "Enable page preloader"
-msgstr "Enable page preloader"
+msgstr "Activar la pantalla de carga"
 
 msgid "Enable page transitions"
-msgstr "Enable page transitions"
+msgstr "Activar las transiciones de página"
 
 msgid "Enable reactions"
-msgstr "Enable reactions"
+msgstr "Activar reacciones"
 
 msgid "Enable related articles"
-msgstr "Enable related articles"
+msgstr "Activar los artículos relacionados"
 
 msgid "Enable sidebar"
-msgstr "Enable sidebar"
+msgstr "Activar la barra lateral"
 
 msgid "Enable spoiler masking"
-msgstr "Enable spoiler masking"
+msgstr "Ocultar destripes"
 
 msgid "Enable table of contents"
-msgstr "Enable table of contents"
+msgstr "Activar el índice"
 
 msgid ""
 "Enable the player here and manage songs on the Audio tracks page. Use the "
 "JSON field only for advanced APlayer options."
-msgstr ""
-"Enable the player here and manage songs on the Audio tracks page. Use the "
-"JSON field only for advanced APlayer options."
+msgstr "Activa aquí el reproductor y gestiona las canciones en Pistas de audio. Usa el campo JSON solo para opciones avanzadas de APlayer."
 
 msgid "Enable visitor counters"
-msgstr "Enable visitor counters"
+msgstr "Activar el contador de visitas"
 
 msgid "Enabled"
-msgstr "Enabled"
+msgstr "Activado"
 
 msgid "Enabled comments on %(count)d article."
-msgstr "Enabled comments on %(count)d article."
+msgstr "Se activaron los comentarios en %(count)d artículo."
 
 msgid "Enabled comments on %(count)d articles."
-msgstr "Enabled comments on %(count)d articles."
+msgstr "Se activaron los comentarios en %(count)d artículos."
 
 msgid "Enter a JSON list of paths that should not show recommendations."
-msgstr "Enter a JSON list of paths that should not show recommendations."
+msgstr "Introduce una lista JSON con las rutas que no deben mostrar recomendaciones."
 
 msgid "Enter a colour in #RGB or #RRGGBB format."
-msgstr "Enter a colour in #RGB or #RRGGBB format."
+msgstr "Introduce un color en formato #RGB o #RRGGBB."
 
 msgid "Enter a valid JSON array."
-msgstr "Enter a valid JSON array."
+msgstr "Introduce una lista JSON válida."
 
 msgid "Enter a value between %(minimum)s and %(maximum)s."
-msgstr "Enter a value between %(minimum)s and %(maximum)s."
+msgstr "Introduce un valor entre %(minimum)s y %(maximum)s."
 
 msgid "Enter a value from 0 to 100."
-msgstr "Enter a value from 0 to 100."
+msgstr "Introduce un valor entre 0 y 100."
 
 msgid "Essay"
-msgstr "Essay"
+msgstr "Nota breve"
 
 msgid "Expand side tools automatically"
-msgstr "Expand side tools automatically"
+msgstr "Expandir automáticamente las herramientas laterales"
 
 msgid "Expand table of contents"
-msgstr "Expand table of contents"
+msgstr "Expandir el índice"
 
 msgid "Extensions"
-msgstr "Extensions"
+msgstr "Extensiones"
 
 msgid "External RSS feed URL"
-msgstr "External RSS feed URL"
+msgstr "URL de la fuente RSS externa"
 
 msgid "First sidebar panel"
-msgstr "First sidebar panel"
+msgstr "Primer panel de la barra lateral"
 
 msgid "Fixed"
-msgstr "Fixed"
+msgstr "Fijo"
 
 msgid "Fixed bottom player"
-msgstr "Fixed bottom player"
+msgstr "Reproductor fijo en la parte inferior"
 
 msgid "Follow primary colour"
-msgstr "Follow primary colour"
+msgstr "Usar el color principal"
 
 msgid "Font"
-msgstr "Font"
+msgstr "Fuente"
 
 msgid "Font Awesome"
 msgstr "Font Awesome"
 
 msgid "Fonts"
-msgstr "Fonts"
+msgstr "Fuentes"
 
 msgid "Footer icon HTML"
-msgstr "Footer icon HTML"
+msgstr "HTML del icono del pie de página"
 
 msgid "Friend link"
-msgstr "Friend link"
+msgstr "Enlace amigo"
 
 msgid "Friend links"
-msgstr "Friend links"
+msgstr "Enlaces amigos"
 
 msgid "Friend-link categories"
-msgstr "Friend-link categories"
+msgstr "Categorías de enlaces amigos"
 
 msgid "Friend-link category"
-msgstr "Friend-link category"
+msgstr "Categoría de enlaces amigos"
 
 msgid "Friend-link columns"
-msgstr "Friend-link columns"
+msgstr "Columnas de enlaces amigos"
 
 msgid "Google Analytics measurement ID"
-msgstr "Google Analytics measurement ID"
+msgstr "ID de medición de Google Analytics"
 
 msgid "Hide navigation bar while scrolling"
-msgstr "Hide navigation bar while scrolling"
+msgstr "Ocultar la barra de navegación al desplazarse"
 
 msgid "Hitokoto API URL"
-msgstr "Hitokoto API URL"
+msgstr "URL de la API de Hitokoto"
 
 msgid "Home banner"
-msgstr "Home banner"
+msgstr "Banner de inicio"
 
 msgid "Home banner style"
-msgstr "Home banner style"
+msgstr "Estilo del banner de inicio"
 
 msgid "Home banner title"
-msgstr "Home banner title"
+msgstr "Título del banner de inicio"
 
 msgid "Home subtitle"
-msgstr "Home subtitle"
+msgstr "Subtítulo de inicio"
 
 msgid "Hover scale effect"
-msgstr "Hover scale effect"
+msgstr "Ampliación al pasar el cursor"
 
 msgid "Hover shadow"
-msgstr "Hover shadow"
+msgstr "Sombra al pasar el cursor"
 
 msgid "ICP registration URL"
-msgstr "ICP registration URL"
+msgstr "URL del registro ICP"
 
 msgid "ICP registration number"
-msgstr "ICP registration number"
+msgstr "Número de registro ICP"
 
 msgid "Immediate"
-msgstr "Immediate"
+msgstr "Inmediato"
 
 msgid "Inactive"
-msgstr "Inactive"
+msgstr "Inactivo"
 
 msgid "Initial typing delay"
-msgstr "Initial typing delay"
+msgstr "Pausa antes de escribir"
 
 msgid "Invalid username or password."
-msgstr "Invalid username or password."
+msgstr "Usuario o contraseña incorrectos."
 
 msgid "Language-specific label"
-msgstr "Language-specific label"
+msgstr "Etiqueta por idioma"
 
 msgid "Lazy"
-msgstr "Lazy"
+msgstr "Diferido"
 
 msgid "Lazy-load article images"
-msgstr "Lazy-load article images"
+msgstr "Cargar las imágenes de los artículos de forma diferida"
 
 msgid "Left"
-msgstr "Left"
+msgstr "Izquierda"
 
 msgid "Light"
-msgstr "Light"
+msgstr "Claro"
 
 msgid "Light-mode banner image"
-msgstr "Light-mode banner image"
+msgstr "Imagen del banner en modo claro"
 
 msgid "Light-mode banner text colour"
-msgstr "Light-mode banner text colour"
+msgstr "Color del texto del banner en modo claro"
 
 msgid "Light-mode syntax theme"
-msgstr "Light-mode syntax theme"
+msgstr "Tema de sintaxis para el modo claro"
 
 msgid "Likes"
-msgstr "Likes"
+msgstr "Me gusta"
 
 msgid "Load Font Awesome Duotone"
-msgstr "Load Font Awesome Duotone"
+msgstr "Cargar Font Awesome Duotone"
 
 msgid "Load Font Awesome Light"
-msgstr "Load Font Awesome Light"
+msgstr "Cargar Font Awesome Light"
 
 msgid "Load Font Awesome Sharp Solid"
-msgstr "Load Font Awesome Sharp Solid"
+msgstr "Cargar Font Awesome Sharp Solid"
 
 msgid "Load Font Awesome Thin"
-msgstr "Load Font Awesome Thin"
+msgstr "Cargar Font Awesome Thin"
 
 msgid "Loading strategy"
-msgstr "Loading strategy"
+msgstr "Modo de carga"
 
 msgid "Login security event"
-msgstr "Login security event"
+msgstr "Evento de seguridad de inicio de sesión"
 
 msgid "Login security events"
-msgstr "Login security events"
+msgstr "Eventos de seguridad de inicio de sesión"
 
 msgid "Loop subtitle text"
-msgstr "Loop subtitle text"
+msgstr "Repetir el subtítulo"
 
 msgid "Made %(count)d IP block permanent."
-msgstr "Made %(count)d IP block permanent."
+msgstr "Se hizo permanente %(count)d bloqueo de IP."
 
 msgid "Made %(count)d IP blocks permanent."
-msgstr "Made %(count)d IP blocks permanent."
+msgstr "Se hicieron permanentes %(count)d bloqueos de IP."
 
 msgid "Make selected blocks permanent"
-msgstr "Make selected blocks permanent"
+msgstr "Hacer permanentes los bloqueos seleccionados"
 
 msgid "Mark selected notifications as read"
-msgstr "Mark selected notifications as read"
+msgstr "Marcar las notificaciones seleccionadas como leídas"
 
 msgid "Mark selected notifications as unread"
-msgstr "Mark selected notifications as unread"
+msgstr "Marcar las notificaciones seleccionadas como no leídas"
 
 msgid "Masonry image"
-msgstr "Masonry image"
+msgstr "Imagen de la galería en mosaico"
 
 msgid "Masonry images"
-msgstr "Masonry images"
+msgstr "Imágenes de la galería en mosaico"
 
 msgid "Maximum heading depth"
-msgstr "Maximum heading depth"
+msgstr "Profundidad máxima de los encabezados"
 
 msgid "Menu"
-msgstr "Menu"
+msgstr "Menú"
 
 msgid "Mini player"
-msgstr "Mini player"
+msgstr "Minirreproductor"
 
 msgid "Mobile related-article limit"
-msgstr "Mobile related-article limit"
+msgstr "Límite de artículos relacionados en móviles"
 
 msgid "Move selected articles to drafts"
-msgstr "Move selected articles to drafts"
+msgstr "Mover los artículos seleccionados a borradores"
 
 msgid "Moved %(count)d article to drafts."
-msgstr "Moved %(count)d article to drafts."
+msgstr "Se movió %(count)d artículo a borradores."
 
 msgid "Moved %(count)d articles to drafts."
-msgstr "Moved %(count)d articles to drafts."
+msgstr "Se movieron %(count)d artículos a borradores."
 
 msgid "Navigation and sidebar"
-msgstr "Navigation and sidebar"
+msgstr "Navegación y barra lateral"
 
 msgid "Navigation gradient end colour"
-msgstr "Navigation gradient end colour"
+msgstr "Color final del degradado de navegación"
 
 msgid "Navigation gradient start colour"
-msgstr "Navigation gradient start colour"
+msgstr "Color inicial del degradado de navegación"
 
 msgid "Navigation label translation"
-msgstr "Navigation label translation"
+msgstr "Traducción de etiqueta de navegación"
 
 msgid "Navigation label translations"
-msgstr "Navigation label translations"
+msgstr "Traducciones de etiquetas de navegación"
 
 msgid "Navigation link"
-msgstr "Navigation link"
+msgstr "Enlace de navegación"
 
 msgid "Navigation links"
-msgstr "Navigation links"
+msgstr "Enlaces de navegación"
 
 msgid "Navigation transparency"
-msgstr "Navigation transparency"
+msgstr "Transparencia de la navegación"
 
 msgid "No avatar change"
-msgstr "No avatar change"
+msgstr "Conservar la imagen de perfil"
 
 msgid "Number table-of-contents entries"
-msgstr "Number table-of-contents entries"
+msgstr "Numerar los elementos del índice"
 
 msgid "OAuth proxy URL"
-msgstr "OAuth proxy URL"
+msgstr "URL del proxy OAuth"
 
 msgid "Only trusted administrators should add HTML or scripts here."
-msgstr "Only trusted administrators should add HTML or scripts here."
+msgstr "Solo los administradores de confianza deben añadir HTML o scripts aquí."
 
 msgid "Open table of contents by default"
-msgstr "Open table of contents by default"
+msgstr "Abrir el índice de forma predeterminada"
 
 msgid "Optional JSON object for advanced APlayer settings."
-msgstr "Optional JSON object for advanced APlayer settings."
+msgstr "Objeto JSON opcional para ajustes avanzados de APlayer."
 
 msgid "Page mapping"
-msgstr "Page mapping"
+msgstr "Correspondencia de páginas"
 
 msgid "Page title"
-msgstr "Page title"
+msgstr "Título de la página"
 
 msgid "Passwords do not match."
-msgstr "Passwords do not match."
+msgstr "Las contraseñas no coinciden."
 
 msgid "Pathname"
-msgstr "Pathname"
+msgstr "Ruta"
 
 msgid "Paths excluded from recommendations"
-msgstr "Paths excluded from recommendations"
+msgstr "Rutas excluidas de las recomendaciones"
 
 msgid "Pending avatar"
-msgstr "Pending avatar"
+msgstr "Imagen de perfil pendiente"
 
 msgid "Pending email change"
-msgstr "Pending email change"
+msgstr "Cambio de correo pendiente"
 
 msgid "Pending profile review"
-msgstr "Pending profile review"
+msgstr "Perfil pendiente de revisión"
 
 msgid "Pending review"
 msgstr "Pendientes de revisión"
 
 msgid "Personal website"
-msgstr "Personal website"
+msgstr "Sitio web personal"
 
 msgid "Pin selected comment"
-msgstr "Pin selected comment"
+msgstr "Fijar el comentario seleccionado"
 
 msgid "Pinned %(count)d comment."
-msgstr "Pinned %(count)d comment."
+msgstr "Se fijó %(count)d comentario."
 
 msgid "Pinned %(count)d comments."
-msgstr "Pinned %(count)d comments."
+msgstr "Se fijaron %(count)d comentarios."
 
 msgid "Preload search data"
-msgstr "Preload search data"
+msgstr "Precargar los datos de búsqueda"
 
 msgid "Preloader message"
-msgstr "Preloader message"
+msgstr "Mensaje de la pantalla de carga"
 
 msgid "Primary colour"
-msgstr "Primary colour"
+msgstr "Color principal"
 
 msgid "Public domain"
-msgstr "Public domain"
+msgstr "Dominio público"
 
 msgid "Public profile"
-msgstr "Public profile"
+msgstr "Perfil público"
 
 msgid "Publication status"
-msgstr "Publication status"
+msgstr "Estado de publicación"
 
 msgid "Publish selected articles"
-msgstr "Publish selected articles"
+msgstr "Publicar los artículos seleccionados"
 
 msgid "Published"
 msgstr "Publicados"
 
 msgid "Published %(count)d article."
-msgstr "Published %(count)d article."
+msgstr "Se publicó %(count)d artículo."
 
 msgid "Published %(count)d articles."
-msgstr "Published %(count)d articles."
+msgstr "Se publicaron %(count)d artículos."
 
 msgid "Quick actions"
 msgstr "Acciones rápidas"
 
 msgid "Reactions (JSON array)"
-msgstr "Reactions (JSON array)"
+msgstr "Reacciones (lista JSON)"
 
 msgid "Reject selected profile changes"
-msgstr "Reject selected profile changes"
+msgstr "Rechazar los cambios de perfil seleccionados"
 
 msgid "Rejected %(count)d profile change."
-msgstr "Rejected %(count)d profile change."
+msgstr "Se rechazó %(count)d cambio de perfil."
 
 msgid "Rejected %(count)d profile changes."
-msgstr "Rejected %(count)d profile changes."
+msgstr "Se rechazaron %(count)d cambios de perfil."
 
 msgid "Related-article limit"
-msgstr "Related-article limit"
+msgstr "Límite de artículos relacionados"
 
 msgid "Related-article placeholder image"
-msgstr "Related-article placeholder image"
+msgstr "Imagen de sustitución para artículos relacionados"
 
 msgid "Related-articles title"
-msgstr "Related-articles title"
+msgstr "Título de la sección de artículos relacionados"
 
 msgid "Removed %(count)d IP block."
-msgstr "Removed %(count)d IP block."
+msgstr "Se eliminó %(count)d bloqueo de IP."
 
 msgid "Removed %(count)d IP blocks."
-msgstr "Removed %(count)d IP blocks."
+msgstr "Se eliminaron %(count)d bloqueos de IP."
 
 msgid "Repository"
-msgstr "Repository"
+msgstr "Repositorio"
 
 msgid "Repository ID"
-msgstr "Repository ID"
+msgstr "ID del repositorio"
 
 msgid "Repository name"
-msgstr "Repository name"
+msgstr "Nombre del repositorio"
 
 msgid "Repository owner"
-msgstr "Repository owner"
+msgstr "Propietario del repositorio"
 
 msgid "Require email verification"
-msgstr "Require email verification"
+msgstr "Exigir la verificación del correo"
 
 msgid "Require sign-in to comment"
-msgstr "Require sign-in to comment"
+msgstr "Exigir iniciar sesión para comentar"
 
 msgid "Return selected comments to review"
-msgstr "Return selected comments to review"
+msgstr "Devolver los comentarios seleccionados a revisión"
 
 msgid "Reverse"
-msgstr "Reverse"
+msgstr "Invertido"
 
 msgid "Review comments"
 msgstr "Revisar comentarios"
 
 msgid "Review pending"
-msgstr "Review pending"
+msgstr "Pendiente de revisión"
 
 msgid "Right"
-msgstr "Right"
+msgstr "Derecha"
 
 msgid "Rotate the settings icon"
-msgstr "Rotate the settings icon"
+msgstr "Girar el icono de ajustes"
 
 msgid "SEO, analytics, and footer"
-msgstr "SEO, analytics, and footer"
+msgstr "SEO, analítica y pie de página"
 
 msgid "Saving…"
-msgstr "Saving…"
+msgstr "Guardando…"
 
 msgid "Search keywords"
-msgstr "Search keywords"
+msgstr "Palabras clave de búsqueda"
 
 msgid "Select exactly one configuration."
-msgstr "Select exactly one configuration."
+msgstr "Selecciona una sola configuración."
 
 msgid "Selected comments were approved."
-msgstr "Selected comments were approved."
+msgstr "Se aprobaron los comentarios seleccionados."
 
 msgid "Selected comments were returned to review."
-msgstr "Selected comments were returned to review."
+msgstr "Se devolvieron a revisión los comentarios seleccionados."
 
 msgid "Selected comments were unpinned."
-msgstr "Selected comments were unpinned."
+msgstr "Se desfijaron los comentarios seleccionados."
 
 msgid "Selected notifications were marked as read."
-msgstr "Selected notifications were marked as read."
+msgstr "Se marcaron como leídas las notificaciones seleccionadas."
 
 msgid "Selected notifications were marked as unread."
-msgstr "Selected notifications were marked as unread."
+msgstr "Se marcaron como no leídas las notificaciones seleccionadas."
 
 msgid "Send comment email notifications"
-msgstr "Send comment email notifications"
+msgstr "Enviar avisos de comentarios por correo"
 
 msgid "Send discussion metadata"
-msgstr "Send discussion metadata"
+msgstr "Enviar metadatos de la discusión"
 
 msgid "Sending reset email…"
-msgstr "Sending reset email…"
+msgstr "Enviando el correo de restablecimiento…"
 
 msgid "Sending verification email…"
-msgstr "Sending verification email…"
+msgstr "Enviando el correo de verificación…"
 
 msgid "Separate keywords with commas."
-msgstr "Separate keywords with commas."
+msgstr "Separa las palabras clave con comas."
 
 msgid "Server URL"
-msgstr "Server URL"
+msgstr "URL del servidor"
 
 msgid "Show Hitokoto author"
-msgstr "Show Hitokoto author"
+msgstr "Mostrar el autor de la cita de Hitokoto"
 
 msgid "Show ICP registration"
-msgstr "Show ICP registration"
+msgstr "Mostrar el registro ICP"
 
 msgid "Show article copyright notice"
-msgstr "Show article copyright notice"
+msgstr "Mostrar el aviso de derechos de autor"
 
 msgid "Show article image captions"
-msgstr "Show article image captions"
+msgstr "Mostrar los pies de imagen de los artículos"
 
 msgid "Show article statistics"
-msgstr "Show article statistics"
+msgstr "Mostrar las estadísticas de los artículos"
 
 msgid "Show article views"
-msgstr "Show article views"
+msgstr "Mostrar las visitas del artículo"
 
 msgid "Show article word count"
-msgstr "Show article word count"
+msgstr "Mostrar el recuento de palabras del artículo"
 
 msgid "Show author level"
-msgstr "Show author level"
+msgstr "Mostrar el nivel del autor"
 
 msgid "Show categories on article cards"
-msgstr "Show categories on article cards"
+msgstr "Mostrar categorías en las tarjetas de artículos"
 
 msgid "Show code copy button"
-msgstr "Show code copy button"
+msgstr "Mostrar el botón para copiar código"
 
 msgid "Show estimated reading time"
-msgstr "Show estimated reading time"
+msgstr "Mostrar el tiempo de lectura estimado"
 
 msgid "Show external-link icons"
-msgstr "Show external-link icons"
+msgstr "Mostrar iconos en los enlaces externos"
 
 msgid "Show footer content statistics"
-msgstr "Show footer content statistics"
+msgstr "Mostrar estadísticas de contenido en el pie de página"
 
 msgid "Show navigation search"
-msgstr "Show navigation search"
+msgstr "Mostrar la búsqueda en la navegación"
 
 msgid "Show reading percentage"
-msgstr "Show reading percentage"
+msgstr "Mostrar el porcentaje de lectura"
 
 msgid "Show reading progress bar"
-msgstr "Show reading progress bar"
+msgstr "Mostrar la barra de progreso de lectura"
 
 msgid "Show sidebar on mobile"
-msgstr "Show sidebar on mobile"
+msgstr "Mostrar la barra lateral en móviles"
 
 msgid "Show site uptime"
-msgstr "Show site uptime"
+msgstr "Mostrar el tiempo de actividad del sitio"
 
 msgid "Show social links"
-msgstr "Show social links"
+msgstr "Mostrar enlaces a redes sociales"
 
 msgid "Show tags on article cards"
-msgstr "Show tags on article cards"
+msgstr "Mostrar etiquetas en las tarjetas de artículos"
 
 msgid "Show total page views"
-msgstr "Show total page views"
+msgstr "Mostrar el total de páginas vistas"
 
 msgid "Show unique visitors"
-msgstr "Show unique visitors"
+msgstr "Mostrar los visitantes únicos"
 
 msgid "Sidebar announcement"
-msgstr "Sidebar announcement"
+msgstr "Anuncio de la barra lateral"
 
 msgid "Sidebar position"
-msgstr "Sidebar position"
+msgstr "Posición de la barra lateral"
 
 msgid "Simple"
-msgstr "Simple"
+msgstr "Sencillo"
 
 msgid "Site author"
-msgstr "Site author"
+msgstr "Autor del sitio"
 
 msgid "Site avatar"
-msgstr "Site avatar"
+msgstr "Imagen del sitio"
 
 msgid "Site configuration"
-msgstr "Site configuration"
+msgstr "Configuración del sitio"
 
 msgid "Site configurations"
-msgstr "Site configurations"
+msgstr "Configuraciones del sitio"
 
 msgid "Site description"
-msgstr "Site description"
+msgstr "Descripción del sitio"
 
 msgid "Site favicon"
-msgstr "Site favicon"
+msgstr "Icono del sitio"
 
 msgid "Site identity"
-msgstr "Site identity"
+msgstr "Identidad del sitio"
 
 msgid "Site launch date"
-msgstr "Site launch date"
+msgstr "Fecha de lanzamiento del sitio"
 
 msgid "Site logo"
-msgstr "Site logo"
+msgstr "Logotipo del sitio"
 
 msgid "Site name"
-msgstr "Site name"
+msgstr "Nombre del sitio"
 
 msgid "Site overview"
 msgstr "Resumen del sitio"
 
 msgid "Site subtitle"
-msgstr "Site subtitle"
+msgstr "Subtítulo del sitio"
 
 msgid ""
 "Skipped %(count)d duplicate selection because only one comment can be pinned"
 " per article."
-msgstr ""
-"Skipped %(count)d duplicate selection because only one comment can be pinned"
-" per article."
+msgstr "Se omitió %(count)d selección duplicada porque solo se puede fijar un comentario por artículo."
 
 msgid ""
 "Skipped %(count)d duplicate selections because only one comment can be "
 "pinned per article."
-msgstr ""
-"Skipped %(count)d duplicate selections because only one comment can be "
-"pinned per article."
+msgstr "Se omitieron %(count)d selecciones duplicadas porque solo se puede fijar un comentario por artículo."
 
 msgid "Social link layout"
-msgstr "Social link layout"
+msgstr "Diseño de los enlaces a redes sociales"
 
 msgid "Standalone pages"
-msgstr "Standalone pages"
+msgstr "Páginas independientes"
 
 msgid "Static"
-msgstr "Static"
+msgstr "Estático"
 
 msgid "Subtitle text list"
-msgstr "Subtitle text list"
+msgstr "Lista de textos del subtítulo"
 
 msgid "Tag cloud"
-msgstr "Tag cloud"
+msgstr "Nube de etiquetas"
 
 msgid "Tag limit on article cards"
-msgstr "Tag limit on article cards"
+msgstr "Límite de etiquetas en las tarjetas de artículos"
 
 msgid "Tag page style"
-msgstr "Tag page style"
+msgstr "Estilo de la página de etiquetas"
 
 msgid ""
 "The active configuration cannot be deleted, and at least one configuration "
 "must remain."
-msgstr ""
-"The active configuration cannot be deleted, and at least one configuration "
-"must remain."
+msgstr "No se puede eliminar la configuración activa y debe quedar al menos una."
 
 msgid "The navigation gradient is independent of the primary colour."
-msgstr "The navigation gradient is independent of the primary colour."
+msgstr "El degradado de navegación se configura por separado del color principal."
 
 msgid "The selected configuration is now active."
-msgstr "The selected configuration is now active."
+msgstr "La configuración seleccionada ya está activa."
 
 msgid "This field is required for the selected comment provider."
-msgstr "This field is required for the selected comment provider."
+msgstr "Este campo es obligatorio para el proveedor de comentarios seleccionado."
 
 msgid "This username is already in use."
-msgstr "This username is already in use."
+msgstr "Este nombre de usuario ya está en uso."
 
 msgid "This value must be a JSON %(type)s."
-msgstr "This value must be a JSON %(type)s."
+msgstr "El valor debe ser de tipo %(type)s en JSON."
 
 msgid "This value must be a JSON array."
-msgstr "This value must be a JSON array."
+msgstr "El valor debe ser una lista JSON."
 
 msgid "Top"
-msgstr "Top"
+msgstr "Superior"
 
 msgid "Turnstile site key"
-msgstr "Turnstile site key"
+msgstr "Clave de sitio de Turnstile"
 
 msgid "Typing speed"
-msgstr "Typing speed"
+msgstr "Velocidad de escritura"
 
 msgid "URL"
 msgstr "URL"
 
 msgid "Unblock selected addresses"
-msgstr "Unblock selected addresses"
+msgstr "Desbloquear las direcciones seleccionadas"
 
 msgid "Unpin selected comments"
-msgstr "Unpin selected comments"
+msgstr "Desfijar los comentarios seleccionados"
 
 msgid "Use Hitokoto quotes"
-msgstr "Use Hitokoto quotes"
+msgstr "Usar citas de Hitokoto"
 
 msgid "Use as the active configuration"
-msgstr "Use as the active configuration"
+msgstr "Usar como configuración activa"
 
 msgid "Use auto, relative, or a Moment.js-style date format."
-msgstr "Use auto, relative, or a Moment.js-style date format."
+msgstr "Usa auto, relative o un formato de fecha de Moment.js."
 
 msgid "Use badge or primary colour"
-msgstr "Use badge or primary colour"
+msgstr "Usar el color de la insignia o el color principal"
 
 msgid "Use selected configuration"
-msgstr "Use selected configuration"
+msgstr "Usar la configuración seleccionada"
 
 msgid "Use smart backspace"
-msgstr "Use smart backspace"
+msgstr "Usar el borrado inteligente"
 
 msgid "Use strict matching"
-msgstr "Use strict matching"
+msgstr "Usar la coincidencia estricta"
 
 msgid "Use the Waline service root, not its /ui administration path."
-msgstr "Use the Waline service root, not its /ui administration path."
+msgstr "Usa la URL raíz de Waline, sin la ruta de administración /ui."
 
 msgid "Used by links, buttons, pagination, and status indicators."
-msgstr "Used by links, buttons, pagination, and status indicators."
+msgstr "Se usa en enlaces, botones, paginación e indicadores de estado."
 
 msgid ""
 "Used by links, buttons, pagination, and status indicators. Configure the "
 "navigation gradient separately below."
-msgstr ""
-"Used by links, buttons, pagination, and status indicators. Configure the "
-"navigation gradient separately below."
+msgstr "Se usa en enlaces, botones, paginación e indicadores de estado. Configura el degradado de navegación por separado más abajo."
 
 msgid "User profile"
-msgstr "User profile"
+msgstr "Perfil de usuario"
 
 msgid "User profiles"
-msgstr "User profiles"
+msgstr "Perfiles de usuario"
 
 msgid "Verify your email"
-msgstr "Verify your email"
+msgstr "Verifica tu correo electrónico"
 
 msgid "Verifying…"
-msgstr "Verifying…"
+msgstr "Verificando…"
 
 msgid "View site"
-msgstr "View site"
+msgstr "Ver el sitio"
 
 msgid "Visit record"
-msgstr "Visit record"
+msgstr "Registro de visita"
 
 msgid "Visit records"
-msgstr "Visit records"
+msgstr "Registros de visitas"
 
 msgid "Visit the site"
 msgstr "Visitar el sitio"
@@ -2075,34 +2062,34 @@ msgid "Visits today"
 msgstr "Visitas de hoy"
 
 msgid "We could not send a new verification email. Please try again later."
-msgstr "We could not send a new verification email. Please try again later."
+msgstr "No pudimos enviar otro correo de verificación. Inténtalo más tarde."
 
 msgid "Welcome — your account is ready"
 msgstr "Te damos la bienvenida: tu cuenta está lista"
 
 msgid "Your display name links to this address when it is set."
-msgstr "Your display name links to this address when it is set."
+msgstr "Al indicar una dirección, tu nombre visible enlazará con ella."
 
 msgid "Your username cannot be changed after registration."
-msgstr "Your username cannot be changed after registration."
+msgstr "No puedes cambiar tu nombre de usuario después de registrarte."
 
 msgid "array"
-msgstr "array"
+msgstr "lista"
 
 msgid "macOS window"
-msgstr "macOS window"
+msgstr "Ventana de macOS"
 
 msgid "object"
-msgstr "object"
+msgstr "objeto"
 
 msgid "pending personal website"
-msgstr "pending personal website"
+msgstr "sitio web personal pendiente"
 
 msgid "personal website"
-msgstr "personal website"
+msgstr "sitio web personal"
 
 msgid "reCAPTCHA v3 site key"
-msgstr "reCAPTCHA v3 site key"
+msgstr "Clave de sitio de reCAPTCHA v3"
 
 msgid "Settings"
 msgstr "Ajustes"

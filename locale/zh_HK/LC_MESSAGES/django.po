@@ -245,7 +245,7 @@ msgid "Created"
 msgstr "撰寫"
 
 msgid "Updated"
-msgstr "更新時間"
+msgstr "更新"
 
 msgid "Words"
 msgstr "字數"
