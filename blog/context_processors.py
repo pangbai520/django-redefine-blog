@@ -116,6 +116,7 @@ def site_configuration_processor(request):
 
     return {
         "site": site,
+        "site_configuration": site,
         "enabled_standalone_pages": set(enabled_standalone_pages),
         "blog_author_name": owner_name or site.site_author,
         "blog_author_avatar": owner_avatar,

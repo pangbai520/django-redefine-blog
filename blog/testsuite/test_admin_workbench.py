@@ -53,6 +53,13 @@ class AdminWorkbenchTests(TestCase):
         self.assertEqual(groups[0]["key"], "creation")
         self.assertTrue(groups[-1]["collapsed"])
 
+    def test_login_uses_active_theme_color(self):
+        self.site.colour_primary = "#008ac7"
+        self.site.save()
+        self.client.logout()
+        response = self.client.get(reverse("admin:login"))
+        self.assertContains(response, "--redefine-admin-accent: #008ac7;")
+
     def test_dashboard_links(self):
         visit = TrafficModel.objects.create(ip="192.0.2.1", path="/demo-visit/")
         old = TrafficModel.objects.create(ip="192.0.2.2", path="/old-visit/")

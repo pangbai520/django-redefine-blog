@@ -10,7 +10,7 @@
     :root,
     html[data-theme="light"],
     html[data-theme="dark"] {
-        --redefine-admin-accent: {{ site.colour_primary|default:'#A31F34' }};
+        --redefine-admin-accent: {{ site_configuration.colour_primary|default:'#A31F34' }};
         --redefine-admin-accent-hover: color-mix(in srgb, var(--redefine-admin-accent) 82%, black);
     }
 </style>
