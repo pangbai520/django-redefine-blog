@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% translate "Return to the editor and correct these fields." %}</p>
+{{ form.non_field_errors }}
+{% for field in form %}{% if field.errors %}<strong>{{ field.label }}</strong>{{ field.errors }}{% endif %}{% endfor %}
+{% endblock %}

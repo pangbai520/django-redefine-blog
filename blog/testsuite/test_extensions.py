@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.conf import settings
 from django.template import Context, Template
 from django.template.loader import render_to_string
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
@@ -61,7 +61,7 @@ class ExtensionRegistryTests(TestCase):
             register_template_hook("misspelled_hook", "tests/extension-hook.html")
 
 
-class ArticleLifecycleSignalTests(TestCase):
+class ArticleLifecycleSignalTests(TransactionTestCase):
     def test_publish_distinct(self):
         published = Mock()
         unpublished = Mock()

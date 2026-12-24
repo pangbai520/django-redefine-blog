@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from django.apps import apps
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.management import call_command
@@ -18,7 +19,7 @@ from django.db import transaction
 from django.db.models.signals import post_delete
 
 from blog.cache_utils import invalidate_content_caches
-from blog.models import TrafficTotal
+from blog.models import ArticleModel, CommentBadge, TrafficTotal, UserProfile
 from blog.services.owner import OWNER_CACHE_KEY
 from blog.services.traffic import TRAFFIC_CACHE_KEY, seed_legacy_totals
 
@@ -212,7 +213,22 @@ def _swap_media(staged_root, media_root, previous_root):
 def _load_fixture(fixture, replace):
     if replace:
         _clear_data()
+    from blog.signals import ensure_badge
+    from .search import index_article
+
     call_command("loaddata", str(fixture), verbosity=0)
+    # Fixtures own their primary keys. Fill gaps in older archives only after
+    # all profiles, badge translations and assignments have been restored.
+    missing = get_user_model().objects.filter(is_active=True, profile__isnull=True)
+    UserProfile.objects.bulk_create(
+        [UserProfile(user_id=pk) for pk in missing.values_list("pk", flat=True)],
+        batch_size=500,
+    )
+    for badge in CommentBadge.objects.filter(is_owner_badge=True, enabled=True):
+        ensure_badge(badge)
+    ArticleModel.objects.in_state("scheduled").update(publication_pending=True)
+    for article in ArticleModel.objects.all().iterator(chunk_size=200):
+        index_article(article)
     if not TrafficTotal.objects.exists():
         seed_legacy_totals()
 

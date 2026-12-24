@@ -52,7 +52,35 @@
       return { link: link, fieldset: fieldset, details: details, rows: rows, inline: link.hasAttribute("data-inline-section") };
     });
     var searching = false;
+    var groups = tools.querySelector(".redefine-config-groups");
+    var buttons = Array.from(groups.querySelectorAll("button"));
+    var active = "general";
+    sections.forEach(function (section) {
+      const fieldset = section.fieldset;
+      section.container = fieldset.closest(".inline-group") || fieldset;
+      if (fieldset.querySelector(".field-config_name, .field-site_name")) section.group = "general";
+      else if (section.inline || fieldset.querySelector(".field-colour_primary, .field-fontawesome_thin, .field-homebanner_enabled, .field-subtitle_enabled, .field-navbar_autohide")) section.group = "appearance";
+      else if (fieldset.querySelector(".field-comment_enabled")) section.group = "comments";
+      else if (fieldset.querySelector(".field-article_reaction_enabled, .field-code_block_copy")) section.group = "articles";
+      else section.group = "more";
+    });
+
+    function activate(group) {
+      active = group;
+      input.value = "";
+      buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.group === group)));
+      filterConfiguration();
+      const first = sections.find(item => item.group === group);
+      if (first?.details) first.details.open = true;
+    }
+
+    buttons.forEach(button => button.addEventListener("click", () => activate(button.dataset.group)));
+    const initial = sections.find(item => item.container.querySelector(".errorlist, .errors"))
+      || sections.find(item => item.link.hash === window.location.hash);
+    tools.querySelector(".redefine-config-sections").hidden = true;
     toolbar.hidden = false;
+    activate(initial?.group || active);
+    if (initial?.details) initial.details.open = true;
 
     function filterConfiguration() {
       var query = normalize(input.value);
@@ -70,15 +98,16 @@
               if (field.tagName === "SELECT" && field.selectedOptions.length) return field.selectedOptions[0].textContent;
               return field.value;
             }).join(" ");
-            matches = normalize(row.textContent + " " + values).includes(query);
+            const names = Array.from(row.querySelectorAll("[name]"), field => field.name);
+            matches = normalize(row.textContent + " " + names.join(" ") + " " + values).includes(query);
           }
           matches = !providerHidden && matches;
           row.hidden = !matches;
           if (matches) visibleRows += 1;
         });
 
-        var visible = !query || headingMatches || visibleRows > 0;
-        section.fieldset.hidden = section.link.hidden = !visible;
+        var visible = query ? headingMatches || visibleRows > 0 : section.group === active;
+        section.container.hidden = !visible;
         if (visible) visibleFieldsets += 1;
         if (section.details) {
           if (query && !searching) section.wasOpen = section.details.open;
@@ -88,6 +117,7 @@
       });
 
       searching = Boolean(query);
+      groups.hidden = searching;
       empty.hidden = visibleFieldsets !== 0;
     }
 
@@ -99,10 +129,8 @@
       input.focus();
     });
     form.addEventListener("invalid", function (event) {
-      if (searching) {
-        input.value = "";
-        filterConfiguration();
-      }
+      var section = sections.find(item => item.container.contains(event.target));
+      if (section) activate(section.group);
       var details = event.target.closest("fieldset.module > details");
       if (details) details.open = true;
     }, true);

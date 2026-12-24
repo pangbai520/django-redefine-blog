@@ -2852,3 +2852,78 @@ msgstr "Alternar navegación"
 
 msgid "You don’t have permission to view or edit anything."
 msgstr "No tienes permiso para ver ni editar elementos."
+
+msgid "Scheduled"
+msgstr "Programado"
+
+msgid "Publication date"
+msgstr "Fecha de publicación"
+
+msgid "Outdated content reminder"
+msgstr "Aviso de contenido desactualizado"
+
+msgid "Published versions"
+msgstr "Versiones publicadas"
+
+msgid "Open a previous title, excerpt and body in the editor. The live post changes only when you save."
+msgstr "Abre un título, resumen y texto anteriores en el editor. La entrada publicada solo cambia al guardar."
+
+msgid "Previous version loaded. Review it before saving."
+msgstr "Versión anterior cargada. Revísala antes de guardar."
+
+msgid "Publishing"
+msgstr "Publicación"
+
+msgid "Categories and tags"
+msgstr "Categorías y etiquetas"
+
+msgid "Cover"
+msgstr "Portada"
+
+msgid "Excerpt"
+msgstr "Extracto"
+
+msgid "Article settings"
+msgstr "Ajustes del artículo"
+
+msgid "Page preview"
+msgstr "Vista previa de página"
+
+msgid "Preview only · Changes are not saved"
+msgstr "Vista previa · Cambios sin guardar"
+
+msgid "Return to the editor and correct these fields."
+msgstr "Vuelve al editor y corrige estos campos."
+
+msgid "Draft saved on this device for 3 days"
+msgstr "Borrador guardado en este dispositivo durante 3 días"
+
+msgid "Local autosave unavailable"
+msgstr "Guardado local no disponible"
+
+msgid "Save draft"
+msgstr "Guardar borrador"
+
+msgid "Save these changes as a draft and remove the post from publication?"
+msgstr "¿Guardar estos cambios como borrador y retirar la publicación?"
+
+msgid "Move to drafts"
+msgstr "Pasar a borradores"
+
+msgid "Update post"
+msgstr "Actualizar artículo"
+
+msgid "Publish"
+msgstr "Publicar"
+
+msgid "Schedule"
+msgstr "Programar"
+
+msgid "General"
+msgstr "General"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "More settings"
+msgstr "Más ajustes"

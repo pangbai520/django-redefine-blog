@@ -1,7 +1,7 @@
 from django.core.cache import cache
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 
-from blog.cache_utils import query_cache_key
+from blog.cache_utils import publication_window, query_cache_key
 from blog.models import ArticleModel
 
 
@@ -14,7 +14,8 @@ def related_articles(article, limit):
     category_ids = list(article.category.values_list("pk", flat=True))
     tag_ids = list(article.tags.values_list("pk", flat=True))
     signature = f"{article.pk}:{article.updated_at.isoformat()}:{category_ids}:{tag_ids}:{limit}"
-    key = query_cache_key("recommendations", signature)
+    window, timeout = publication_window(6 * 60 * 60)
+    key = query_cache_key("recommendations", f"{window}:{signature}")
     article_ids = cache.get(key)
     if article_ids is None:
         candidates = ArticleModel.objects.published().exclude(pk=article.pk)
@@ -35,7 +36,7 @@ def related_articles(article, limit):
             ),
         ).order_by("-shared_categories", "-shared_tags", "-created_at", "-pk")
         article_ids = list(candidates.values_list("pk", flat=True)[:limit])
-        cache.set(key, article_ids, 6 * 60 * 60)
+        cache.set(key, article_ids, timeout)
 
     if not article_ids:
         return []
@@ -44,7 +45,6 @@ def related_articles(article, limit):
         output_field=IntegerField(),
     )
     return list(
-        ArticleModel.objects.filter(pk__in=article_ids)
-        .prefetch_related("category", "tags")
+        ArticleModel.objects.published().filter(pk__in=article_ids)
         .order_by(ordering)
     )

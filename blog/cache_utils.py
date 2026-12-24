@@ -33,21 +33,25 @@ def invalidate_content_caches():
     cache.delete_many(("total_word_count", "site_stats_counts"))
 
 
-def published_cache_timeout(default_timeout):
+def publication_window(default_timeout):
+    """Bind the key and the expiration to the same next publication."""
     from .models import ArticleModel
 
-    next_publication = (
-        ArticleModel.objects.filter(is_published=True, created_at__gt=timezone.now())
+    now = timezone.now()
+    upcoming = (
+        ArticleModel.objects.in_state("scheduled", now)
         .order_by("created_at")
         .values_list("created_at", flat=True)
         .first()
     )
+    if upcoming is None:
+        return "open", default_timeout
+    # Round down so a downstream cache cannot outlive the scheduled time.
+    return upcoming.isoformat(), min(default_timeout, int((upcoming - now).total_seconds()))
 
-    if next_publication is None:
-        return default_timeout
 
-    remaining = max(1, int((next_publication - timezone.now()).total_seconds()) + 1)
-    return min(default_timeout, remaining)
+def published_cache_timeout(default_timeout):
+    return publication_window(default_timeout)[1]
 
 
 def versioned_cache_page(namespace, timeout=3600):
@@ -56,8 +60,8 @@ def versioned_cache_page(namespace, timeout=3600):
     def decorator(view):
         def wrapped(request, *args, **kwargs):
             version = cache_version(namespace)
-            key_prefix = f"blog:{namespace}:v{version}"
-            effective_timeout = published_cache_timeout(timeout)
+            window, effective_timeout = publication_window(timeout)
+            key_prefix = f"blog:{namespace}:v{version}:{window}"
             return cache_page(effective_timeout, key_prefix=key_prefix)(view)(
                 request, *args, **kwargs
             )

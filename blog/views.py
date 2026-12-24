@@ -133,7 +133,7 @@ def search_data(request):
             "backend": backend,
         }
     )
-    response["Cache-Control"] = "public, max-age=60"
+    response["Cache-Control"] = "no-cache"
     return response
 
 

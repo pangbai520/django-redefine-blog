@@ -2776,3 +2776,78 @@ msgstr "展開或收合導覽"
 
 msgid "You don’t have permission to view or edit anything."
 msgstr "你沒有檢視或編輯任何項目的權限。"
+
+msgid "Scheduled"
+msgstr "定時發佈"
+
+msgid "Publication date"
+msgstr "發佈時間"
+
+msgid "Outdated content reminder"
+msgstr "內容過時提醒時間"
+
+msgid "Published versions"
+msgstr "已發佈的歷史版本"
+
+msgid "Open a previous title, excerpt and body in the editor. The live post changes only when you save."
+msgstr "點選版本可將原有的標題、摘要和內文載入編輯器。儲存後才會更新線上文章。"
+
+msgid "Previous version loaded. Review it before saving."
+msgstr "已載入歷史版本，請核對後再儲存。"
+
+msgid "Publishing"
+msgstr "發佈設定"
+
+msgid "Categories and tags"
+msgstr "分類與標籤"
+
+msgid "Cover"
+msgstr "封面"
+
+msgid "Excerpt"
+msgstr "摘要"
+
+msgid "Article settings"
+msgstr "文章設定"
+
+msgid "Page preview"
+msgstr "整頁預覽"
+
+msgid "Preview only · Changes are not saved"
+msgstr "僅供預覽，變更尚未儲存"
+
+msgid "Return to the editor and correct these fields."
+msgstr "請返回編輯器修正以下欄位。"
+
+msgid "Draft saved on this device for 3 days"
+msgstr "草稿已暫存本機，保留 3 天"
+
+msgid "Local autosave unavailable"
+msgstr "無法自動儲存到本機"
+
+msgid "Save draft"
+msgstr "儲存草稿"
+
+msgid "Save these changes as a draft and remove the post from publication?"
+msgstr "確定儲存目前變更並將文章轉為草稿？文章將不再公開或定時發佈。"
+
+msgid "Move to drafts"
+msgstr "轉為草稿"
+
+msgid "Update post"
+msgstr "更新文章"
+
+msgid "Publish"
+msgstr "發佈"
+
+msgid "Schedule"
+msgstr "定時發佈"
+
+msgid "General"
+msgstr "基本資訊"
+
+msgid "Appearance"
+msgstr "外觀"
+
+msgid "More settings"
+msgstr "更多設定"

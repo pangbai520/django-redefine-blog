@@ -7,7 +7,7 @@ from django.utils.html import strip_tags
 from django.utils import timezone
 from markdown import Markdown
 
-from blog.cache_utils import query_cache_key
+from blog.cache_utils import publication_window, query_cache_key
 from blog.models import ArticleModel, ArticleSearchDocument
 
 SQLITE_FTS_TABLE = "blog_article_search_fts"
@@ -269,7 +269,8 @@ def search_articles(query, limit=SEARCH_LIMIT):
     if not query or not _tokens(query):
         return [], "empty"
     limit = max(1, min(int(limit), 50))
-    key = query_cache_key("search", f"{connection.vendor}:{limit}:{query.casefold()}")
+    window, timeout = publication_window(15 * 60)
+    key = query_cache_key("search", f"{window}:{connection.vendor}:{limit}:{query.casefold()}")
     cached = cache.get(key)
     if cached is not None:
         return cached
@@ -300,5 +301,5 @@ def search_articles(query, limit=SEARCH_LIMIT):
         for document in documents
     ]
     payload = (results, backend)
-    cache.set(key, payload, 15 * 60)
+    cache.set(key, payload, timeout)
     return payload

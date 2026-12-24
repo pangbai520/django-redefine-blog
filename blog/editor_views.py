@@ -4,9 +4,10 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
@@ -15,6 +16,7 @@ from blog.models import (
     ArticleModel,
     EditorImage,
     EditorImageFolder,
+    EditorImageLease,
     SiteConfiguration,
 )
 from blog.services.html_safety import clean_html
@@ -366,5 +368,13 @@ def editor_image_abandon(request):
         draft_id = uuid.UUID(request.POST.get("draft_id", ""))
     except (TypeError, ValueError):
         return JsonResponse({"detail": str(_("Invalid editor draft."))}, status=400)
+    if request.POST.get("keep") == "1":
+        # Closing an article editor is not an explicit discard. The normal
+        # orphan cleanup expires these leases after the draft retention period.
+        digests = request.POST.getlist("digest")
+        EditorImageLease.objects.filter(owner=request.user).filter(
+            Q(draft_id=draft_id) | Q(image__digest__in=digests)
+        ).update(created_at=timezone.now())
+        return JsonResponse({"deleted": 0})
     deleted = release_draft(request.user, draft_id)
     return JsonResponse({"deleted": deleted})

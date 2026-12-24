@@ -2781,3 +2781,78 @@ msgstr "ナビゲーションを切り替え"
 
 msgid "You don’t have permission to view or edit anything."
 msgstr "表示または編集できる項目はありません。"
+
+msgid "Scheduled"
+msgstr "予約投稿"
+
+msgid "Publication date"
+msgstr "公開日時"
+
+msgid "Outdated content reminder"
+msgstr "古い情報の注意を表示する日時"
+
+msgid "Published versions"
+msgstr "公開履歴"
+
+msgid "Open a previous title, excerpt and body in the editor. The live post changes only when you save."
+msgstr "以前のタイトル、概要、本文をエディターで開きます。保存するまで公開中の記事は変わりません。"
+
+msgid "Previous version loaded. Review it before saving."
+msgstr "以前の版を読み込みました。内容を確認してから保存してください。"
+
+msgid "Publishing"
+msgstr "公開設定"
+
+msgid "Categories and tags"
+msgstr "カテゴリーとタグ"
+
+msgid "Cover"
+msgstr "カバー"
+
+msgid "Excerpt"
+msgstr "抜粋"
+
+msgid "Article settings"
+msgstr "記事設定"
+
+msgid "Page preview"
+msgstr "ページをプレビュー"
+
+msgid "Preview only · Changes are not saved"
+msgstr "プレビュー中・変更は未保存です"
+
+msgid "Return to the editor and correct these fields."
+msgstr "エディターに戻って次の項目を修正してください。"
+
+msgid "Draft saved on this device for 3 days"
+msgstr "下書きをこの端末に3日間保存しました"
+
+msgid "Local autosave unavailable"
+msgstr "端末に自動保存できません"
+
+msgid "Save draft"
+msgstr "下書き保存"
+
+msgid "Save these changes as a draft and remove the post from publication?"
+msgstr "変更を下書きとして保存し、記事の公開または予約を取り消しますか？"
+
+msgid "Move to drafts"
+msgstr "下書きに戻す"
+
+msgid "Update post"
+msgstr "記事を更新"
+
+msgid "Publish"
+msgstr "公開"
+
+msgid "Schedule"
+msgstr "予約投稿"
+
+msgid "General"
+msgstr "基本情報"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "More settings"
+msgstr "その他の設定"

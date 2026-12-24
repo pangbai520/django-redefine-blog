@@ -7,6 +7,7 @@ from PIL import Image, UnidentifiedImageError
 
 from blog.models import (
     ArticleModel,
+    ArticleRevision,
     EditorImage,
     EditorImageLease,
     EditorImageRef,
@@ -180,12 +181,14 @@ def rebuild_refs():
         EditorImageRef.objects.bulk_create(refs, ignore_conflicts=True)
 
 
-def image_referenced(image):
-    if image.refs.exists():
+def image_referenced(image, *, check_refs=True):
+    if check_refs and image.refs.exists():
         return True
     digest = image.digest
     return (
         ArticleModel.objects.filter(content__contains=digest).exists()
+        or ArticleRevision.objects.filter(content__contains=digest).exists()
+        or ArticleRevision.objects.filter(excerpt__contains=digest).exists()
         or StandalonePage.objects.filter(content__contains=digest).exists()
         or StandalonePageTranslation.objects.filter(content__contains=digest).exists()
     )

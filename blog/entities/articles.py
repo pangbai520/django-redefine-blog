@@ -7,7 +7,7 @@ import autoslug
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, router, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateformat import format as django_date_format
@@ -88,9 +88,19 @@ class Tag(models.Model):
 
 
 class ArticleQuerySet(models.QuerySet):
+    def in_state(self, state, now=None):
+        now = now or timezone.now()
+        if state == "published":
+            return self.filter(is_published=True, created_at__lte=now)
+        if state == "scheduled":
+            return self.filter(is_published=True, created_at__gt=now)
+        if state == "draft":
+            return self.filter(is_published=False)
+        raise ValueError(state)
+
     def published(self):
         return (
-            self.filter(is_published=True, created_at__lte=timezone.now())
+            self.in_state("published")
             .order_by("-sticky", "-created_at")
             .prefetch_related("category", "tags")
         )
@@ -115,6 +125,7 @@ class ArticleModel(models.Model):
     content = MDTextField(_("content"))
 
     is_published = models.BooleanField(_("is published"), default=False, db_index=True)
+    publication_pending = models.BooleanField(default=False, editable=False)
     expires_at = models.DateTimeField(_("expires at"), blank=True, null=True)
     created_at = models.DateTimeField(
         _("created at"), default=timezone.now, db_index=True
@@ -318,7 +329,8 @@ class ArticleModel(models.Model):
             (self.content + json.dumps(render_options, sort_keys=True)).encode("utf-8")
         ).hexdigest()
         cache_key = f"article-markdown:v2:{self.pk or 'new'}:{digest}"
-        cached = cache.get(cache_key)
+        cacheable = self.pk is not None and not getattr(self, "_preview", False)
+        cached = cache.get(cache_key) if cacheable else None
         if cached is not None:
             return {
                 "content": mark_safe(cached["content"]),
@@ -352,11 +364,12 @@ class ArticleModel(models.Model):
         )
         toc_html = clean_html(toc_html)
         rendered = {"content": html, "toc": toc_html}
-        cache.set(
-            cache_key,
-            rendered,
-            getattr(settings, "MARKDOWN_CACHE_TIMEOUT", 7 * 24 * 60 * 60),
-        )
+        if cacheable:
+            cache.set(
+                cache_key,
+                rendered,
+                getattr(settings, "MARKDOWN_CACHE_TIMEOUT", 7 * 24 * 60 * 60),
+            )
         return {
             "content": mark_safe(rendered["content"]),
             "toc": mark_safe(rendered["toc"]),
@@ -492,6 +505,11 @@ class ArticleModel(models.Model):
         )
         return Truncator(strip_tags(content)).chars(length)
 
+    def publication_state(self, now=None):
+        if not self.is_published:
+            return "draft"
+        return "scheduled" if self.created_at > (now or timezone.now()) else "published"
+
     def get_absolute_url(self):
         return reverse("article", kwargs={"slug": self.slug})
 
@@ -504,10 +522,24 @@ class ArticleModel(models.Model):
                 "word_counter",
                 "reading_time",
             }
-        super().save(*args, **kwargs)
+        db = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        with transaction.atomic(using=db):
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
+
+
+class ArticleRevision(models.Model):
+    """Last ten public text versions, independent of autosave drafts."""
+    article = models.ForeignKey(ArticleModel, related_name="revisions", on_delete=models.CASCADE)
+    saved_at = models.DateTimeField(default=timezone.now)
+    title = models.CharField(max_length=200)
+    excerpt = models.TextField(blank=True)
+    content = models.TextField()
+
+    class Meta:
+        ordering = ("-pk",)
 
 
 class ArticleSearchDocument(models.Model):

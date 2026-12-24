@@ -2,7 +2,9 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.widgets import AdminSplitDateTime
-from django.db import models
+from django.db import models, transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -25,9 +27,11 @@ from blog.models import (
     Tag,
     TrafficModel,
 )
+from blog.services.articles import set_publication
 from blog.services.geo import get_ip_location
 
 from .forms import SafeImageUploadAdminMixin
+from .workspace import ArticleWorkspaceMixin
 
 
 class OptionalColorWidget(forms.HiddenInput):
@@ -96,6 +100,11 @@ class ArticleAdminForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.editor_state = self.instance.publication_state() if self.instance.pk else "draft"
+        if "created_at" in self.fields:
+            self.fields["created_at"].label = _("Publication date")
+        if "expires_at" in self.fields:
+            self.fields["expires_at"].label = _("Outdated content reminder")
         if not self.is_bound:
             automatic = timezone.localtime(timezone.now()).replace(microsecond=0)
             self.initial["updated_at"] = automatic
@@ -103,6 +112,9 @@ class ArticleAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        action = self.data.get("_save") or self.data.get("_continue")
+        if action in {"publish", "withdraw", "draft"}:
+            cleaned_data["is_published"] = action == "publish"
         updated_at = cleaned_data.get("updated_at")
         automatic = cleaned_data.get("updated_at_auto_value")
         if updated_at is None:
@@ -113,8 +125,28 @@ class ArticleAdminForm(forms.ModelForm):
         return cleaned_data
 
 
+PUBLICATION_LABELS = {
+    "published": _("Published"),
+    "scheduled": _("Scheduled"),
+    "draft": _("Draft"),
+}
+
+
+class PublicationFilter(admin.SimpleListFilter):
+    title = _("Publication status")
+    parameter_name = "publication"
+
+    def lookups(self, request, model_admin):
+        return tuple(PUBLICATION_LABELS.items())
+
+    def queryset(self, request, queryset):
+        if self.value() in PUBLICATION_LABELS:
+            return queryset.in_state(self.value())
+        return queryset
+
+
 @admin.register(ArticleModel)
-class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
+class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.ModelAdmin):
     form = ArticleAdminForm
     list_display = (
         "title",
@@ -129,7 +161,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
         "show_comment",
         "show_reaction",
     )
-    list_filter = ("is_published", "created_at", "category", "tags")
+    list_filter = (PublicationFilter, "created_at", "category", "tags")
     search_fields = ("title", "slug", "writer", "excerpt", "content")
     autocomplete_fields = ("category", "tags")
     readonly_fields = (
@@ -159,23 +191,48 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
             obj.updated_at = timezone.now()
         super().save_model(request, obj, form, change)
 
-    @admin.display(description=_("Publication status"), ordering="is_published")
-    def publication_state(self, obj):
-        label = _("Published") if obj.is_published else _("Draft")
-        css_class = (
-            "admin-status admin-status-active" if obj.is_published else "admin-status"
+    object_history_template = "admin/blog/articlemodel/versions.html"
+
+    def history_view(self, request, object_id, extra_context=None):
+        article = self.get_object(request, object_id)
+        context = dict(extra_context or {})
+        if article and self.has_change_permission(request, article):
+            context["revisions"] = article.revisions.only("title", "saved_at")[:10]
+        return super().history_view(request, object_id, extra_context=context)
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        state = context["adminform"].form.editor_state
+        context.update(
+            editor_state=state,
+            editor_status=PUBLICATION_LABELS[state],
+            editor_enabled=self.has_add_permission(request) if add else self.has_change_permission(request, obj),
         )
-        return format_html('<span class="{}">{}</span>', css_class, label)
+        key = request.GET.get("revision")
+        if request.method == "GET" and change and key and self.has_change_permission(request, obj):
+            if not key.isascii() or not key.isdecimal() or len(key) > 18:
+                raise Http404
+            revision = get_object_or_404(obj.revisions, pk=int(key))
+            context["adminform"].form.initial.update(
+                title=revision.title, excerpt=revision.excerpt, content=revision.content,
+            )
+            self.message_user(request, _("Previous version loaded. Review it before saving."))
+        return super().render_change_form(request, context, add, change, form_url, obj)
+
+    @admin.display(description=_("Publication status"))
+    def publication_state(self, obj):
+        state = obj.publication_state()
+        css_class = "admin-status admin-status-active" if state == "published" else "admin-status"
+        return format_html('<span class="{}">{}</span>', css_class, PUBLICATION_LABELS[state])
 
     @admin.action(permissions=["change"], description=_("Publish selected articles"))
     def publish_articles(self, request, queryset):
-        updated = queryset.update(is_published=True)
-        from ..cache_utils import invalidate_content_caches
-        from ..services.search import index_article
-
-        for article in queryset.iterator():
-            index_article(article)
-        invalidate_content_caches()
+        changed = set_publication(queryset, True)
+        scheduled = sum(post.publication_state() == "scheduled" for post in changed)
+        if scheduled:
+            self.message_user(request, _("Scheduled") + f" · {scheduled}")
+        updated = len(changed) - scheduled
+        if not updated and scheduled:
+            return
         self.message_user(
             request,
             ngettext(
@@ -188,13 +245,7 @@ class ArticleAdmin(SafeImageUploadAdminMixin, admin.ModelAdmin):
 
     @admin.action(permissions=["change"], description=_("Move selected articles to drafts"))
     def unpublish_articles(self, request, queryset):
-        updated = queryset.update(is_published=False)
-        from ..cache_utils import invalidate_content_caches
-        from ..services.search import index_article
-
-        for article in queryset.iterator():
-            index_article(article)
-        invalidate_content_caches()
+        updated = len(set_publication(queryset, False))
         self.message_user(
             request,
             ngettext(
@@ -342,7 +393,6 @@ class EditorImageAdmin(admin.ModelAdmin):
 
     def delete_model(self, request, obj):
         from django.core.exceptions import PermissionDenied
-        from django.db import transaction
 
         with transaction.atomic():
             locked = EditorImage.objects.select_for_update().get(pk=obj.pk)

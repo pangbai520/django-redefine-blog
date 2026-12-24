@@ -96,22 +96,18 @@ def admin_workbench(context):
     metrics = []
     if url := model_url("articlemodel"):
         now = timezone.now()
-        metrics.extend((
-            {
-                "label": _("Published"),
-                "value": ArticleModel.objects.filter(
-                    is_published=True, created_at__lte=now
-                ).count(),
-                "url": _filtered(url, {
-                    "is_published__exact": 1, "created_at__lte": now.isoformat(),
-                }),
-            },
-            {
-                "label": _("Drafts"),
-                "value": ArticleModel.objects.filter(is_published=False).count(),
-                "url": _filtered(url, {"is_published__exact": 0}),
-            },
-        ))
+        for state, label in (
+            ("published", _("Published")),
+            ("scheduled", _("Scheduled")),
+            ("draft", _("Drafts")),
+        ):
+            count = ArticleModel.objects.in_state(state, now).count()
+            if state == "scheduled" and not count:
+                continue
+            metrics.append({
+                "label": label, "value": count,
+                "url": _filtered(url, {"publication": state}),
+            })
     if url := model_url("comment"):
         metrics.append({
             "label": _("Pending review"),

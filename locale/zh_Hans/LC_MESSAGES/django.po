@@ -2775,3 +2775,78 @@ msgstr "展开或收起导航"
 
 msgid "You don’t have permission to view or edit anything."
 msgstr "你没有查看或编辑任何项目的权限。"
+
+msgid "Scheduled"
+msgstr "定时发布"
+
+msgid "Publication date"
+msgstr "发布时间"
+
+msgid "Outdated content reminder"
+msgstr "内容过时提醒时间"
+
+msgid "Published versions"
+msgstr "已发布的历史版本"
+
+msgid "Open a previous title, excerpt and body in the editor. The live post changes only when you save."
+msgstr "点击版本可将原来的标题、摘要和正文载入编辑器。保存后才会更新线上文章。"
+
+msgid "Previous version loaded. Review it before saving."
+msgstr "已载入历史版本，请核对后再保存。"
+
+msgid "Publishing"
+msgstr "发布设置"
+
+msgid "Categories and tags"
+msgstr "分类与标签"
+
+msgid "Cover"
+msgstr "封面"
+
+msgid "Excerpt"
+msgstr "摘要"
+
+msgid "Article settings"
+msgstr "文章设置"
+
+msgid "Page preview"
+msgstr "整页预览"
+
+msgid "Preview only · Changes are not saved"
+msgstr "仅供预览，修改尚未保存"
+
+msgid "Return to the editor and correct these fields."
+msgstr "请返回编辑器修正以下字段。"
+
+msgid "Draft saved on this device for 3 days"
+msgstr "草稿已暂存本机，保留 3 天"
+
+msgid "Local autosave unavailable"
+msgstr "本机自动保存不可用"
+
+msgid "Save draft"
+msgstr "保存草稿"
+
+msgid "Save these changes as a draft and remove the post from publication?"
+msgstr "确定保存当前修改并将文章转为草稿？文章将不再公开或定时发布。"
+
+msgid "Move to drafts"
+msgstr "转为草稿"
+
+msgid "Update post"
+msgstr "更新文章"
+
+msgid "Publish"
+msgstr "发布"
+
+msgid "Schedule"
+msgstr "定时发布"
+
+msgid "General"
+msgstr "基本信息"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "More settings"
+msgstr "更多设置"

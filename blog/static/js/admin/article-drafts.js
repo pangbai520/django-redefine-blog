@@ -193,10 +193,12 @@
       updatedAt: Date.now(),
       fields: fields(),
     };
+    var status = document.querySelector("[data-local-draft]");
     try {
       localStorage.setItem(draftKey, JSON.stringify(draft));
+      if (status) status.textContent = status.dataset.saved;
     } catch (error) {
-      // The editor remains usable when storage is unavailable or full.
+      if (status) status.textContent = status.dataset.error;
     }
     return draft;
   }
@@ -206,7 +208,8 @@
     saveTimer = window.setTimeout(saveDraft, SAVE_DELAY);
   }
 
-  function markSubmit() {
+  function markSubmit(event) {
+    if (event.defaultPrevented || event.submitter?.hasAttribute("data-page-preview")) return;
     var draft = saveDraft();
     try {
       sessionStorage.setItem(

@@ -1,0 +1,8 @@
+{% extends "pages/post/article.html" %}
+{% load i18n %}
+{% block page_content %}
+<div role="status" data-article-preview style="position:fixed;z-index:9999;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:#20242a;color:#fff;font-size:14px;max-width:92vw;white-space:nowrap;pointer-events:none">
+    {% translate "Preview only · Changes are not saved" %}
+</div>
+{{ block.super }}
+{% endblock %}

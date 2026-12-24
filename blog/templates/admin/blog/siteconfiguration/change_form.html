@@ -8,6 +8,13 @@
         <button type="button">{% translate "Clear" %}</button>
     </div>
     <p class="redefine-search-empty" role="status" hidden>{% translate "No matching settings." %}</p>
+    <div class="redefine-config-groups" role="group" aria-label="{% translate 'Configuration sections' %}" hidden>
+        <button type="button" data-group="general">{% translate "General" %}</button>
+        <button type="button" data-group="appearance">{% translate "Appearance" %}</button>
+        <button type="button" data-group="articles">{% translate "Articles" %}</button>
+        <button type="button" data-group="comments">{% translate "Comments" %}</button>
+        <button type="button" data-group="more">{% translate "More settings" %}</button>
+    </div>
     <nav class="redefine-config-sections" aria-label="{% translate 'Configuration sections' %}">
         {% for fieldset in adminform %}
         <a href="#fieldset-0-{{ forloop.counter0 }}-heading">{{ fieldset.name }}</a>

@@ -116,36 +116,21 @@ def delete_editor_image(sender, instance, **kwargs):
 
 
 @receiver(pre_save, sender=ArticleModel)
-def remember_state(sender, instance, **kwargs):
-    if not instance.pk:
-        instance._was_published = False
-        return
-    instance._was_published = (
-        sender.objects.filter(pk=instance.pk)
-        .values_list("is_published", flat=True)
-        .first()
-    )
+def remember_state(sender, instance, using, raw, **kwargs):
+    if not raw and instance.pk:
+        instance._previous_article = (
+            sender.objects.using(using).select_for_update().filter(pk=instance.pk).first()
+        )
 
 
 @receiver(post_save, sender=ArticleModel)
-def refresh_article_derivatives(sender, instance, **kwargs):
-    from .extension_signals import article_published, article_unpublished
-    from .cache_utils import invalidate_content_caches
-    from .services.search import index_article
-    from .services.editor_images import sync_refs
+def refresh_article_derivatives(sender, instance, using, raw, created, update_fields, **kwargs):
+    if raw:
+        return
+    from .services.articles import article_saved
 
-    index_article(instance)
-    sync_refs(EditorImageRef.ARTICLE, instance.pk, instance.content)
-    invalidate_content_caches()
-    was_published = bool(getattr(instance, "_was_published", False))
-    if instance.is_published and not was_published:
-        article_published.send(
-            sender=sender,
-            instance=instance,
-            created=kwargs.get("created", False),
-        )
-    elif was_published and not instance.is_published:
-        article_unpublished.send(sender=sender, instance=instance)
+    previous = instance.__dict__.pop("_previous_article", None)
+    article_saved(instance, previous, using, created, update_fields)
 
 
 @receiver(post_delete, sender=ArticleModel)
@@ -163,14 +148,15 @@ def remove_article_derivatives(sender, instance, **kwargs):
 
 @receiver(m2m_changed, sender=ArticleModel.category.through)
 @receiver(m2m_changed, sender=ArticleModel.tags.through)
-def refresh_article_taxonomy(sender, instance, action, **kwargs):
+def refresh_article_taxonomy(sender, instance, action, using, **kwargs):
     if action not in {"post_add", "post_remove", "post_clear"}:
         return
     from .cache_utils import invalidate_content_caches
-    from .services.search import index_article
 
-    index_article(instance)
+    # Search documents contain no taxonomy fields. Reverse edits can also
+    # deliver a Category or Tag instance here instead of an article.
     invalidate_content_caches()
+    transaction.on_commit(invalidate_content_caches, using=using)
 
 
 @receiver([post_save, post_delete], sender=Category)
@@ -333,10 +319,12 @@ def sync_owner_badges():
 
 @receiver(post_save, sender=get_user_model())
 def sync_user(sender, instance, **kwargs):
+    if kwargs.get("raw"):
+        return
     # Saving an existing inactive account is an administrative suspension (or
     # another explicit account update), not a new registration. Revoke any
     # outstanding public activation grant, including for an unverified user.
-    if not kwargs.get("raw") and not kwargs.get("created") and not instance.is_active:
+    if not kwargs.get("created") and not instance.is_active:
         PendingRegistration.objects.filter(user=instance).delete()
     if instance.is_active:
         try:
@@ -376,6 +364,12 @@ def invalidate_owner(sender, instance, **kwargs):
 
 @receiver(post_save, sender=CommentBadge)
 def sync_badge(sender, instance, **kwargs):
+    if kwargs.get("raw"):
+        return
+    ensure_badge(instance)
+
+
+def ensure_badge(instance):
     if not instance.is_owner_badge or not instance.enabled:
         return
     CommentBadgeTranslation.objects.bulk_create(

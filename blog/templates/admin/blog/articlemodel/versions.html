@@ -1,0 +1,21 @@
+{% extends "admin/object_history.html" %}
+{% load i18n admin_urls %}
+
+{% block content %}
+{% if revisions %}
+<div class="module">
+    <h2>{% translate "Published versions" %}</h2>
+    <p>{% translate "Open a previous title, excerpt and body in the editor. The live post changes only when you save." %}</p>
+    <ul>
+        {% for revision in revisions %}
+        <li>
+            <a href="{% url opts|admin_urlname:'change' object.pk|admin_urlquote %}?revision={{ revision.pk }}">
+                {{ revision.saved_at|date:"DATETIME_FORMAT" }} · {{ revision.title }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

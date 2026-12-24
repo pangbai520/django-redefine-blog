@@ -119,6 +119,32 @@ test("standalone-page translation editors initialize existing and newly added in
   assert.equal(calls[1].id, "id_translations-1-content-wmd-wrapper");
 });
 
+test("leaving a restored article renews image leases without discarding it", () => {
+  const digest = "a".repeat(64);
+  const markdown = "![image](/resources/content-images/" + digest + ".png)";
+  const form = { querySelector: () => ({ CodeMirror: { getValue: () => markdown } }) };
+  let leave, sent;
+  const context = {
+    window: {
+      redefineEditorImages: { abandonUrl: "/images/abandon/" },
+      addEventListener(event, fn) { if (event === "pagehide") leave = fn; },
+      setTimeout() {},
+    },
+    document: {
+      addEventListener() {},
+      querySelector: selector => selector === "#articlemodel_form" ? form : { value: "token" },
+    },
+    MutationObserver: class { observe() {} },
+    FormData,
+    navigator: { sendBeacon(url, body) { sent = body; } },
+  };
+  vm.runInNewContext(source("admin/article-images.js"), context);
+  leave();
+  assert.equal(sent.get("keep"), "1");
+  assert.deepEqual(sent.getAll("digest"), [digest]);
+  assert.ok(sent.get("draft_id"));
+});
+
 test("article editors support paste, drop, upload, and reusable image library", () => {
   const editorImages = source("admin/article-images.js");
   const adminTemplate = readFileSync(
@@ -128,7 +154,7 @@ test("article editors support paste, drop, upload, and reusable image library", 
 
   assert.match(editorImages, /addEventListener\("paste"/);
   assert.match(editorImages, /addEventListener\("drop"/);
-  assert.match(editorImages, /addEventListener\("pagehide", abandonDraft\)/);
+  assert.match(editorImages, /addEventListener\("pagehide", leaveEditor\)/);
   assert.match(editorImages, /navigator\.sendBeacon/);
   assert.match(editorImages, /data\.append\("draft_id", draftId\)/);
   assert.match(editorImages, /data\.append\("folder_id"/);
@@ -1206,4 +1232,46 @@ test("Turnstile widgets render after navigation and reset single-use tokens", ()
   assert.match(comments, /turnstile_required/);
   assert.match(comments, /data-action="member_comment/);
   assert.match(comments, /requestChallenge\(node, submit\)/);
+});
+
+test("article actions track local publication time and sync Markdown without submitting a cancelled withdrawal", () => {
+  const listeners = {};
+  const date = {value: "2099/12/02", addEventListener: (type, fn) => { listeners[type] = fn; }};
+  const publish = {dataset: {now: "Publish", later: "Schedule"}};
+  const content = {value: ""};
+  const form = {
+    elements: {created_at_0: date, created_at_1: {value: "12:34", addEventListener() {}}, content},
+    querySelector: () => ({CodeMirror: {getValue: () => "Edited text"}}),
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+  };
+  const actions = {closest: () => form, querySelector: () => publish};
+  const ctx = vm.createContext({
+    document: {
+      querySelector: () => actions, body: {dataset: {adminUtcOffset: "28800"}}, addEventListener() {},
+    },
+    window: {confirm: () => false}, setInterval() {}, get_format: () => ["%d/%m/%Y"],
+  });
+  vm.runInContext('String.prototype.strptime = function (format) {' +
+    'const parts = this.split("/"); if (format === "%d/%m/%Y") parts.reverse();' +
+    'return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])); };', ctx);
+  vm.runInContext(source("admin/article-editor.js"), ctx);
+  assert.equal(publish.textContent, "Schedule");
+  date.value = "25/12/2020";
+  listeners.input();
+  assert.equal(publish.textContent, "Publish");
+  let cancelled = false;
+  listeners.submit({
+    submitter: {dataset: {confirm: "Withdraw?"}},
+    preventDefault() { cancelled = true; }, stopImmediatePropagation() {},
+  });
+  assert.ok(cancelled);
+  assert.equal(content.value, "");
+  listeners.submit({submitter: {dataset: {pagePreview: ""}}});
+  assert.equal(content.value, "Edited text");
+});
+
+test("page previews keep both draft tracking and image cleanup active", () => {
+  for (const file of ["article-drafts.js", "article-images.js"]) {
+    assert.match(source("admin/" + file), /event\.submitter\?\.hasAttribute\("data-page-preview"\)\) return;/);
+  }
 });

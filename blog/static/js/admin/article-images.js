@@ -608,9 +608,25 @@
     loadFolderMetadata();
   }
 
-  function abandonDraft() {
-    if (!uploadedInDraft || submitting || !config.abandonUrl) return;
+  function leaveEditor() {
+    if (submitting || !config.abandonUrl) return;
+    var form = document.querySelector("#articlemodel_form");
     var data = new FormData();
+    if (form) {
+      // A reopened browser draft has a new upload session. Renew leases for
+      // its images without sending the article body or abandoning the draft.
+      var editor = editorFor(form);
+      var text = editor ? editor.getValue() : form.elements.content?.value || "";
+      var digests = new Set();
+      for (var match of text.matchAll(/(?:content-images|editor)\/([a-f0-9]{64})\./gi)) {
+        digests.add(match[1].toLowerCase());
+      }
+      if (!uploadedInDraft && !digests.size) return;
+      data.append("keep", "1");
+      digests.forEach(function (digest) { data.append("digest", digest); });
+    } else if (!uploadedInDraft) {
+      return;
+    }
     data.append("csrfmiddlewaretoken", csrfToken());
     data.append("draft_id", draftId);
     if (navigator.sendBeacon) {
@@ -636,10 +652,13 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") closeImageMenu();
   });
-  document.addEventListener("submit", function () { submitting = true; }, true);
+  document.addEventListener("submit", function (event) {
+    if (event.defaultPrevented || event.submitter?.hasAttribute("data-page-preview")) return;
+    if (event.target.querySelector(".wmd-wrapper")) submitting = true;
+  });
   window.addEventListener("resize", closeImageMenu);
   window.addEventListener("scroll", closeImageMenu, true);
-  window.addEventListener("pagehide", abandonDraft);
+  window.addEventListener("pagehide", leaveEditor);
   window.setTimeout(discoverEditors, 100);
   window.setTimeout(discoverEditors, 500);
 })();

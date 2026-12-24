@@ -17,18 +17,41 @@ The other pages are ordinary content tables:
   matching public pages.
 - **Audio tracks**, **Fonts** and the comment asset tables are optional.
 
-The site-configuration form is long by necessity. Its search box filters the
-sections by field name and help text; `Ctrl+K` (`Cmd+K` on macOS) focuses it.
+Settings are grouped under **General**, **Appearance**, **Articles**, **Comments**
+and **More settings**. Press Ctrl+K (Cmd+K on macOS) to search across all groups.
+Clear the search to return to the group you were editing.
 
 ## Publishing
 
-An article can be saved as a draft or published immediately. A published
-article whose date is in the future stays hidden until that time. Changing a
-slug changes its public URL, so avoid doing that after sharing the post.
+Use **Page preview** to check the current form in the article theme in a new tab.
+Previewing leaves the article and its view count unchanged. Comments and reactions
+are disabled there. Close the tab to continue editing.
+
+**Save draft** keeps the article private and opens it for further editing.
+Choose **Publish** to go live, or enter a future publication date and choose
+**Schedule**. On an existing post, **Move to drafts** saves the current changes
+and takes the post offline or cancels its schedule.
+
+Automatic recovery copies stay in this browser for up to three days.
 
 The article list has bulk actions for publishing, withdrawing and changing the
 comment switch. Search and date navigation are usually quicker than editing
 posts one by one.
+
+### Scheduling and version history
+
+The publication date controls when an article becomes public. Scheduled
+articles appear in their own list filter. The outdated-content reminder only
+shows a notice to readers. It does not withdraw the article.
+
+Open **History** on an article to load one of its last ten public text versions.
+Review the title, excerpt and Markdown, then save to apply them. Links, dates,
+categories, cover and publication settings stay as they are. Old versions start
+accumulating after the migration. Deleting the article deletes its history.
+
+Visibility is time-based. If extensions listen for scheduled publication events,
+run `python manage.py dispatch_publications` every minute from the application
+environment. This command is only needed for extension notifications.
 
 ## Embedded players
 

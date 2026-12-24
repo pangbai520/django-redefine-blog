@@ -8,7 +8,7 @@ from django.db.models import FileField
 from django.utils import timezone
 
 from blog.models import CommentImage, EditorImage, EditorImageLease
-from blog.services.editor_images import image_used, rebuild_refs
+from blog.services.editor_images import IMAGE_RE, image_referenced, rebuild_refs
 from blog.services.media_storage import walk_files
 
 
@@ -32,6 +32,10 @@ def old_storage_orphans(cutoff):
     seen = set()
     for prefix in settings.MEDIA_MANAGED_PREFIXES:
         for name in walk_files(default_storage, prefix):
+            # rebuild_refs indexes these files before a real run, so previews
+            # must not classify them as untracked storage orphans.
+            if IMAGE_RE.fullmatch(name):
+                continue
             if name in seen or name in references:
                 continue
             seen.add(name)
@@ -85,18 +89,21 @@ class Command(BaseCommand):
             return
         comment_cutoff = timezone.now() - timedelta(hours=hours)
         draft_cutoff = timezone.now() - timedelta(hours=draft_hours)
-        EditorImageLease.objects.filter(created_at__lt=draft_cutoff).delete()
-        rebuild_refs()
+        if not options["dry_run"]:
+            EditorImageLease.objects.filter(created_at__lt=draft_cutoff).delete()
+            rebuild_refs()
         uploads = CommentImage.objects.filter(
             comment__isnull=True, created_at__lt=comment_cutoff
         )
         comment_count = uploads.count()
+        # In preview mode, ignore stale materialized refs and expired leases
+        # without modifying either table. Always check the source content.
+        candidates = EditorImage.objects.filter(created_at__lt=draft_cutoff).exclude(
+            leases__created_at__gte=draft_cutoff
+        )
         editor_images = [
-            image
-            for image in EditorImage.objects.filter(
-                refs__isnull=True, created_at__lt=draft_cutoff
-            ).iterator()
-            if not image_used(image)
+            image for image in candidates.iterator()
+            if not image_referenced(image, check_refs=not options["dry_run"])
         ]
         editor_count = len(editor_images)
         storage_orphans = (

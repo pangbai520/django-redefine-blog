@@ -2864,3 +2864,78 @@ msgstr "Afficher ou masquer la navigation"
 msgid "You don’t have permission to view or edit anything."
 msgstr ""
 "Vous n’avez pas l’autorisation de consulter ou de modifier des éléments."
+
+msgid "Scheduled"
+msgstr "Planifié"
+
+msgid "Publication date"
+msgstr "Date de publication"
+
+msgid "Outdated content reminder"
+msgstr "Rappel de contenu obsolète"
+
+msgid "Published versions"
+msgstr "Versions publiées"
+
+msgid "Open a previous title, excerpt and body in the editor. The live post changes only when you save."
+msgstr "Ouvrez une version précédente du titre, du résumé et du texte dans l’éditeur. Seul l’enregistrement modifie l’article en ligne."
+
+msgid "Previous version loaded. Review it before saving."
+msgstr "Version précédente chargée. Vérifiez-la avant de l’enregistrer."
+
+msgid "Publishing"
+msgstr "Publication"
+
+msgid "Categories and tags"
+msgstr "Catégories et étiquettes"
+
+msgid "Cover"
+msgstr "Couverture"
+
+msgid "Excerpt"
+msgstr "Extrait"
+
+msgid "Article settings"
+msgstr "Paramètres de l’article"
+
+msgid "Page preview"
+msgstr "Aperçu de la page"
+
+msgid "Preview only · Changes are not saved"
+msgstr "Aperçu · Modifications non enregistrées"
+
+msgid "Return to the editor and correct these fields."
+msgstr "Revenez à l’éditeur pour corriger ces champs."
+
+msgid "Draft saved on this device for 3 days"
+msgstr "Brouillon conservé sur cet appareil pendant 3 jours"
+
+msgid "Local autosave unavailable"
+msgstr "Sauvegarde locale indisponible"
+
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+msgid "Save these changes as a draft and remove the post from publication?"
+msgstr "Enregistrer les modifications en brouillon et retirer la publication ?"
+
+msgid "Move to drafts"
+msgstr "Passer en brouillon"
+
+msgid "Update post"
+msgstr "Mettre à jour"
+
+msgid "Publish"
+msgstr "Publier"
+
+msgid "Schedule"
+msgstr "Planifier"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "More settings"
+msgstr "Autres réglages"

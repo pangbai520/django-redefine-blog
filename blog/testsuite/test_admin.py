@@ -123,10 +123,9 @@ class AdminExperienceTests(TestCase):
         self.assertEqual(
             SiteConfigurationAdmin.list_filter, ("is_active", "comment_system")
         )
-        self.assertEqual(
-            ArticleAdmin.list_filter,
-            ("is_published", "created_at", "category", "tags"),
-        )
+        status, *filters = ArticleAdmin.list_filter
+        self.assertEqual(status.parameter_name, "publication")
+        self.assertEqual(filters, ["created_at", "category", "tags"])
         self.assertEqual(FriendCategoryAdmin.list_filter, ())
 
     def test_taxonomy_slugs(self):

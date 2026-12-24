@@ -1300,3 +1300,26 @@ body.redefine-dashboard #content {
     visibility: visible;
   }
 }
+
+.redefine-config-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.redefine-config-groups button {
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--redefine-admin-text);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.redefine-config-groups button:hover { background: var(--redefine-admin-surface-alt); }
+.redefine-config-groups button[aria-pressed=true] {
+  background: var(--redefine-admin-accent);
+  color: #fff;
+}
+.model-siteconfiguration .inline-group[hidden] { display: none; }
+.redefine-config-search button { white-space: nowrap; flex-shrink: 0; }
+.redefine-config-search input { min-width: 0; }
