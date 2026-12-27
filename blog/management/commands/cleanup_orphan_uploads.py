@@ -4,6 +4,7 @@ from django.apps import apps
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from django.db.models import FileField
 from django.utils import timezone
 
@@ -121,8 +122,14 @@ class Command(BaseCommand):
             return
         for upload in uploads.iterator():
             upload.delete()
-        for image in editor_images:
-            image.delete()
+        editor_count = 0
+        for candidate in editor_images:
+            # An editor may have picked this image since the initial scan.
+            with transaction.atomic():
+                image = EditorImage.objects.select_for_update().filter(pk=candidate.pk).first()
+                if image and not image.leases.exists() and not image_referenced(image):
+                    image.delete()
+                    editor_count += 1
         for name in storage_orphans:
             default_storage.delete(name)
         self.stdout.write(

@@ -7,6 +7,14 @@
 <script src="{% static 'js/admin/article-editor.js' %}" defer></script>
 {% endblock %}
 
+{% block form_top %}
+{{ block.super }}
+{% if change %}<input type="hidden" name="_edit_stamp" value="{{ edit_stamp }}">{% endif %}
+{% if adminform.form.conflict %}
+    <p><a href="{{ request.path }}" target="_blank" rel="noopener">{% translate "Open latest version" %}</a></p>
+{% endif %}
+{% endblock %}
+
 {% block submit_buttons_top %}
 {% if is_popup or not editor_enabled %}
     {{ block.super }}
@@ -24,7 +32,8 @@
         {% endif %}
         <button class="primary" name="_save" value="publish"
                 data-now="{% if editor_state == 'published' %}{% translate 'Update post' %}{% else %}{% translate 'Publish' %}{% endif %}"
-                data-later="{% translate 'Schedule' %}">{% if editor_state == "scheduled" %}{% translate "Schedule" %}{% elif editor_state == "published" %}{% translate "Update post" %}{% else %}{% translate "Publish" %}{% endif %}</button>
+                {% if editor_state == 'published' %}data-warning="{% translate 'The article will go offline immediately until the new publication date. Continue?' %}"{% endif %}
+                data-later="{% if editor_state == 'published' %}{% translate 'Withdraw and schedule' %}{% else %}{% translate 'Schedule' %}{% endif %}">{% if editor_state == "scheduled" %}{% translate "Schedule" %}{% elif editor_state == "published" %}{% translate "Update post" %}{% else %}{% translate "Publish" %}{% endif %}</button>
     </div>
 {% endif %}
 {% endblock %}

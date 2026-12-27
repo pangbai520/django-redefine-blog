@@ -3,6 +3,7 @@ from pathlib import Path
 
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
+from django.db.models import Exists, OuterRef
 from PIL import Image, UnidentifiedImageError
 
 from blog.models import (
@@ -181,17 +182,30 @@ def rebuild_refs():
         EditorImageRef.objects.bulk_create(refs, ignore_conflicts=True)
 
 
+def reference_sources(digest):
+    return (
+        ArticleModel.objects.filter(content__contains=digest),
+        ArticleModel.objects.filter(excerpt__contains=digest),
+        ArticleRevision.objects.filter(content__contains=digest),
+        ArticleRevision.objects.filter(excerpt__contains=digest),
+        StandalonePage.objects.filter(content__contains=digest),
+        StandalonePageTranslation.objects.filter(content__contains=digest),
+    )
+
+
+def reference_flag():
+    """Use the deletion rules in the paginated picker without per-row queries."""
+    sources = iter(reference_sources(OuterRef("digest")))
+    flag = Exists(next(sources))
+    for source in sources:
+        flag |= Exists(source)
+    return flag
+
+
 def image_referenced(image, *, check_refs=True):
     if check_refs and image.refs.exists():
         return True
-    digest = image.digest
-    return (
-        ArticleModel.objects.filter(content__contains=digest).exists()
-        or ArticleRevision.objects.filter(content__contains=digest).exists()
-        or ArticleRevision.objects.filter(excerpt__contains=digest).exists()
-        or StandalonePage.objects.filter(content__contains=digest).exists()
-        or StandalonePageTranslation.objects.filter(content__contains=digest).exists()
-    )
+    return any(source.exists() for source in reference_sources(image.digest))
 
 
 def image_used(image):

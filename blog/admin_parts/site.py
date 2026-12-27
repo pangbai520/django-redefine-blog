@@ -489,12 +489,14 @@ class SiteConfigurationAdmin(
         (
             _("Configuration"),
             {
+                "classes": ("config-general",),
                 "fields": ("config_name", "is_active"),
             },
         ),
         (
             _("Site identity"),
             {
+                "classes": ("config-general",),
                 "fields": (
                     "site_name",
                     ("site_subname", "site_author"),
@@ -507,7 +509,7 @@ class SiteConfigurationAdmin(
         (
             _("Colours and preloader"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-appearance"),
                 "fields": (
                     ("colour_primary", "colour_default_mode"),
                     ("effect_hover_shadow", "effect_hover_scale"),
@@ -518,7 +520,7 @@ class SiteConfigurationAdmin(
         (
             _("Font Awesome"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-appearance"),
                 "fields": (
                     ("fontawesome_thin", "fontawesome_light"),
                     ("fontawesome_duotone", "fontawesome_sharp_solid"),
@@ -528,7 +530,7 @@ class SiteConfigurationAdmin(
         (
             _("Home banner"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-appearance"),
                 "fields": (
                     "homebanner_enabled",
                     ("homebanner_style", "hb_title"),
@@ -542,7 +544,7 @@ class SiteConfigurationAdmin(
         (
             _("Home subtitle"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-appearance"),
                 "fields": (
                     "subtitle_enabled",
                     "subtitle_text",
@@ -557,7 +559,7 @@ class SiteConfigurationAdmin(
         (
             _("Navigation and sidebar"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-appearance"),
                 "fields": (
                     ("navbar_autohide", "navbar_search_enabled"),
                     ("navbar_lcolor", "navbar_rcolor", "navbar_transparency"),
@@ -570,7 +572,7 @@ class SiteConfigurationAdmin(
         (
             _("Comments"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-comments"),
                 "description": _(
                     "Choose a provider and complete its settings when comments are enabled."
                 ),
@@ -616,7 +618,7 @@ class SiteConfigurationAdmin(
         (
             _("Article display"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-articles"),
                 "fields": (
                     "article_reaction_enabled",
                     ("article_dateformat", "article_excerpt_length"),
@@ -635,7 +637,7 @@ class SiteConfigurationAdmin(
         (
             _("Code blocks and table of contents"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-articles"),
                 "fields": (
                     ("code_block_copy", "code_block_style"),
                     ("codeblock_light", "codeblock_dark"),
@@ -647,7 +649,7 @@ class SiteConfigurationAdmin(
         (
             _("Extensions"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-more"),
                 "fields": (
                     ("swup_enabled", "mermaid_enabled", "rssfeed_enabled"),
                     "rssfeed_url",
@@ -662,7 +664,7 @@ class SiteConfigurationAdmin(
         (
             _("APlayer"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-more"),
                 "description": (
                     _(
                         "Enable the player here and manage songs on the Audio tracks page. "
@@ -678,7 +680,7 @@ class SiteConfigurationAdmin(
         (
             _("SEO, analytics, and footer"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-more"),
                 "fields": (
                     ("og_enabled", "og_image"),
                     "og_description",
@@ -700,7 +702,7 @@ class SiteConfigurationAdmin(
         (
             _("Advanced settings"),
             {
-                "classes": ("collapse",),
+                "classes": ("collapse", "config-more"),
                 "fields": (
                     "inject_enabled",
                     "inject_header",

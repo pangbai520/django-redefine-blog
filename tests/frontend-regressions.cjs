@@ -1275,3 +1275,65 @@ test("page previews keep both draft tracking and image cleanup active", () => {
     assert.match(source("admin/" + file), /event\.submitter\?\.hasAttribute\("data-page-preview"\)\) return;/);
   }
 });
+
+test("draft recovery isolates editors, restores missing choices and never clears a newer revision", () => {
+  const storage = () => {
+    const map = new Map();
+    return {
+      get length() { return map.size; },
+      key: i => Array.from(map.keys())[i],
+      getItem: k => map.get(k),
+      setItem: (k, v) => map.set(k, v),
+      removeItem: k => map.delete(k),
+      drafts: () => Array.from(map.keys()).filter(k => k.startsWith("django-redefine:article-draft:v1:")),
+    };
+  };
+  const localStorage = storage();
+  let sequence = 0;
+  function open(sessionStorage, {restore = false, success = false, owner = "1"} = {}) {
+    const listeners = {};
+    const tags = {multiple: true, options: [], add(o) { this.options.push(o); }, dispatchEvent() {}};
+    const title = {value: "", dispatchEvent() {}};
+    const form = {
+      elements: {namedItem: name => ({tags, title})[name]},
+      querySelector: () => ({CodeMirror: {getValue: () => "", setValue() {}, on() {}}}),
+      addEventListener: (name, fn) => { listeners[name] = fn; },
+    };
+    const document = {
+      body: {classList: {contains: name => name !== "change-form" || !success}},
+      querySelector: s => s === "#articlemodel_form" ? form : s === ".messagelist .success" && success ? {} :
+        s === "ul.messagelist" ? {append() {}} : null,
+      createElement: () => ({}),
+    };
+    const window = {
+      redefineArticleDrafts: {owner}, location: {pathname: "/admin/blog/articlemodel/add/"},
+      confirm: () => restore, clearTimeout() {}, crypto: {randomUUID: () => String(++sequence)},
+      addEventListener: (name, fn) => { listeners[name] = fn; },
+    };
+    function Option(label, value) { this.text = label; this.value = value; }
+    vm.runInNewContext(source("admin/article-drafts.js"), {window, document, sessionStorage, localStorage, Option, Event});
+    return {listeners, title, tags};
+  }
+  const firstSession = storage();
+  const first = open(firstSession);
+  first.title.value = "First";
+  first.listeners.submit({});
+  const shared = localStorage;
+  const key = shared.drafts()[0];
+  const newer = JSON.parse(shared.getItem(key));
+  newer.updatedAt += 60000;
+  newer.fields.title = "Newer";
+  newer.fields.tags = [{value: "42", label: "News"}];
+  shared.setItem(key, JSON.stringify(newer));
+  const second = open(storage());
+  second.title.value = "Second";
+  second.listeners.pagehide();
+  assert.equal(shared.drafts().length, 2);
+  open(firstSession, {success: true});
+  assert.equal(shared.drafts().length, 2);
+  assert.equal(open(storage(), {restore: true, owner: "2"}).title.value, "");
+  const recovered = open(storage(), {restore: true});
+  assert.equal(recovered.title.value, "Newer");
+  assert.equal(recovered.tags.options[0].text, "News");
+  assert.equal(recovered.tags.options[0].selected, true);
+});

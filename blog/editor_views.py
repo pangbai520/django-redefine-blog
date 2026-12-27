@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -23,6 +23,7 @@ from blog.services.html_safety import clean_html
 from blog.services.editor_images import (
     image_used,
     lease_image,
+    reference_flag,
     release_draft,
     store_image,
 )
@@ -199,6 +200,7 @@ def editor_image_list(request):
         .annotate(
             ref_count=Count("refs", distinct=True),
             lease_count=Count("leases", distinct=True),
+            referenced=reference_flag(),
         )
         .order_by("-created_at", "-pk")
     )
@@ -220,6 +222,7 @@ def editor_image_list(request):
         images.append(
             {
                 "id": image.pk,
+                "digest": image.digest,
                 "name": image.original_name or Path(image.image.name).name,
                 "url": image.image.url,
                 "width": image.width,
@@ -228,7 +231,7 @@ def editor_image_list(request):
                 "created": image.created_at.isoformat(),
                 "ref_count": image.ref_count,
                 "folder_id": image.folder_id,
-                "deletable": can_delete and not image.ref_count and not image.lease_count,
+                "deletable": can_delete and not (image.ref_count or image.lease_count or image.referenced),
                 "delete_url": reverse("mdeditor_image_delete", args=(image.pk,)),
                 "move_url": reverse("mdeditor_image_move", args=(image.pk,)),
             }
@@ -371,10 +374,20 @@ def editor_image_abandon(request):
     if request.POST.get("keep") == "1":
         # Closing an article editor is not an explicit discard. The normal
         # orphan cleanup expires these leases after the draft retention period.
-        digests = request.POST.getlist("digest")
-        EditorImageLease.objects.filter(owner=request.user).filter(
-            Q(draft_id=draft_id) | Q(image__digest__in=digests)
-        ).update(created_at=timezone.now())
+        digests = set(request.POST.getlist("digest"))
+        with transaction.atomic():
+            images = list(
+                EditorImage.objects.select_for_update().filter(digest__in=digests).order_by("pk")
+            )
+            if request.POST.get("insert") == "1" and not images:
+                return JsonResponse({"detail": str(_("Image not found."))}, status=404)
+            leases = EditorImageLease.objects.filter(owner=request.user, draft_id=draft_id)
+            leases.update(created_at=timezone.now())
+            existing = set(leases.values_list("image_id", flat=True))
+            EditorImageLease.objects.bulk_create([
+                EditorImageLease(image=image, owner=request.user, draft_id=draft_id)
+                for image in images if image.pk not in existing
+            ], ignore_conflicts=True)
         return JsonResponse({"deleted": 0})
     deleted = release_draft(request.user, draft_id)
     return JsonResponse({"deleted": deleted})

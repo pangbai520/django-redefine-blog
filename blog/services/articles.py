@@ -1,6 +1,8 @@
 """Publication transitions, shared by the admin and ordinary model saves."""
 from copy import copy
-from functools import partial
+import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from django.db import transaction
 from django.utils import timezone
@@ -10,6 +12,19 @@ from blog.extension_signals import article_published, article_unpublished
 from blog.models import ArticleModel, ArticleRevision, EditorImageRef
 from .editor_images import sync_refs
 from .search import index_article
+
+
+logger = logging.getLogger(__name__)
+feedback = ContextVar("publication_feedback", default=None)
+
+
+@contextmanager
+def publication_feedback(warn):
+    token = feedback.set(warn)
+    try:
+        yield
+    finally:
+        feedback.reset(token)
 
 
 def set_publication(queryset, published):
@@ -46,10 +61,17 @@ def notify(article, visible, using, created=False):
     # A caller may edit the same object again before its transaction commits.
     event = article_published if visible else article_unpublished
     kwargs = {"created": created} if visible else {}
-    transaction.on_commit(
-        partial(event.send, sender=ArticleModel, instance=copy(article), **kwargs),
-        using=using,
-    )
+    instance = copy(article)
+    warn = feedback.get()
+
+    def deliver():
+        results = event.send_robust(sender=ArticleModel, instance=instance, **kwargs)
+        if any(isinstance(result, Exception) for _, result in results):
+            logger.warning("Publication notification failed for article %s (visible=%s)", instance.pk, visible)
+            if warn:
+                warn()
+
+    transaction.on_commit(deliver, using=using, robust=True)
 
 
 def article_saved(instance, previous, using, created, update_fields):

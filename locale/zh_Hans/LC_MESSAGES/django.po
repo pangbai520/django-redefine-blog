@@ -2850,3 +2850,21 @@ msgstr "外观"
 
 msgid "More settings"
 msgstr "更多设置"
+
+msgid "This article changed elsewhere. Your edits are still here. Open the latest version before saving."
+msgstr "文章已在其他页面修改，本次输入已保留。请打开最新版本，核对后再保存。"
+
+msgid "Open latest version"
+msgstr "打开最新版本"
+
+msgid "Saved, but a publication notification failed."
+msgstr "已保存，但有发布通知发送失败。"
+
+msgid "The article will go offline immediately until the new publication date. Continue?"
+msgstr "文章会立即下线，直到新的发布时间才会重新公开。确定继续？"
+
+msgid "Withdraw and schedule"
+msgstr "下线并定时重发"
+
+msgid "Used by a draft or saved version"
+msgstr "草稿或历史版本正在使用"

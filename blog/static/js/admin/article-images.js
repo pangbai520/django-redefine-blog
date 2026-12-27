@@ -495,9 +495,24 @@
     var name = document.createElement("span");
     name.textContent = image.name;
     insert.append(preview, name);
-    insert.addEventListener("click", function () {
-      insertImage(activeEditor, image.name, image.url);
-      closeLibrary();
+    insert.addEventListener("click", async function () {
+      const editor = activeEditor;
+      insert.disabled = true;
+      try {
+        if (config.abandonUrl && document.querySelector("#articlemodel_form")) {
+          await postForm(config.abandonUrl, {
+            draft_id: draftId, keep: "1", insert: "1", digest: image.digest,
+          });
+        }
+        if (editor === activeEditor) {
+          insertImage(editor, image.name, image.url);
+          closeLibrary();
+        }
+      } catch (error) {
+        window.alert(error.message);
+      } finally {
+        insert.disabled = false;
+      }
     });
     var meta = document.createElement("small");
     meta.className = "editor-image-meta";
@@ -529,7 +544,7 @@
       var used = document.createElement("small");
       used.textContent = image.ref_count
         ? usedText(image.ref_count)
-        : (labels.inDraft || "Used by an open draft");
+        : (labels.inDraft || "Used by a draft or saved version");
       used.className = "editor-image-usage";
       card.append(used);
     } else {

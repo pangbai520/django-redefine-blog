@@ -2939,3 +2939,21 @@ msgstr "Apparence"
 
 msgid "More settings"
 msgstr "Autres réglages"
+
+msgid "This article changed elsewhere. Your edits are still here. Open the latest version before saving."
+msgstr "Cet article a changé. Vos modifications sont conservées ici. Ouvrez la dernière version avant d’enregistrer."
+
+msgid "Open latest version"
+msgstr "Ouvrir la dernière version"
+
+msgid "Saved, but a publication notification failed."
+msgstr "Enregistré, mais une notification de publication a échoué."
+
+msgid "The article will go offline immediately until the new publication date. Continue?"
+msgstr "L’article sera retiré jusqu’à la nouvelle date de publication. Continuer ?"
+
+msgid "Withdraw and schedule"
+msgstr "Retirer et planifier"
+
+msgid "Used by a draft or saved version"
+msgstr "Utilisé par un brouillon ou une version enregistrée"

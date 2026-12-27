@@ -31,6 +31,7 @@ from .models import (
     TrafficModel,
     UserProfile,
 )
+from .services.archive_media import restoring
 from .services.images import clean_field
 from .services.owner import OWNER_CACHE_KEY
 from .services.traffic import TRAFFIC_CACHE_KEY
@@ -87,6 +88,8 @@ def normalize_model_images(sender, instance, **kwargs):
 @receiver(post_delete, sender=CommentImage)
 def delete_image(sender, instance, **kwargs):
     """Remove storage objects after explicit, queryset, or cascade deletion."""
+    if restoring.get():
+        return
     if not instance.image or not instance.image.name:
         return
     storage = instance.image.storage
@@ -102,6 +105,8 @@ def delete_image(sender, instance, **kwargs):
 
 @receiver(post_delete, sender=EditorImage)
 def delete_editor_image(sender, instance, **kwargs):
+    if restoring.get():
+        return
     if not instance.image or not instance.image.name:
         return
     storage = instance.image.storage

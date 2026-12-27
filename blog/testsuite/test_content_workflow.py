@@ -75,6 +75,32 @@ class PublicationTests(TestCase):
 
 
 class DraftImageTests(TestCase):
+    def test_reuse_image(self):
+        self.client.force_login(get_user_model().objects.create_superuser("writer"))
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            url = upload(self.client, uuid4())
+            image = EditorImage.objects.get()
+            EditorImage.objects.update(created_at=timezone.now() - timedelta(days=5))
+            EditorImageLease.objects.all().delete()
+            item = self.client.get(reverse("mdeditor_image_list")).json()["images"][0]
+            self.assertTrue(item["deletable"])
+            for session in (uuid4(), uuid4()):
+                data = {"draft_id": session, "keep": "1", "digest": item["digest"]}
+                for _ in range(2):
+                    response = self.client.post(reverse("mdeditor_image_abandon"), data)
+                    self.assertEqual(response.status_code, 200)
+            self.assertEqual(image.leases.count(), 2)
+            call_command("cleanup_orphan_uploads", stdout=StringIO())
+            self.assertTrue(Path(image.image.path).exists())
+            post = ArticleModel.objects.create(title="Photo", content=f"![image]({url})", is_published=True)
+            post.content = "No image"
+            post.save()
+            EditorImageLease.objects.all().delete()
+            item = self.client.get(reverse("mdeditor_image_list")).json()["images"][0]
+            self.assertFalse(item["deletable"])
+            self.assertEqual(self.client.post(item["delete_url"]).status_code, 409)
+
+
     def test_leave_editor(self):
         self.client.force_login(get_user_model().objects.create_superuser("writer"))
         with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):

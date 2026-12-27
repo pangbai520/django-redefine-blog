@@ -1,9 +1,12 @@
 """Article editing and a non-persistent preview using the public post template."""
+import hashlib
+import json
 from base64 import b64encode
 from copy import copy
 from types import SimpleNamespace
 
 from django.conf import settings
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import render
@@ -12,8 +15,18 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from blog.models import ArticleModel, SiteConfiguration
+from blog.services.articles import publication_feedback
 from blog.services.images import ImageUploadError, clean_image
 from blog.utils.word_counter import reading_time_counter, word_counter
+
+
+def edit_stamp(article):
+    """Compare editable state, including relationships but excluding view counters."""
+    state = {field.name: field.value_to_string(article)
+             for field in article._meta.concrete_fields if field.editable}
+    for field in article._meta.many_to_many:
+        state[field.name] = list(getattr(article, field.name).order_by("pk").values_list("pk", flat=True))
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
 
 def preview_image(field):
@@ -76,6 +89,19 @@ class ArticleWorkspaceMixin:
         }),
     )
 
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change=change, **kwargs)
+        form.check_version = change and request.method == "POST"
+        return form
+
+    def changeform_view(self, request, *args, **kwargs):
+        with publication_feedback(lambda: messages.warning(request, _("Saved, but a publication notification failed."))):
+            return super().changeform_view(request, *args, **kwargs)
+
+    def changelist_view(self, request, extra_context=None):
+        with publication_feedback(lambda: messages.warning(request, _("Saved, but a publication notification failed."))):
+            return super().changelist_view(request, extra_context=extra_context)
+
     def get_urls(self):
         preview = self.admin_site.admin_view(self.preview)
         return [
@@ -104,6 +130,7 @@ class ArticleWorkspaceMixin:
         form = self.get_form(request, obj, change=obj is not None)(
             request.POST, request.FILES, instance=obj
         )
+        form.check_version = False  # Preview never persists an edit.
         if form.is_valid():
             # Never mutate the cached configuration or store an uploaded cover.
             site = copy(SiteConfiguration.get_config())

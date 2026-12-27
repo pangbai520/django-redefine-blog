@@ -42,7 +42,8 @@ class EditorTests(TestCase):
             ("publish", "2020-02-02", "published"),
             ("withdraw", "2020-02-02", "draft"),
         ]:
-            response = self.client.post(change, dict(self.fields, _save=action, created_at_0=date))
+            stamp = self.client.get(change).context["edit_stamp"]
+            response = self.client.post(change, dict(self.fields, _save=action, created_at_0=date, _edit_stamp=stamp))
             self.assertEqual(response.status_code, 302)
             post.refresh_from_db()
             self.assertEqual(post.publication_state(), state)
@@ -109,5 +110,57 @@ class EditorTests(TestCase):
         response = self.client.get(reverse("admin:blog_siteconfiguration_change", args=[self.site.pk]))
         for group in ("general", "appearance", "articles", "comments", "more"):
             self.assertContains(response, f'data-group="{group}"', count=1)
+            self.assertContains(response, f"config-{group}")
         self.assertContains(response, 'href="#fieldset-0-2-heading"')
         self.assertContains(response, 'id="redefine-config-filter"')
+
+    def test_stale_edits(self):
+        from blog.services.articles import set_publication
+
+        post = ArticleModel.objects.create(title="Live", content="Public", is_published=True)
+        url = reverse("admin:blog_articlemodel_change", args=[post.pk])
+        page = self.client.get(url)
+        self.assertContains(page, 'name="_edit_stamp"')
+        self.assertContains(page, "data-warning=")
+        stale = dict(self.fields, _save="publish", _edit_stamp=page.context["edit_stamp"])
+        current = dict(stale, content="Private changes", _save="withdraw")
+        self.assertEqual(self.client.post(url, current).status_code, 302)
+        for _ in range(2):
+            blocked = self.client.post(url, stale)
+            self.assertEqual(blocked.status_code, 200)
+            self.assertTrue(blocked.context["adminform"].form.conflict)
+            self.assertEqual(blocked.context["edit_stamp"], stale["_edit_stamp"])
+            self.assertContains(blocked, "Private draft")
+        post.refresh_from_db()
+        self.assertFalse(post.is_published)
+        self.assertEqual(post.content, "Private changes")
+        draft = dict(self.fields, _continue="draft", _edit_stamp=self.client.get(url).context["edit_stamp"])
+        set_publication(ArticleModel.objects.filter(pk=post.pk), True)
+        self.assertEqual(self.client.post(url, draft).status_code, 200)
+        self.assertTrue(ArticleModel.objects.published().filter(pk=post.pk).exists())
+        old = self.client.get(url).context["edit_stamp"]
+        post.tags.add(Tag.objects.create(name="Another tag"))
+        self.assertEqual(self.client.post(url, dict(stale, _edit_stamp=old)).status_code, 200)
+        self.assertTrue(post.tags.exists())
+        fresh = self.client.get(url).context["edit_stamp"]
+        ArticleModel.objects.filter(pk=post.pk).update(view_count=9)
+        self.assertEqual(self.client.post(url, dict(stale, _edit_stamp=fresh)).status_code, 302)
+        post.refresh_from_db()
+        self.assertEqual(post.view_count, 9)
+
+    def test_notification_failure(self):
+        from unittest.mock import Mock
+        from blog.extension_signals import article_published
+
+        def broken(**kwargs):
+            raise RuntimeError("extension offline")
+
+        healthy = Mock()
+        for listener in (broken, healthy):
+            article_published.connect(listener, weak=False)
+            self.addCleanup(article_published.disconnect, listener)
+        with self.assertLogs("blog.services.articles", level="WARNING"), self.captureOnCommitCallbacks(execute=True):
+            result = self.client.post(self.add, dict(self.fields, _save="publish"))
+        self.assertEqual(result.status_code, 302)
+        self.assertTrue(ArticleModel.objects.published().exists())
+        healthy.assert_called_once()

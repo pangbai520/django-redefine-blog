@@ -106,17 +106,41 @@ media:
 python manage.py backup_blog --directory /srv/backups/django-redefine-blog
 ```
 
-The included systemd timer runs this command daily. A backup still contains
-password hashes and private site data, so copy it off the server and protect it
-like the database itself.
+The systemd timer runs this command daily. The zip contains password hashes
+and private site data. Keep it outside the media and static directories and
+copy it off the server. If you used to serve backups from a public directory,
+move them and clear any cached copies.
 
-To restore into a migrated installation:
+### Restoring a backup
+
+Run the migrations on the target site, then check the zip.
+
+```bash
+python manage.py import_blog /path/to/blog-backup.zip --check
+```
+
+This checks the zip, media references and any file checksums in the backup.
+It leaves the database and uploads alone. Older backups have no per-file
+checksums.
+
+Check the list of excluded directories. A local restore keeps those folders
+if they're already there. Copy missing files from their separate backup.
+The command also counts extra accounts on the target site. They stay in
+place after a restore, so review their access, especially for superusers.
+
+Try a full restore with a separate database and an empty media directory.
+The check can't tell you whether the database will accept every row.
+
+Stop writes while backing up or restoring the site. Save a copy of the
+current database and uploads first. With local storage, a restore replaces
+the media directory even if the database is empty and you omit `--replace`.
 
 ```bash
 python manage.py import_blog /path/to/blog-backup.zip --replace
 ```
 
-Test that procedure before relying on the timer.
+If cleanup fails after the restore has committed, check the site, caches
+and logs before running the command again.
 
 For the container setup, see [OPTIONAL_FEATURES.md](OPTIONAL_FEATURES.md).
 
@@ -134,6 +158,3 @@ setting its `PendingRegistration.activation_allowed` flag to true, then request
 a fresh activation email. Review its creation date before running the expired
 registration cleanup. Active accounts and existing comments are preserved.
 Email changes now require a confirmation button after the link opens.
-
-Keep full backup archives in a private directory outside media and static roots.
-Existing archives in a public directory must be moved and public caches cleared.

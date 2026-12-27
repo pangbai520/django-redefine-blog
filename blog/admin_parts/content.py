@@ -31,7 +31,7 @@ from blog.services.articles import set_publication
 from blog.services.geo import get_ip_location
 
 from .forms import SafeImageUploadAdminMixin
-from .workspace import ArticleWorkspaceMixin
+from .workspace import ArticleWorkspaceMixin, edit_stamp
 
 
 class OptionalColorWidget(forms.HiddenInput):
@@ -112,6 +112,14 @@ class ArticleAdminForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        if self.instance.pk and getattr(self, "check_version", False):
+            # Django wraps the change form POST in an atomic transaction.
+            current = ArticleModel.objects.select_for_update().get(pk=self.instance.pk)
+            if self.data.get("_edit_stamp") != edit_stamp(current):
+                self.conflict = True
+                raise forms.ValidationError(_(
+                    "This article changed elsewhere. Your edits are still here. Open the latest version before saving."
+                ))
         action = self.data.get("_save") or self.data.get("_continue")
         if action in {"publish", "withdraw", "draft"}:
             cleaned_data["is_published"] = action == "publish"
@@ -201,6 +209,11 @@ class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.Model
         return super().history_view(request, object_id, extra_context=context)
 
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        if change and obj is not None:
+            # Keep the original stamp on validation errors, including conflicts.
+            context["edit_stamp"] = (
+                request.POST.get("_edit_stamp", "") if request.method == "POST" else edit_stamp(obj)
+            )
         state = context["adminform"].form.editor_state
         context.update(
             editor_state=state,

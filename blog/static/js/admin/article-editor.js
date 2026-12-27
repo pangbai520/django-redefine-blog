@@ -13,7 +13,9 @@
     const [hours, minutes, seconds = 0] = time.value.split(":").map(Number);
     const stamp = day.setUTCHours(hours, minutes, seconds);
     const offset = Number(document.body.dataset.adminUtcOffset || 0);
-    publish.textContent = stamp > Date.now() + offset * 1000 ? publish.dataset.later : publish.dataset.now;
+    const future = stamp > Date.now() + offset * 1000;
+    publish.textContent = future ? publish.dataset.later : publish.dataset.now;
+    publish.dataset.confirm = (future && publish.dataset.warning) || "";
   }
 
   if (date && time && String.prototype.strptime && typeof get_format === "function") {

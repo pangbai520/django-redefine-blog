@@ -62,6 +62,12 @@ class EditorialTests(TestCase):
             ArticleModel.objects.filter(pk=other.pk).update(is_published=False)
             self.assertEqual(related_articles(self.article, 3), [])
 
+    def test_cached_withdrawal(self):
+        self.assertEqual(len(search_articles("Original")[0]), 1)
+        # Simulate a write from a worker with a different cache.
+        ArticleModel.objects.filter(pk=self.article.pk).update(is_published=False)
+        self.assertEqual(search_articles("Original")[0], [])
+
     def test_scheduled_hooks(self):
         published, withdrawn = Mock(), Mock()
         for event, listener in ((article_published, published), (article_unpublished, withdrawn)):
@@ -109,7 +115,7 @@ class EditorialTests(TestCase):
         saved = self.client.post(url, {
             "title": version.title, "content": version.content, "excerpt": version.excerpt,
             "created_at_0": "2024-01-01", "created_at_1": "12:00:00", "sticky": 0,
-            "is_published": "on", "_save": "Save",
+            "is_published": "on", "_save": "Save", "_edit_stamp": response.context["edit_stamp"],
         })
         self.assertEqual(saved.status_code, 302)
         post.refresh_from_db()

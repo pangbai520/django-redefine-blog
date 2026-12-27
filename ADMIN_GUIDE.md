@@ -1,6 +1,5 @@
 # Django Admin
 
-Most of the blog can be maintained without touching Python or template files.
 After creating a superuser, open `/admin/`.
 
 ## First setup
@@ -8,6 +7,9 @@ After creating a superuser, open `/admin/`.
 Start with **Site configurations**. The active configuration controls the site
 name, colours, home banner, sidebar, comments, footer and the optional pages.
 There must always be one configuration, and only one can be active.
+
+Press Ctrl+K (Cmd+K on macOS) to search all five groups of settings. Clear
+the search to go back to the group you had open.
 
 The other pages are ordinary content tables:
 
@@ -17,41 +19,48 @@ The other pages are ordinary content tables:
   matching public pages.
 - **Audio tracks**, **Fonts** and the comment asset tables are optional.
 
-Settings are grouped under **General**, **Appearance**, **Articles**, **Comments**
-and **More settings**. Press Ctrl+K (Cmd+K on macOS) to search across all groups.
-Clear the search to return to the group you were editing.
+## Articles
 
-## Publishing
+**Save draft** adds the article to the admin list and leaves it open for
+editing. If you close the tab without saving, open the same editor in this
+browser to recover your work. The browser keeps unsaved drafts for up to
+three days.
 
-Use **Page preview** to check the current form in the article theme in a new tab.
-Previewing leaves the article and its view count unchanged. Comments and reactions
-are disabled there. Close the tab to continue editing.
+**Page preview** opens the article in a new tab with the current title,
+cover and Markdown. Previewing a post doesn't save it or count as a visit.
+Comments and reactions are off in the preview.
 
-**Save draft** keeps the article private and opens it for further editing.
-Choose **Publish** to go live, or enter a future publication date and choose
-**Schedule**. On an existing post, **Move to drafts** saves the current changes
-and takes the post offline or cancels its schedule.
+If another tab has saved the same article, use **Open latest version**.
+Your edits are still in the first tab. Copy the changes you want to keep
+into the newer version.
 
-Automatic recovery copies stay in this browser for up to three days.
+### Publishing
 
-The article list has bulk actions for publishing, withdrawing and changing the
-comment switch. Search and date navigation are usually quicker than editing
-posts one by one.
+Choose **Publish** to publish straight away. For a new article, set a future
+date and choose **Schedule**. On an article that's already public,
+**Withdraw and schedule** takes the current page offline immediately.
+It comes back at the new publication date.
 
-### Scheduling and version history
+**Move to drafts** saves your edits and takes the article offline or cancels
+its schedule. The outdated content reminder just displays a notice on the
+page.
 
-The publication date controls when an article becomes public. Scheduled
-articles appear in their own list filter. The outdated-content reminder only
-shows a notice to readers. It does not withdraw the article.
+You can also publish or withdraw several articles from the list. Use the
+publication status filter to find scheduled articles.
 
-Open **History** on an article to load one of its last ten public text versions.
-Review the title, excerpt and Markdown, then save to apply them. Links, dates,
-categories, cover and publication settings stay as they are. Old versions start
-accumulating after the migration. Deleting the article deletes its history.
+Scheduled articles appear automatically. If an extension needs to be notified
+when they appear, run `python manage.py dispatch_publications` once a minute.
 
-Visibility is time-based. If extensions listen for scheduled publication events,
-run `python manage.py dispatch_publications` every minute from the application
-environment. This command is only needed for extension notifications.
+### History
+
+Choose a date under **History** to load an earlier title, excerpt and
+Markdown into the editor. Check the preview before saving. The URL, cover,
+categories and tags stay as they are.
+
+Editing a published article saves the previous text in **History**. It keeps
+up to ten versions. If you move a post to drafts before editing it, keep a
+copy of the original. Taking it offline alone doesn't save a version.
+Deleting the article also deletes its history.
 
 ## Embedded players
 

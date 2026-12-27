@@ -58,11 +58,8 @@
     sections.forEach(function (section) {
       const fieldset = section.fieldset;
       section.container = fieldset.closest(".inline-group") || fieldset;
-      if (fieldset.querySelector(".field-config_name, .field-site_name")) section.group = "general";
-      else if (section.inline || fieldset.querySelector(".field-colour_primary, .field-fontawesome_thin, .field-homebanner_enabled, .field-subtitle_enabled, .field-navbar_autohide")) section.group = "appearance";
-      else if (fieldset.querySelector(".field-comment_enabled")) section.group = "comments";
-      else if (fieldset.querySelector(".field-article_reaction_enabled, .field-code_block_copy")) section.group = "articles";
-      else section.group = "more";
+      const button = buttons.find(item => fieldset.classList.contains("config-" + item.dataset.group));
+      section.group = section.inline ? "appearance" : button?.dataset.group || "more";
     });
 
     function activate(group) {

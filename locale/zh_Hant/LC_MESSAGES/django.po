@@ -2851,3 +2851,21 @@ msgstr "外觀"
 
 msgid "More settings"
 msgstr "更多設定"
+
+msgid "This article changed elsewhere. Your edits are still here. Open the latest version before saving."
+msgstr "文章已在其他頁面修改，本次輸入已保留。請開啟最新版本，核對後再儲存。"
+
+msgid "Open latest version"
+msgstr "開啟最新版本"
+
+msgid "Saved, but a publication notification failed."
+msgstr "已儲存，但有發佈通知傳送失敗。"
+
+msgid "The article will go offline immediately until the new publication date. Continue?"
+msgstr "文章會立即下線，直到新的發佈時間才會重新公開。確定繼續？"
+
+msgid "Withdraw and schedule"
+msgstr "下線並定時重發"
+
+msgid "Used by a draft or saved version"
+msgstr "草稿或歷史版本正在使用"

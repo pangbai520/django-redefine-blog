@@ -114,7 +114,7 @@
 {% translate "Search images" as editor_search %}
 {% translate "Search" as editor_search_button %}
 {% translate "Move to folder" as editor_move_folder %}
-{% translate "Used by an open draft" as editor_in_draft %}
+{% translate "Used by a draft or saved version" as editor_in_draft %}
 {% translate "Delete this folder? Its images will remain uncategorized." as editor_delete_folder_confirm %}
 {% translate "An unsaved article draft from %(time)s was found. Restore it?" as article_draft_restore %}
 {% translate "Draft restored. Select local files such as the cover again before saving." as article_draft_restored %}
@@ -157,6 +157,7 @@ window.redefineMarkdownPreviewConfig = {
     url: "{% url 'mdeditor_preview' %}"
 };
 window.redefineArticleDrafts = {
+    owner: "{{ request.user.pk|escapejs }}",
     labels: {
         restore: "{{ article_draft_restore|escapejs }}",
         restored: "{{ article_draft_restored|escapejs }}"

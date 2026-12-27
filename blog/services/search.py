@@ -270,27 +270,31 @@ def search_articles(query, limit=SEARCH_LIMIT):
         return [], "empty"
     limit = max(1, min(int(limit), 50))
     window, timeout = publication_window(15 * 60)
-    key = query_cache_key("search", f"{window}:{connection.vendor}:{limit}:{query.casefold()}")
+    key = query_cache_key("search", f"ids-v1:{window}:{connection.vendor}:{limit}:{query.casefold()}")
     cached = cache.get(key)
     if cached is not None:
-        return cached
-
-    backend = "database-fallback"
-    documents = None
-    if connection.vendor == "sqlite":
-        documents = _sqlite_results(query, limit)
-        if documents is not None:
-            backend = "sqlite-fts5"
-    elif connection.vendor == "mysql":
-        documents = _mysql_results(query, limit)
-        if documents is not None:
-            backend = "mysql-fulltext"
-    elif connection.vendor == "postgresql":
-        documents = _postgresql_results(query, limit)
-        if documents is not None:
-            backend = "postgresql-search-vector"
-    if documents is None:
-        documents = _database_results(query, limit)
+        # Cache ranking only. Recheck visibility and render the current document.
+        ids, backend = cached
+        documents = _ordered_docs(ids) if ids else []
+    else:
+        backend = "database-fallback"
+        documents = None
+        if connection.vendor == "sqlite":
+            documents = _sqlite_results(query, limit)
+            if documents is not None:
+                backend = "sqlite-fts5"
+        elif connection.vendor == "mysql":
+            documents = _mysql_results(query, limit)
+            if documents is not None:
+                backend = "mysql-fulltext"
+        elif connection.vendor == "postgresql":
+            documents = _postgresql_results(query, limit)
+            if documents is not None:
+                backend = "postgresql-search-vector"
+        if documents is None:
+            documents = _database_results(query, limit)
+        documents = list(documents)
+        cache.set(key, ([doc.article_id for doc in documents], backend), timeout)
 
     results = [
         {
@@ -300,6 +304,4 @@ def search_articles(query, limit=SEARCH_LIMIT):
         }
         for document in documents
     ]
-    payload = (results, backend)
-    cache.set(key, payload, timeout)
-    return payload
+    return results, backend

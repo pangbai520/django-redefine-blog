@@ -15,9 +15,11 @@ from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import transaction
 from django.db.models.signals import post_delete
 
+from blog.services.archive_media import (
+    preserve_exclusions, restore_summary, restore_transaction, validate_media, write_media,
+)
 from blog.cache_utils import invalidate_content_caches
 from blog.models import ArticleModel, CommentBadge, TrafficTotal, UserProfile
 from blog.services.owner import OWNER_CACHE_KEY
@@ -95,16 +97,8 @@ def export_archive(output_path, include_traffic=False):
         temporary = Path(staging) / "backup.zip"
         temporary.touch(mode=0o600)
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr(
-                "manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2)
-            )
             archive.writestr("data.json", payload)
-            for name in media_files:
-                with (
-                    default_storage.open(name, "rb") as source,
-                    archive.open("media/" + name, "w") as target,
-                ):
-                    shutil.copyfileobj(source, target, length=1024 * 1024)
+            write_media(archive, manifest, media_files, payload)
         temporary.replace(output_path)
     return manifest
 
@@ -240,12 +234,12 @@ def _rollback_media(media_root, previous_root, had_previous):
         os.replace(previous_root, media_root)
 
 
-def import_archive(input_path, replace=False):
+def import_archive(input_path, replace=False, *, check=False):
     """Restore a portable archive into an empty or explicitly replaced blog."""
     input_path = _archive_path(input_path)
     if not input_path.is_file():
         raise CommandError(f"Archive not found: {input_path}")
-    if _has_data() and not replace:
+    if _has_data() and not replace and not check:
         raise CommandError(
             "Blog data already exists; pass --replace to restore this archive."
         )
@@ -273,11 +267,15 @@ def import_archive(input_path, replace=False):
         except (OSError, zipfile.BadZipFile) as exc:
             raise CommandError("The archive could not be read completely.") from exc
 
+        prefixes = validate_media(manifest, payload, staged_media)
+        if check:
+            return restore_summary(manifest, payload)
         if local_storage:
+            preserve_exclusions(media_root, staged_media, prefixes)
             media_swapped = False
             had_previous_media = False
             try:
-                with _suspend_cleanup(), transaction.atomic():
+                with _suspend_cleanup(), restore_transaction():
                     _load_fixture(fixture, replace)
                     had_previous_media = _swap_media(
                         staged_media, media_root, previous_media
@@ -295,7 +293,7 @@ def import_archive(input_path, replace=False):
                     default_storage,
                     temporary_root / "storage-rollback",
                 )
-                with _suspend_cleanup(), transaction.atomic():
+                with _suspend_cleanup(), restore_transaction():
                     _load_fixture(fixture, replace)
             except Exception:
                 rollback_storage(changes, default_storage)

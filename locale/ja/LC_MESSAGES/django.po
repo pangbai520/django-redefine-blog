@@ -2856,3 +2856,21 @@ msgstr "外観"
 
 msgid "More settings"
 msgstr "その他の設定"
+
+msgid "This article changed elsewhere. Your edits are still here. Open the latest version before saving."
+msgstr "記事が他で変更されました。入力内容は残っています。保存する前に最新版を開いてください。"
+
+msgid "Open latest version"
+msgstr "最新版を開く"
+
+msgid "Saved, but a publication notification failed."
+msgstr "保存しましたが、公開通知の送信に失敗しました。"
+
+msgid "The article will go offline immediately until the new publication date. Continue?"
+msgstr "新しい公開日時まで記事が非公開になります。続けますか？"
+
+msgid "Withdraw and schedule"
+msgstr "非公開にして再予約"
+
+msgid "Used by a draft or saved version"
+msgstr "下書きまたは保存済みの版で使用中"

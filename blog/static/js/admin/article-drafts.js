@@ -3,10 +3,16 @@
 
   var KEY_PREFIX = "django-redefine:article-draft:v1:";
   var SUBMIT_KEY = "django-redefine:article-draft-submit:v1";
-  var IGNORE_KEY = "django-redefine:article-draft-ignore:v1";
+  var config = window.redefineArticleDrafts || {};
+  var owner = String(config.owner || "anonymous");
+  var scope = KEY_PREFIX + owner + ":" + window.location.pathname + ":";
+  var legacyKey = KEY_PREFIX + window.location.pathname;
+  var pending;
   var SAVE_DELAY = 600;
   var MAX_AGE = 3 * 24 * 60 * 60 * 1000;
   var FIELD_NAMES = [
+    "_edit_stamp",
+    "updated_at_auto_value",
     "title",
     "writer",
     "excerpt",
@@ -56,6 +62,12 @@
     }
   }
 
+  function removeVersion(ref) {
+    if (!ref || !ref.key || !ref.key.startsWith(KEY_PREFIX)) return;
+    const current = readJson(localStorage, ref.key);
+    if (current && current.updatedAt === ref.draftAt) removeItem(localStorage, ref.key);
+  }
+
   function clearSavedDraft() {
     if (
       !document.body.classList.contains("app-blog") ||
@@ -69,10 +81,14 @@
       removeItem(sessionStorage, SUBMIT_KEY);
       return;
     }
-    if (!document.querySelector(".messagelist .success")) return;
-    removeItem(localStorage, marker.key);
     removeItem(sessionStorage, SUBMIT_KEY);
-    removeItem(sessionStorage, IGNORE_KEY);
+    if (marker.owner !== owner) return;
+    if (!document.querySelector(".messagelist .success") || document.querySelector(".errornote")) {
+      if (marker.key.startsWith(scope)) pending = marker;
+      return;
+    }
+    removeVersion(marker);
+    removeVersion(marker.restored);
   }
 
   clearSavedDraft();
@@ -103,12 +119,15 @@
     return;
   }
 
-  var config = window.redefineArticleDrafts || {};
   var labels = config.labels || {};
   var form = document.querySelector("#articlemodel_form");
   if (!form) return;
 
-  var draftKey = KEY_PREFIX + window.location.pathname;
+  // Even duplicated tabs need different write keys. Never overwrite a recovered
+  // copy until this tab has successfully persisted its own version.
+  var draftKey = scope + (window.crypto.randomUUID?.() || window.crypto.getRandomValues(new Uint32Array(4)).join("-"));
+  var restored = pending;
+  var lastWrite = 0;
   var saveTimer = null;
   var submitting = false;
   var baseline = "";
@@ -126,7 +145,7 @@
     if (field.multiple) {
       return Array.from(field.options)
         .filter(function (option) { return option.selected; })
-        .map(function (option) { return option.value; });
+        .map(function (option) { return { value: option.value, label: option.text }; });
     }
     return field.value;
   }
@@ -149,7 +168,14 @@
     if (!field) return;
     if (field.type === "checkbox") field.checked = Boolean(value);
     else if (field.multiple) {
-      var selected = Array.isArray(value) ? value.map(String) : [];
+      const selected = [];
+      for (const item of Array.isArray(value) ? value : []) {
+        const id = String(item.value ?? item);
+        if (!Array.from(field.options).some(option => option.value === id)) {
+          field.add(new Option(item.label || id, id));
+        }
+        selected.push(id);
+      }
       Array.from(field.options).forEach(function (option) {
         option.selected = selected.indexOf(option.value) !== -1;
       });
@@ -160,7 +186,8 @@
   }
 
   function restoreDraft(draft) {
-    Object.keys(draft.fields || {}).forEach(function (name) {
+    FIELD_NAMES.forEach(function (name) {
+      if (!Object.hasOwn(draft.fields, name)) return;
       if (name === "content" && editor()) {
         editor().setValue(String(draft.fields[name] || ""));
         var textarea = form.elements.namedItem("content");
@@ -188,14 +215,17 @@
 
   function saveDraft() {
     saveTimer = null;
+    lastWrite = Math.max(Date.now(), lastWrite + 1);
     var draft = {
-      version: 1,
-      updatedAt: Date.now(),
+      version: 2,
+      updatedAt: lastWrite,
       fields: fields(),
     };
     var status = document.querySelector("[data-local-draft]");
     try {
       localStorage.setItem(draftKey, JSON.stringify(draft));
+      removeVersion(restored);
+      restored = null;
       if (status) status.textContent = status.dataset.saved;
     } catch (error) {
       if (status) status.textContent = status.dataset.error;
@@ -210,11 +240,12 @@
 
   function markSubmit(event) {
     if (event.defaultPrevented || event.submitter?.hasAttribute("data-page-preview")) return;
+    window.clearTimeout(saveTimer);
     var draft = saveDraft();
     try {
       sessionStorage.setItem(
         SUBMIT_KEY,
-        JSON.stringify({ key: draftKey, submittedAt: Date.now(), draftAt: draft.updatedAt }),
+        JSON.stringify({ key: draftKey, owner, restored, submittedAt: Date.now(), draftAt: draft.updatedAt }),
       );
     } catch (error) {
       // A stored draft is still useful even without the submit marker.
@@ -229,33 +260,37 @@
     }
 
     baseline = fieldString();
-    var draft = readJson(localStorage, draftKey);
-    if (draft && Date.now() - Number(draft.updatedAt || 0) > MAX_AGE) {
-      removeItem(localStorage, draftKey);
-      draft = null;
-    }
-    var ignored = readItem(sessionStorage, IGNORE_KEY);
-    if (
-      draft &&
-      draft.fields &&
-      JSON.stringify(draft.fields) !== baseline &&
-      ignored !== String(draft.updatedAt)
-    ) {
-      var time = new Date(draft.updatedAt).toLocaleString();
-      var question = (labels.restore || "An unsaved article draft from %(time)s was found. Restore it?")
-        .replace("%(time)s", time);
-      if (window.confirm(question)) {
-        restoreDraft(draft);
-        showNotice(
-          labels.restored ||
-          "Draft restored. Select local files such as the cover again before saving.",
-        );
-      } else {
-        try {
-          sessionStorage.setItem(IGNORE_KEY, String(draft.updatedAt));
-        } catch (error) {
-          // Repeated prompts are preferable to deleting a draft silently.
+    const candidates = [];
+    if (!pending && !document.querySelector(".errornote")) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key !== legacyKey && !key.startsWith(scope)) continue;
+          const draft = readJson(localStorage, key);
+          if (!draft?.fields || JSON.stringify(draft.fields) === baseline) continue;
+          if (readItem(sessionStorage, "ignore:" + key) !== String(draft.updatedAt)) {
+            candidates.push({ key, draft });
+          }
         }
+      } catch (error) {
+        // Storage may be unavailable. The editor must remain usable.
+      }
+    }
+    candidates.sort((a, b) => b.draft.updatedAt - a.draft.updatedAt);
+    for (const { key, draft } of candidates) {
+      const time = new Date(draft.updatedAt).toLocaleString();
+      const question = (labels.restore || "An unsaved article draft from %(time)s was found. Restore it?")
+        .replace("%(time)s", time);
+      if (window.confirm([draft.fields.title, question].filter(Boolean).join("\n"))) {
+        restored = { key, draftAt: draft.updatedAt };
+        restoreDraft(draft);
+        showNotice(labels.restored || "Draft restored. Select local files such as the cover again before saving.");
+        break;
+      }
+      try {
+        sessionStorage.setItem("ignore:" + key, String(draft.updatedAt));
+      } catch (error) {
+        // Keep an unconfirmed copy intact.
       }
     }
 
