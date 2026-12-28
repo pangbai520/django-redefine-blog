@@ -35,8 +35,10 @@ implicit TLS on port 465 can use `blog.email_backend.SMTPSSLBackend` with
 
 Use one worker with LocMemCache or configure `CACHE_BACKEND=redis` and
 `CACHE_URL` to share cache invalidation, hourly PV deduplication and
-cache-backed rate limits across workers. Production WSGI warns if it is
-using LocMemCache. The Docker image starts three Gunicorn workers by default.
+cache-backed rate limits across workers. Start Gunicorn from the project
+directory so it reads `gunicorn.conf.py`. With LocMemCache it limits Gunicorn
+to one worker, even after a resize. The Compose setup runs three
+workers with Redis.
 
 Stop older workers before migrating to persistent traffic totals. The
 migration counts the detail still in the database. Portable backups include
@@ -132,8 +134,10 @@ Try a full restore with a separate database and an empty media directory.
 The check can't tell you whether the database will accept every row.
 
 Stop writes while backing up or restoring the site. Save a copy of the
-current database and uploads first. With local storage, a restore replaces
-the media directory even if the database is empty and you omit `--replace`.
+current database and uploads first. Check which files would be overwritten
+or removed. Even on an empty database, you need `--replace` for a non-empty
+local media directory or matching keys in object storage. A local restore
+replaces the whole directory apart from the exclusions listed above.
 
 ```bash
 python manage.py import_blog /path/to/blog-backup.zip --replace

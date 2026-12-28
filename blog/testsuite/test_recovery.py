@@ -105,3 +105,71 @@ class RecoveryTests(TransactionTestCase):
             import_archive(self.archive, replace=True)
         delete.assert_not_called()
         self.assertTrue(self.image.exists())
+
+
+class RestoreTargetTests(TransactionTestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.archive = self.root / "backup.zip"
+        self.media = self.root / "target"
+        self.media.mkdir()
+        source = self.root / "source"
+        source.mkdir()
+        (source / "shared.jpg").write_bytes(b"backup")
+        (source / "new.jpg").write_bytes(b"new")
+        with override_settings(MEDIA_ROOT=source):
+            post = ArticleModel.objects.create(title="Backed up", content="Original")
+            export_archive(self.archive)
+            post.delete()
+        self.enterContext(override_settings(MEDIA_ROOT=self.media))
+
+    def test_existing_media(self):
+        original = self.media / "only-here.jpg"
+        original.write_bytes(b"original")
+        summary = import_archive(self.archive, check=True)
+        self.assertIn("Removed: 1 (only-here.jpg)", summary)
+        with self.assertRaisesMessage(CommandError, "--replace"):
+            import_archive(self.archive)
+        self.assertFalse(ArticleModel.objects.exists())
+        self.assertEqual(original.read_bytes(), b"original")
+        self.assertFalse((self.media / "new.jpg").exists())
+        import_archive(self.archive, replace=True)
+        self.assertTrue(ArticleModel.objects.filter(title="Backed up").exists())
+        self.assertFalse(original.exists())
+        self.assertEqual((self.media / "new.jpg").read_bytes(), b"new")
+
+    def test_late_upload(self):
+        late = self.media / "late.jpg"
+
+        def load(*args, **kwargs):
+            call_command(*args, **kwargs)
+            late.write_bytes(b"arrived during import")
+
+        with patch("blog.services.backup.call_command", side_effect=load):
+            with self.assertRaisesMessage(CommandError, "Media changed"):
+                import_archive(self.archive)
+        self.assertEqual(late.read_bytes(), b"arrived during import")
+        self.assertFalse(ArticleModel.objects.exists())
+
+    def test_empty_target(self):
+        self.assertIn("No media conflicts", import_archive(self.archive, check=True))
+        import_archive(self.archive)
+        self.assertTrue((self.media / "new.jpg").is_file())
+
+    @override_settings(STORAGES={"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}})
+    def test_remote_conflicts(self):
+        from django.core.files.base import ContentFile
+
+        default_storage.save("shared.jpg", ContentFile(b"original"))
+        default_storage.save("unrelated.jpg", ContentFile(b"keep"))
+        with patch.object(default_storage, "save") as save, patch.object(default_storage, "delete") as delete:
+            self.assertIn("Overwritten: 1 (shared.jpg)", import_archive(self.archive, check=True))
+            with self.assertRaisesMessage(CommandError, "--replace"):
+                import_archive(self.archive)
+            save.assert_not_called()
+            delete.assert_not_called()
+        import_archive(self.archive, replace=True)
+        self.assertEqual(default_storage.open("shared.jpg").read(), b"backup")
+        self.assertEqual(default_storage.open("unrelated.jpg").read(), b"keep")

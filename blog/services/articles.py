@@ -43,11 +43,14 @@ def set_publication(queryset, published):
     return articles
 
 
-def snapshot(previous, article, using):
+def snapshot(previous, article, using, *, leaving_public):
     fields = ("title", "excerpt", "content")
-    if all(getattr(previous, name) == getattr(article, name) for name in fields):
+    text = tuple(getattr(previous, name) for name in fields)
+    if not leaving_public and text == tuple(getattr(article, name) for name in fields):
         return
     versions = ArticleRevision.objects.using(using).filter(article=article)
+    if versions.order_by("-pk").values_list(*fields).first() == text:
+        return
     versions.create(
         article=article, title=previous.title,
         excerpt=previous.excerpt, content=previous.content,
@@ -87,7 +90,7 @@ def article_saved(instance, previous, using, created, update_fields):
         ArticleModel.objects.using(using).filter(pk=article.pk).update(publication_pending=pending)
     instance.publication_pending = article.publication_pending = pending
     if was_visible:
-        snapshot(previous, article, using)
+        snapshot(previous, article, using, leaving_public=state != "published")
 
     index_article(article)
     sync_refs(EditorImageRef.ARTICLE, article.pk, article.content)

@@ -24,6 +24,9 @@
   color: var(--redefine-admin-text);
   border: 1px solid var(--redefine-admin-border);
 }
+.article-actions button:disabled { opacity: .55; cursor: wait; }
+.article-actions [data-image-progress] { overflow-wrap: anywhere; }
+.article-actions [data-image-progress].failed { color: var(--error-fg); }
 .article-actions button:hover { border-color: var(--redefine-admin-accent); }
 .article-actions button.primary { color: #fff; background: var(--redefine-admin-accent); }
 .article-actions ~ .article-layout .field-is_published { display: none; }

@@ -1,3 +1,5 @@
+import os
+import runpy
 import tempfile
 from datetime import timedelta
 from io import StringIO
@@ -139,7 +141,34 @@ class EditorialTests(TestCase):
         post.save()
         post.content = "Unpublished edit"
         post.save()
-        self.assertEqual(post.revisions.first().content, "10")
+        self.assertEqual(post.revisions.first().content, "11")
+        self.assertEqual(post.revisions.count(), 10)
+
+    def test_republish_history(self):
+        from blog.services.articles import set_publication
+
+        post = self.article
+        selected = ArticleModel.objects.filter(pk=post.pk)
+        set_publication(selected, False)
+        set_publication(selected, True)
+        set_publication(selected, False)
+        post.refresh_from_db()
+        post.content = "Draft rewrite"
+        post.save()
+        set_publication(selected, True)
+        self.assertEqual(post.revisions.get().content, "Original body")
+
+    def test_rescheduled_image(self):
+        post = self.article
+        image = EditorImage.objects.create(digest="e" * 64, image="content-images/" + "e" * 64 + ".png")
+        post.content = f"![Photo]({image.image.url})"
+        post.save()
+        post.created_at = timezone.now() + timedelta(days=1)
+        post.save()
+        post.content = "Scheduled rewrite"
+        post.save()
+        self.assertIn(image.image.url, post.revisions.first().content)
+        self.assertTrue(image_used(image))
 
     def test_readonly_cleanup(self):
         with tempfile.TemporaryDirectory() as root, override_settings(MEDIA_ROOT=root):
@@ -161,3 +190,22 @@ class EditorialTests(TestCase):
             self.assertTrue(EditorImageLease.objects.filter(pk=lease.pk).exists())
             self.assertTrue(EditorImageRef.objects.filter(pk=stale.pk).exists())
             self.assertEqual(path.read_bytes(), b"untouched")
+
+
+class WorkerCacheTests(TestCase):
+    def test_worker_limit(self):
+        hook = runpy.run_path(str(Path(__file__).resolve().parents[2] / "gunicorn.conf.py"))["nworkers_changed"]
+        server = Mock()
+        server.cfg.env = {}
+        with patch.dict(os.environ, CACHE_BACKEND="locmem"):
+            for previous in (None, 1):
+                server.num_workers = 3
+                hook(server, 3, previous)
+                self.assertEqual(server.num_workers, 1)
+            server.num_workers = 0
+            hook(server, 0, 1)
+            self.assertEqual(server.num_workers, 0)
+            server.cfg.env = {"CACHE_BACKEND": "redis"}
+            server.num_workers = 3
+            hook(server, 3, None)
+            self.assertEqual(server.num_workers, 3)

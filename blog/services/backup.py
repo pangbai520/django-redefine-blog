@@ -18,7 +18,7 @@ from django.core.management.base import CommandError
 from django.db.models.signals import post_delete
 
 from blog.services.archive_media import (
-    preserve_exclusions, restore_summary, restore_transaction, validate_media, write_media,
+    preserve_exclusions, restore_summary, restore_transaction, target_conflicts, validate_media, write_media,
 )
 from blog.cache_utils import invalidate_content_caches
 from blog.models import ArticleModel, CommentBadge, TrafficTotal, UserProfile
@@ -191,11 +191,14 @@ def _extract_media(archive, destination_root):
             shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
-def _swap_media(staged_root, media_root, previous_root):
+def _swap_media(staged_root, media_root, previous_root, *, replace):
     had_previous = media_root.exists()
     if had_previous:
         os.replace(media_root, previous_root)
     try:
+        # A writer may have added a file while the fixture was loading.
+        if had_previous and not replace and any(previous_root.iterdir()):
+            raise CommandError("Media changed during restore. Check the files before using --replace.")
         os.replace(staged_root, media_root)
     except Exception:
         if had_previous:
@@ -268,8 +271,12 @@ def import_archive(input_path, replace=False, *, check=False):
             raise CommandError("The archive could not be read completely.") from exc
 
         prefixes = validate_media(manifest, payload, staged_media)
-        if check:
-            return restore_summary(manifest, payload)
+        if check or not replace:
+            conflicts = target_conflicts(staged_media, media_root if local_storage else None, prefixes)
+            if check:
+                return restore_summary(manifest, payload) + " " + (conflicts or "No media conflicts.")
+            if conflicts:
+                raise CommandError(f"{conflicts} Pass --replace to replace existing media.")
         if local_storage:
             preserve_exclusions(media_root, staged_media, prefixes)
             media_swapped = False
@@ -278,7 +285,7 @@ def import_archive(input_path, replace=False, *, check=False):
                 with _suspend_cleanup(), restore_transaction():
                     _load_fixture(fixture, replace)
                     had_previous_media = _swap_media(
-                        staged_media, media_root, previous_media
+                        staged_media, media_root, previous_media, replace=replace
                     )
                     media_swapped = True
             except Exception:
@@ -292,6 +299,7 @@ def import_archive(input_path, replace=False, *, check=False):
                     staged_media,
                     default_storage,
                     temporary_root / "storage-rollback",
+                    replace=replace,
                 )
                 with _suspend_cleanup(), restore_transaction():
                     _load_fixture(fixture, replace)

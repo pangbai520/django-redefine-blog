@@ -9,14 +9,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument(
             "--check", action="store_true", dest="check_archive",
-            help="Validate the archive and report media exclusions and retained accounts without importing.",
+            help="Validate the archive and report media conflicts, exclusions and retained accounts without importing.",
         )
         parser.add_argument("archive", help="Source .zip path")
         parser.add_argument(
             "--replace",
             action="store_true",
             help=(
-                "Replace existing blog rows before importing; "
+                "Replace existing blog rows and media (the entire local media directory or matching remote keys); "
                 "unrelated project data is preserved."
             ),
         )

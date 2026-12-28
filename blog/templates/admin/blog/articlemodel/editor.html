@@ -11,7 +11,7 @@
 {{ block.super }}
 {% if change %}<input type="hidden" name="_edit_stamp" value="{{ edit_stamp }}">{% endif %}
 {% if adminform.form.conflict %}
-    <p><a href="{{ request.path }}" target="_blank" rel="noopener">{% translate "Open latest version" %}</a></p>
+    <p><a href="{{ request.path }}#latest" target="_blank" rel="noopener">{% translate "Open latest version" %}</a></p>
 {% endif %}
 {% endblock %}
 
@@ -24,6 +24,9 @@
         {% block draft_status %}
         <span role="status" data-local-draft data-saved="{% translate 'Draft saved on this device for 3 days' %}" data-error="{% translate 'Local autosave unavailable' %}"></span>
         {% endblock %}
+        <span role="status" data-image-progress hidden></span>
+        <button type="button" data-retry-images hidden>{% translate "Upload image" %}</button>
+        <button type="button" data-cancel-images hidden>{% translate "Cancel" %}</button>
         <button type="submit" data-page-preview formtarget="_blank" formaction="{% if original %}{% url 'admin:blog_articlemodel_preview' original.pk %}{% else %}{% url 'admin:blog_articlemodel_preview' %}{% endif %}">{% translate "Page preview" %}</button>
         {% if editor_state == "draft" %}
         <button name="_continue" value="draft">{% translate "Save draft" %}</button>

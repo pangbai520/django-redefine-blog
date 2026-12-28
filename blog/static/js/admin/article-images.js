@@ -118,20 +118,68 @@
     setStatus(tools, "", false);
   }
 
-  async function uploadFiles(files, editor, tools) {
-    var succeeded = true;
-    tools.classList.add("is-uploading");
-    try {
-      for (var index = 0; index < files.length; index += 1) {
-        await uploadFile(files[index], editor, tools);
+  const progress = document.querySelector("[data-image-progress]");
+  const failures = [];
+  let pending = 0;
+
+  function updateProgress() {
+    if (!progress) return;
+    const actions = progress.closest(".article-actions");
+    const busy = pending > 0;
+    const failed = failures.length > 0;
+    for (const button of actions.querySelectorAll('button:not([type="button"])')) {
+      button.disabled = busy || failed;
+    }
+    progress.hidden = !busy && !failed;
+    progress.classList.toggle("failed", failed);
+    progress.textContent = busy ? (labels.uploading || "Uploading…") + " " + pending
+      : failed ? (labels.failed || "Upload failed") + " · " + failures.map(item => item.file.name).join(", ")
+      : "";
+    actions.querySelector("[data-retry-images]").hidden = busy || !failed;
+    actions.querySelector("[data-cancel-images]").hidden = busy || !failed;
+  }
+
+  if (progress) {
+    const form = progress.closest("form");
+    // Catch keyboard submissions before the editor or draft handlers run.
+    form.addEventListener("submit", event => {
+      if (!pending && !failures.length) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    form.querySelector("[data-retry-images]").addEventListener("click", () => {
+      runUploads(failures.splice(0));
+    });
+    form.querySelector("[data-cancel-images]").addEventListener("click", () => {
+      for (const {tools} of failures.splice(0)) setStatus(tools, "", false);
+      updateProgress();
+    });
+  }
+
+  async function runUploads(items) {
+    pending += items.length;
+    updateProgress();
+    let succeeded = true;
+    for (const item of items) {
+      const {file, editor, tools} = item;
+      tools.classList.add("is-uploading");
+      try {
+        await uploadFile(file, editor, tools);
+      } catch (error) {
+        succeeded = false;
+        if (progress) failures.push(item);
+        setStatus(tools, error.message || labels.failed || "Upload failed", true);
+      } finally {
+        pending -= 1;
+        if (!pending) tools.classList.remove("is-uploading");
+        updateProgress();
       }
-    } catch (error) {
-      succeeded = false;
-      setStatus(tools, error.message || labels.failed || "Upload failed", true);
-    } finally {
-      tools.classList.remove("is-uploading");
     }
     return succeeded;
+  }
+
+  function uploadFiles(files, editor, tools) {
+    return runUploads(files.map(file => ({file, editor, tools})));
   }
 
   function makeButton(text, className) {

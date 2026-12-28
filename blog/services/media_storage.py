@@ -86,7 +86,7 @@ def save_exact(storage, name, source):
         )
 
 
-def restore_directory(source_root, storage=None, rollback_root=None):
+def restore_directory(source_root, storage=None, rollback_root=None, *, replace=False):
     """Copy staged media into a remote storage and return rollback information."""
     storage = storage or default_storage
     source_root = Path(source_root)
@@ -99,6 +99,8 @@ def restore_directory(source_root, storage=None, rollback_root=None):
             name = clean_name(path.relative_to(source_root).as_posix())
             previous = None
             if storage.exists(name):
+                if not replace:
+                    raise CommandError(f"Media already exists: {name}. Pass --replace to overwrite it.")
                 previous = rollback_root / name
                 previous.parent.mkdir(parents=True, exist_ok=True)
                 with storage.open(name, "rb") as remote, previous.open("xb") as local:

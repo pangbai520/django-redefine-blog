@@ -129,6 +129,7 @@ class EditorTests(TestCase):
             blocked = self.client.post(url, stale)
             self.assertEqual(blocked.status_code, 200)
             self.assertTrue(blocked.context["adminform"].form.conflict)
+            self.assertContains(blocked, f'href="{url}#latest"')
             self.assertEqual(blocked.context["edit_stamp"], stale["_edit_stamp"])
             self.assertContains(blocked, "Private draft")
         post.refresh_from_db()

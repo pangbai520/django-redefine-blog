@@ -261,7 +261,10 @@
 
     baseline = fieldString();
     const candidates = [];
-    if (!pending && !document.querySelector(".errornote")) {
+    // The conflict link opens a clean copy. Keep the other tab's draft intact.
+    const latest = window.location.hash === "#latest";
+    if (latest) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (!latest && !pending && !document.querySelector(".errornote")) {
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);

@@ -57,10 +57,9 @@ Choose a date under **History** to load an earlier title, excerpt and
 Markdown into the editor. Check the preview before saving. The URL, cover,
 categories and tags stay as they are.
 
-Editing a published article saves the previous text in **History**. It keeps
-up to ten versions. If you move a post to drafts before editing it, keep a
-copy of the original. Taking it offline alone doesn't save a version.
-Deleting the article also deletes its history.
+When you edit, withdraw or reschedule a published article, **History** keeps
+the previous text. It stores up to ten versions. Deleting the article also
+deletes its history.
 
 ## Embedded players
 

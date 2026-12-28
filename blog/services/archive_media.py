@@ -20,6 +20,27 @@ logger = logging.getLogger(__name__)
 restoring = ContextVar("restoring_media", default=False)
 
 
+def target_conflicts(staged, local_root, prefixes):
+    """Local restores swap a tree. Remote restores replace individual keys."""
+    incoming = {p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()}
+    if local_root is None:
+        overwritten = sorted(name for name in incoming if default_storage.exists(name))
+        removed = []
+    else:
+        existing = {name for name in walk_files(default_storage) if not omitted(name, prefixes)}
+        overwritten = sorted(existing & incoming)
+        removed = sorted(existing - incoming)
+
+    def describe(label, names):
+        sample = " (" + ", ".join(names[:3]) + ")" if names else ""
+        return f"{label}: {len(names)}{sample}."
+
+    summary = describe("Overwritten", overwritten) + " " + describe("Removed", removed)
+    if local_root is not None and local_root.exists() and any(local_root.iterdir()):
+        return "Non-empty media directory. " + summary
+    return summary if overwritten else ""
+
+
 def restore_summary(manifest, payload):
     accounts = {row["fields"]["username"] for row in json.loads(payload) if row["model"] == "auth.user"}
     retained = get_user_model().objects.exclude(username__in=accounts)

@@ -132,7 +132,8 @@ test("leaving a restored article renews image leases without discarding it", () 
     },
     document: {
       addEventListener() {},
-      querySelector: selector => selector === "#articlemodel_form" ? form : { value: "token" },
+      querySelector: selector => selector === "#articlemodel_form" ? form :
+        selector.includes("csrfmiddlewaretoken") ? { value: "token" } : null,
     },
     MutationObserver: class { observe() {} },
     FormData,
@@ -1290,7 +1291,7 @@ test("draft recovery isolates editors, restores missing choices and never clears
   };
   const localStorage = storage();
   let sequence = 0;
-  function open(sessionStorage, {restore = false, success = false, owner = "1"} = {}) {
+  function open(sessionStorage, {restore = false, success = false, owner = "1", hash = ""} = {}) {
     const listeners = {};
     const tags = {multiple: true, options: [], add(o) { this.options.push(o); }, dispatchEvent() {}};
     const title = {value: "", dispatchEvent() {}};
@@ -1306,7 +1307,8 @@ test("draft recovery isolates editors, restores missing choices and never clears
       createElement: () => ({}),
     };
     const window = {
-      redefineArticleDrafts: {owner}, location: {pathname: "/admin/blog/articlemodel/add/"},
+      redefineArticleDrafts: {owner}, location: {pathname: "/admin/blog/articlemodel/add/", hash, search: ""},
+      history: {replaceState: (_, __, url) => assert.equal(url, "/admin/blog/articlemodel/add/")},
       confirm: () => restore, clearTimeout() {}, crypto: {randomUUID: () => String(++sequence)},
       addEventListener: (name, fn) => { listeners[name] = fn; },
     };
@@ -1332,8 +1334,67 @@ test("draft recovery isolates editors, restores missing choices and never clears
   open(firstSession, {success: true});
   assert.equal(shared.drafts().length, 2);
   assert.equal(open(storage(), {restore: true, owner: "2"}).title.value, "");
+  assert.equal(open(shared, {restore: true, hash: "#latest"}).title.value, "");
+  assert.equal(shared.drafts().length, 2);
   const recovered = open(storage(), {restore: true});
   assert.equal(recovered.title.value, "Newer");
   assert.equal(recovered.tags.options[0].text, "News");
   assert.equal(recovered.tags.options[0].selected, true);
+});
+
+
+test("pending images block submission until insertion, retry or cancellation", async () => {
+  const listeners = {}, requests = [], buttons = [{}, {}, {}], inserted = [];
+  const element = () => ({
+    classList: {toggle() {}, add() {}, remove() {}}, dataset: {},
+    addEventListener(type, fn) { this[type] = fn; },
+    append() {}, replaceChildren() {}, setAttribute() {}, getAttribute() {},
+    querySelector: () => element(),
+  });
+  const retry = element(), cancel = element(), progress = element();
+  const form = {...element(), querySelectorAll: () => buttons,
+    querySelector: key => key.includes("retry") ? retry : cancel};
+  progress.closest = () => form;
+  const editor = {getCursor: () => ({ch: 0}), replaceSelection: md => inserted.push(md), focus() {}};
+  const wrapper = {...element(), querySelector: () => ({CodeMirror: editor, closest: element})};
+  const document = {
+    addEventListener(name, fn) { listeners[name] = fn; },
+    body: element(), documentElement: element(), createElement: element,
+    querySelectorAll: () => [wrapper], cookie: "",
+    querySelector: key => key === "[data-image-progress]" ? progress : null,
+  };
+  const window = {redefineEditorImages: {uploadUrl: "/upload"}, setTimeout() {}, addEventListener() {}};
+  vm.runInNewContext(source("admin/article-images.js"), {
+    window, document, MutationObserver: class { observe() {} }, FormData: class { append() {} },
+    fetch: url => url === "/upload" ? new Promise(resolve => requests.push(resolve)) : Promise.resolve({ok: false}),
+  });
+  listeners.DOMContentLoaded();
+  const paste = name => wrapper.paste({preventDefault() {}, clipboardData: {files: [{type: "image/png", name}]}});
+  const finish = async ok => {
+    requests.shift()({ok, json: async () => ({success: ok, url: "/photo.png"})});
+    await flush();
+  };
+  paste("first.png");
+  paste("second.png");
+  assert.match(progress.textContent, /2/);
+  assert.ok(buttons.every(button => button.disabled));
+  let prevented = 0;
+  const submit = () => form.submit({preventDefault() { prevented++; }, stopImmediatePropagation() {}});
+  submit();
+  await finish(true);
+  assert.equal(inserted.length, 1);
+  assert.ok(buttons[0].disabled);
+  await finish(false);
+  assert.match(progress.textContent, /second.png/);
+  submit();
+  retry.click();
+  await finish(true);
+  assert.equal(inserted.length, 2);
+  assert.ok(buttons.every(button => !button.disabled));
+  paste("third.png");
+  await finish(false);
+  cancel.click();
+  assert.ok(progress.hidden);
+  submit();
+  assert.equal(prevented, 2);
 });
