@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.management.base import CommandError
 from django.db import models, transaction
@@ -165,3 +166,15 @@ def restore_transaction():
         logger.exception("Restore committed. A follow-up action failed. Check cleanup and caches.")
     finally:
         restoring.reset(token)
+
+
+def refresh_cache():
+    from blog.cache_utils import invalidate_content_caches
+    from blog.services.owner import OWNER_CACHE_KEY
+    from blog.services.traffic import TRAFFIC_CACHE_KEY
+
+    cache.delete_many((
+        "actived_site_config", "site_stats_counts", TRAFFIC_CACHE_KEY,
+        OWNER_CACHE_KEY, "total_word_count",
+    ))
+    invalidate_content_caches()

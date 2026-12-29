@@ -97,6 +97,7 @@
 {% translate "Paste or drop images into the editor." as editor_hint %}
 {% translate "Uploading…" as editor_uploading %}
 {% translate "Upload failed" as editor_failed %}
+{% translate "Insertion point removed. Place the cursor and retry." as editor_moved %}
 {% translate "No article images have been uploaded yet." as editor_empty %}
 {% translate "Insert image" as editor_insert %}
 {% translate "Delete image" as editor_delete %}
@@ -132,6 +133,7 @@ window.redefineEditorImages = {
         hint: "{{ editor_hint|escapejs }}",
         uploading: "{{ editor_uploading|escapejs }}",
         failed: "{{ editor_failed|escapejs }}",
+        moved: "{{ editor_moved|escapejs }}",
         empty: "{{ editor_empty|escapejs }}",
         insert: "{{ editor_insert|escapejs }}",
         delete: "{{ editor_delete|escapejs }}",

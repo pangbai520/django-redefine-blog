@@ -113,6 +113,18 @@ and private site data. Keep it outside the media and static directories and
 copy it off the server. If you used to serve backups from a public directory,
 move them and clear any cached copies.
 
+### Existing Compose volumes
+
+For local storage, Compose mounts `media_data` at `/srv/django-redefine-blog/media`.
+Django and Nginx use the `uploads/` directory inside it. A restore can
+rename that directory while the volume stays mounted.
+
+If your files are still at the root of the old volume, stop the stack and
+back up the volume before upgrading. Move its contents into `uploads/`,
+keeping the same ownership and relative paths. For example,
+`cover/photo.jpg` becomes `uploads/cover/photo.jpg`. Check a few existing
+image URLs after restarting. New volumes need no migration.
+
 ### Restoring a backup
 
 Run the migrations on the target site, then check the zip.
@@ -143,8 +155,20 @@ replaces the whole directory apart from the exclusions listed above.
 python manage.py import_blog /path/to/blog-backup.zip --replace
 ```
 
-If cleanup fails after the restore has committed, check the site, caches
-and logs before running the command again.
+If rollback fails, keep the `blog-recovery-*` directory printed by the
+command. Local originals are in `previous-media/`. For object storage, run
+`--replace` from a writable, persistent backup directory. The old objects
+are kept beside the zip under their original keys until the restore or
+rollback succeeds.
+
+Exit code 2 with `Restore committed` means the data is already in place.
+Once the shared cache is available, refresh it without importing again.
+
+```bash
+python manage.py refresh_blog_cache
+```
+
+If you use LocMemCache, restart the web worker to clear its own cache.
 
 For the container setup, see [OPTIONAL_FEATURES.md](OPTIONAL_FEATURES.md).
 

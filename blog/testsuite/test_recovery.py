@@ -173,3 +173,100 @@ class RestoreTargetTests(TransactionTestCase):
         import_archive(self.archive, replace=True)
         self.assertEqual(default_storage.open("shared.jpg").read(), b"backup")
         self.assertEqual(default_storage.open("unrelated.jpg").read(), b"keep")
+
+
+    def test_swap_failure(self):
+        import os
+
+        original = self.media / "original.jpg"
+        original.write_bytes(b"original")
+        move = os.replace
+
+        def interrupted(src, dst):
+            if Path(dst) == self.media and Path(src).name == "media":
+                raise OSError("swap interrupted")
+            return move(src, dst)
+
+        with patch("os.replace", side_effect=interrupted), self.assertRaisesMessage(OSError, "interrupted"):
+            import_archive(self.archive, replace=True)
+        self.assertEqual(original.read_bytes(), b"original")
+        self.assertFalse(list(self.root.glob("blog-recovery-*")))
+        self.assertFalse(ArticleModel.objects.exists())
+
+    def test_local_rollback(self):
+        import os
+
+        (self.media / "original.jpg").write_bytes(b"original")
+        move = os.replace
+
+        def unavailable(src, dst):
+            if Path(dst) == self.media:
+                raise OSError("target busy")
+            return move(src, dst)
+
+        with patch("os.replace", side_effect=unavailable), self.assertRaisesMessage(CommandError, "target busy") as error:
+            import_archive(self.archive, replace=True)
+        recovery, = self.root.glob("blog-recovery-*")
+        self.assertIn(str(recovery), str(error.exception))
+        self.assertEqual((recovery / "previous-media/original.jpg").read_bytes(), b"original")
+        self.assertFalse(ArticleModel.objects.exists())
+
+    @override_settings(STORAGES={"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}})
+    def test_remote_rollback(self):
+        from django.core.files.base import ContentFile
+
+        for name in ("new.jpg", "shared.jpg"):
+            default_storage.save(name, ContentFile(b"before"))
+        save = default_storage.save
+
+        def unavailable(name, *args, **kwargs):
+            if name == "shared.jpg":
+                raise OSError("service unavailable")
+            return save(name, *args, **kwargs)
+
+        with patch.object(default_storage, "save", side_effect=unavailable):
+            with self.assertRaisesMessage(CommandError, "shared.jpg") as error:
+                import_archive(self.archive, replace=True)
+        recovery, = self.root.glob("blog-recovery-*")
+        self.assertIn(str(recovery), str(error.exception))
+        self.assertEqual((recovery / "shared.jpg").read_bytes(), b"before")
+        # Rollback must still try earlier keys after one write fails.
+        self.assertEqual(default_storage.open("new.jpg").read(), b"before")
+        self.assertFalse(ArticleModel.objects.exists())
+
+    def test_mount_point(self):
+        with patch.object(Path, "is_mount", return_value=True):
+            for options in ({"check": True}, {"replace": True}):
+                with self.assertRaisesMessage(CommandError, "mount point"):
+                    import_archive(self.archive, **options)
+        self.assertFalse(ArticleModel.objects.exists())
+
+    def test_cache_retry(self):
+        with patch("blog.services.backup.refresh_cache", side_effect=ConnectionError("offline")):
+            with self.assertRaisesMessage(CommandError, "Restore committed") as error:
+                call_command("import_blog", str(self.archive), replace=True, stdout=StringIO())
+        self.assertEqual(error.exception.returncode, 2)
+        self.assertIn("refresh_blog_cache", str(error.exception))
+        self.assertEqual((self.media / "new.jpg").read_bytes(), b"new")
+        article = ArticleModel.objects.get()
+        article.title = "After restore"
+        article.save()
+        with patch("blog.services.archive_media.cache.delete_many", side_effect=ConnectionError("offline")):
+            with self.assertRaisesMessage(CommandError, "Cache refresh failed"):
+                call_command("refresh_blog_cache", stdout=StringIO())
+        with patch("blog.cache_utils.invalidate_content_caches") as invalidate:
+            call_command("refresh_blog_cache", stdout=StringIO())
+            invalidate.assert_called_once()
+        article.refresh_from_db()
+        self.assertEqual(article.title, "After restore")
+
+
+    def test_compose_paths(self):
+        root = Path(__file__).resolve().parents[2]
+        compose = (root / "compose.yaml").read_text(encoding="utf-8")
+        nginx = (root / "deploy/nginx.docker.conf").read_text(encoding="utf-8")
+        mount = "/srv/django-redefine-blog/media"
+        self.assertIn(f"MEDIA_ROOT: {mount}/uploads", compose)
+        self.assertIn(f"media_data:{mount}\n", compose)
+        self.assertIn(f"media_data:{mount}:ro", compose)
+        self.assertIn(f"alias {mount}/uploads/;", nginx)

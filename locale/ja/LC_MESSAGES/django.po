@@ -2874,3 +2874,12 @@ msgstr "非公開にして再予約"
 
 msgid "Used by a draft or saved version"
 msgstr "下書きまたは保存済みの版で使用中"
+
+msgid "Retry failed images"
+msgstr "失敗した画像を再試行"
+
+msgid "Skip failed images"
+msgstr "失敗した画像をスキップ"
+
+msgid "Insertion point removed. Place the cursor and retry."
+msgstr "挿入位置が削除されました。カーソルを置いて再試行してください。"

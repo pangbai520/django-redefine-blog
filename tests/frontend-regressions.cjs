@@ -1355,7 +1355,21 @@ test("pending images block submission until insertion, retry or cancellation", a
   const form = {...element(), querySelectorAll: () => buttons,
     querySelector: key => key.includes("retry") ? retry : cancel};
   progress.closest = () => form;
-  const editor = {getCursor: () => ({ch: 0}), replaceSelection: md => inserted.push(md), focus() {}};
+  let cursor = {line: 1, ch: 0};
+  const marks = [];
+  const editor = {
+    getCursor: () => cursor,
+    setBookmark(position) {
+      const mark = {find: () => position, clear() { position = null; }};
+      marks.push(mark);
+      return mark;
+    },
+    coordsChar: pos => ({line: pos.top, ch: pos.left}),
+    replaceRange(md, from, to) {
+      assert.equal(from, to);
+      inserted.push({md, line: from.line});
+    },
+  };
   const wrapper = {...element(), querySelector: () => ({CodeMirror: editor, closest: element})};
   const document = {
     addEventListener(name, fn) { listeners[name] = fn; },
@@ -1363,7 +1377,7 @@ test("pending images block submission until insertion, retry or cancellation", a
     querySelectorAll: () => [wrapper], cookie: "",
     querySelector: key => key === "[data-image-progress]" ? progress : null,
   };
-  const window = {redefineEditorImages: {uploadUrl: "/upload"}, setTimeout() {}, addEventListener() {}};
+  const window = {redefineEditorImages: {uploadUrl: "/upload", labels: {moved: "Choose a position"}}, setTimeout() {}, addEventListener() {}};
   vm.runInNewContext(source("admin/article-images.js"), {
     window, document, MutationObserver: class { observe() {} }, FormData: class { append() {} },
     fetch: url => url === "/upload" ? new Promise(resolve => requests.push(resolve)) : Promise.resolve({ok: false}),
@@ -1375,7 +1389,9 @@ test("pending images block submission until insertion, retry or cancellation", a
     await flush();
   };
   paste("first.png");
+  cursor = {line: 4, ch: 2};
   paste("second.png");
+  cursor = {line: 7, ch: 0};
   assert.match(progress.textContent, /2/);
   assert.ok(buttons.every(button => button.disabled));
   let prevented = 0;
@@ -1389,7 +1405,7 @@ test("pending images block submission until insertion, retry or cancellation", a
   submit();
   retry.click();
   await finish(true);
-  assert.equal(inserted.length, 2);
+  assert.deepEqual(inserted.map(item => item.line), [1, 4]);
   assert.ok(buttons.every(button => !button.disabled));
   paste("third.png");
   await finish(false);
@@ -1397,4 +1413,26 @@ test("pending images block submission until insertion, retry or cancellation", a
   assert.ok(progress.hidden);
   submit();
   assert.equal(prevented, 2);
+  assert.ok(marks.every(mark => !mark.find()));
+
+  paste("fourth.png");
+  marks.at(-1).clear();
+  await finish(true);
+  assert.equal(inserted.length, 2);
+  assert.equal(progress.textContent, "Choose a position");
+  cursor = {line: 10, ch: 2};
+  retry.click();
+  await flush();
+  assert.equal(requests.length, 0);
+  assert.equal(inserted.at(-1).line, 10);
+
+  wrapper.drop({clientX: 0, clientY: 12, preventDefault() {}, stopPropagation() {},
+    dataTransfer: {files: [{type: "image/png", name: "drop.png"}]}});
+  paste("later.png");
+  const slow = requests.shift();
+  await finish(true);
+  requests.push(slow);
+  await finish(true);
+  assert.deepEqual(inserted.slice(-2).map(item => item.line), [10, 12]);
+  assert.ok(marks.every(mark => !mark.find()));
 });

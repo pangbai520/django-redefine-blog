@@ -82,12 +82,13 @@
     return "![" + (alt || "image") + "](" + url + ")";
   }
 
-  function insertImage(editor, name, url) {
-    if (!editor) return;
-    var cursor = editor.getCursor();
-    var prefix = cursor.ch ? "\n" : "";
-    editor.replaceSelection(prefix + imageMarkdown(name, url) + "\n");
-    editor.focus();
+  function insertImage(editor, mark, name, url) {
+    const position = mark.find();
+    if (!position) throw new Error(labels.moved);
+    const prefix = position.ch ? "\n" : "";
+    const text = prefix + imageMarkdown(name, url) + "\n";
+    editor.replaceRange(text, position, position, "image");
+    mark.clear();
   }
 
   function setStatus(tools, message, failed) {
@@ -96,7 +97,7 @@
     status.classList.toggle("errornote", Boolean(failed));
   }
 
-  async function uploadFile(file, editor, tools) {
+  async function uploadFile(file, tools) {
     var data = new FormData();
     data.append("editormd-image-file", file, file.name || "pasted-image.png");
     data.append("draft_id", draftId);
@@ -113,9 +114,8 @@
     if (!response.ok || !payload.success || !payload.url) {
       throw new Error(payload.message || payload.detail || labels.failed || "Upload failed");
     }
-    insertImage(editor, file.name, payload.url);
     uploadedInDraft = true;
-    setStatus(tools, "", false);
+    return payload.url;
   }
 
   const progress = document.querySelector("[data-image-progress]");
@@ -132,9 +132,11 @@
     }
     progress.hidden = !busy && !failed;
     progress.classList.toggle("failed", failed);
+    const missing = failures.some(item => !item.mark.find());
+    const detail = failures.length === 1 ? failures[0].file.name : failures.length;
     progress.textContent = busy ? (labels.uploading || "Uploading…") + " " + pending
-      : failed ? (labels.failed || "Upload failed") + " · " + failures.map(item => item.file.name).join(", ")
-      : "";
+      : missing ? labels.moved
+      : failed ? (labels.failed || "Upload failed") + " · " + detail : "";
     actions.querySelector("[data-retry-images]").hidden = busy || !failed;
     actions.querySelector("[data-cancel-images]").hidden = busy || !failed;
   }
@@ -148,10 +150,16 @@
       event.stopImmediatePropagation();
     }, true);
     form.querySelector("[data-retry-images]").addEventListener("click", () => {
+      for (const item of failures) {
+        if (!item.mark.find()) item.mark = item.editor.setBookmark(item.editor.getCursor());
+      }
       runUploads(failures.splice(0));
     });
     form.querySelector("[data-cancel-images]").addEventListener("click", () => {
-      for (const {tools} of failures.splice(0)) setStatus(tools, "", false);
+      for (const {tools, mark} of failures.splice(0)) {
+        mark.clear();
+        setStatus(tools, "", false);
+      }
       updateProgress();
     });
   }
@@ -164,10 +172,14 @@
       const {file, editor, tools} = item;
       tools.classList.add("is-uploading");
       try {
-        await uploadFile(file, editor, tools);
+        // A retry after a deleted insertion point can reuse the uploaded image.
+        if (!item.url) item.url = await uploadFile(file, tools);
+        insertImage(editor, item.mark, file.name, item.url);
+        setStatus(tools, "", false);
       } catch (error) {
         succeeded = false;
         if (progress) failures.push(item);
+        else item.mark.clear();
         setStatus(tools, error.message || labels.failed || "Upload failed", true);
       } finally {
         pending -= 1;
@@ -178,8 +190,11 @@
     return succeeded;
   }
 
-  function uploadFiles(files, editor, tools) {
-    return runUploads(files.map(file => ({file, editor, tools})));
+  function uploadFiles(files, editor, tools, position = editor.getCursor()) {
+    // Track edits while the request is pending. Never replace a later selection.
+    return runUploads(files.map(file => ({
+      file, editor, tools, mark: editor.setBookmark(position, {insertLeft: files.length > 1}),
+    })));
   }
 
   function makeButton(text, className) {
@@ -349,8 +364,10 @@
       wrapper.classList.remove("editor-image-dragging");
       if (!files.length) return;
       event.preventDefault();
-      uploadFiles(files, editor, tools);
-    });
+      event.stopPropagation();
+      const position = editor.coordsChar({left: event.clientX, top: event.clientY}, "window");
+      uploadFiles(files, editor, tools, position);
+    }, true);
   }
 
   function buildModal() {
@@ -545,6 +562,7 @@
     insert.append(preview, name);
     insert.addEventListener("click", async function () {
       const editor = activeEditor;
+      const mark = editor.setBookmark(editor.getCursor());
       insert.disabled = true;
       try {
         if (config.abandonUrl && document.querySelector("#articlemodel_form")) {
@@ -553,12 +571,13 @@
           });
         }
         if (editor === activeEditor) {
-          insertImage(editor, image.name, image.url);
+          insertImage(editor, mark, image.name, image.url);
           closeLibrary();
         }
       } catch (error) {
         window.alert(error.message);
       } finally {
+        mark.clear();
         insert.disabled = false;
       }
     });

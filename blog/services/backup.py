@@ -1,6 +1,5 @@
 import hashlib
 import json
-import os
 import shutil
 import tempfile
 import zipfile
@@ -11,25 +10,26 @@ from pathlib import Path, PurePosixPath
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models.signals import post_delete
 
 from blog.services.archive_media import (
-    preserve_exclusions, restore_summary, restore_transaction, target_conflicts, validate_media, write_media,
+    preserve_exclusions, refresh_cache, restore_summary, restore_transaction,
+    target_conflicts, validate_media, write_media,
 )
-from blog.cache_utils import invalidate_content_caches
 from blog.models import ArticleModel, CommentBadge, TrafficTotal, UserProfile
-from blog.services.owner import OWNER_CACHE_KEY
-from blog.services.traffic import TRAFFIC_CACHE_KEY, seed_legacy_totals
+from blog.services.traffic import seed_legacy_totals
 
 from .media_storage import (
     is_local,
     local_name,
+    recovery_directory,
     restore_directory,
+    rollback_local,
     rollback_storage,
+    swap_media as _swap_media,
     walk_files,
 )
 
@@ -191,22 +191,6 @@ def _extract_media(archive, destination_root):
             shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
-def _swap_media(staged_root, media_root, previous_root, *, replace):
-    had_previous = media_root.exists()
-    if had_previous:
-        os.replace(media_root, previous_root)
-    try:
-        # A writer may have added a file while the fixture was loading.
-        if had_previous and not replace and any(previous_root.iterdir()):
-            raise CommandError("Media changed during restore. Check the files before using --replace.")
-        os.replace(staged_root, media_root)
-    except Exception:
-        if had_previous:
-            os.replace(previous_root, media_root)
-        raise
-    return had_previous
-
-
 def _load_fixture(fixture, replace):
     if replace:
         _clear_data()
@@ -230,13 +214,6 @@ def _load_fixture(fixture, replace):
         seed_legacy_totals()
 
 
-def _rollback_media(media_root, previous_root, had_previous):
-    if media_root.exists():
-        shutil.rmtree(media_root)
-    if had_previous and previous_root.exists():
-        os.replace(previous_root, media_root)
-
-
 def import_archive(input_path, replace=False, *, check=False):
     """Restore a portable archive into an empty or explicitly replaced blog."""
     input_path = _archive_path(input_path)
@@ -249,6 +226,8 @@ def import_archive(input_path, replace=False, *, check=False):
 
     media_root = Path(settings.MEDIA_ROOT).resolve()
     local_storage = is_local(default_storage)
+    if local_storage and media_root.is_mount():
+        raise CommandError("MEDIA_ROOT is a mount point. Use a directory inside the volume before restoring.")
     temporary_parent = (
         media_root.parent if local_storage else Path(tempfile.gettempdir())
     )
@@ -260,7 +239,6 @@ def import_archive(input_path, replace=False, *, check=False):
     ) as temporary:
         temporary_root = Path(temporary)
         staged_media = temporary_root / "media"
-        previous_media = temporary_root / "previous-media"
         fixture = temporary_root / "data.json"
         try:
             with zipfile.ZipFile(input_path, "r") as archive:
@@ -277,43 +255,45 @@ def import_archive(input_path, replace=False, *, check=False):
                 return restore_summary(manifest, payload) + " " + (conflicts or "No media conflicts.")
             if conflicts:
                 raise CommandError(f"{conflicts} Pass --replace to replace existing media.")
-        if local_storage:
-            preserve_exclusions(media_root, staged_media, prefixes)
-            media_swapped = False
-            had_previous_media = False
-            try:
-                with _suspend_cleanup(), restore_transaction():
-                    _load_fixture(fixture, replace)
-                    had_previous_media = _swap_media(
-                        staged_media, media_root, previous_media, replace=replace
+        # Keep remote originals beside the archive, even in a disposable container.
+        recovery_parent = input_path.parent if replace and not local_storage else temporary_parent
+        with recovery_directory(recovery_parent) as recovery:
+            if local_storage:
+                previous_media = recovery / "previous-media"
+                preserve_exclusions(media_root, staged_media, prefixes)
+                media_swapped = False
+                had_previous_media = False
+                try:
+                    with _suspend_cleanup(), restore_transaction():
+                        _load_fixture(fixture, replace)
+                        had_previous_media = _swap_media(
+                            staged_media, media_root, previous_media, replace=replace
+                        )
+                        media_swapped = True
+                except Exception:
+                    if media_swapped:
+                        rollback_local(media_root, previous_media if had_previous_media else None, staged_media)
+                    raise
+            else:
+                changes = []
+                try:
+                    changes = restore_directory(
+                        staged_media,
+                        default_storage,
+                        recovery,
+                        replace=replace,
                     )
-                    media_swapped = True
-            except Exception:
-                if media_swapped:
-                    _rollback_media(media_root, previous_media, had_previous_media)
-                raise
-        else:
-            changes = []
-            try:
-                changes = restore_directory(
-                    staged_media,
-                    default_storage,
-                    temporary_root / "storage-rollback",
-                    replace=replace,
-                )
-                with _suspend_cleanup(), restore_transaction():
-                    _load_fixture(fixture, replace)
-            except Exception:
-                rollback_storage(changes, default_storage)
-                raise
-    cache.delete_many(
-        (
-            "actived_site_config",
-            "site_stats_counts",
-            TRAFFIC_CACHE_KEY,
-            OWNER_CACHE_KEY,
-            "total_word_count",
-        )
-    )
-    invalidate_content_caches()
+                    with _suspend_cleanup(), restore_transaction():
+                        _load_fixture(fixture, replace)
+                except Exception:
+                    rollback_storage(changes, default_storage)
+                    raise
+    try:
+        refresh_cache()
+    except Exception as error:
+        raise CommandError(
+            "Restore committed, but the cache refresh failed. Do not repeat the import. "
+            "Run python manage.py refresh_blog_cache after fixing the cache connection. "
+            f"Error: {error}", returncode=2,
+        ) from error
     return manifest

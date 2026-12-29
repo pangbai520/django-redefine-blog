@@ -2869,3 +2869,12 @@ msgstr "下線並定時重發"
 
 msgid "Used by a draft or saved version"
 msgstr "草稿或歷史版本正在使用"
+
+msgid "Retry failed images"
+msgstr "重試失敗的圖片"
+
+msgid "Skip failed images"
+msgstr "略過失敗的圖片"
+
+msgid "Insertion point removed. Place the cursor and retry."
+msgstr "原插入位置已刪除。請重新放置游標後再試。"

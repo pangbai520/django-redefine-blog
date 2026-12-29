@@ -2945,3 +2945,12 @@ msgstr "Retirar y programar"
 
 msgid "Used by a draft or saved version"
 msgstr "En uso en un borrador o una versión guardada"
+
+msgid "Retry failed images"
+msgstr "Reintentar imágenes fallidas"
+
+msgid "Skip failed images"
+msgstr "Omitir imágenes fallidas"
+
+msgid "Insertion point removed. Place the cursor and retry."
+msgstr "Se eliminó el punto de inserción. Coloca el cursor y vuelve a intentarlo."

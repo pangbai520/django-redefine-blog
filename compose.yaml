@@ -12,7 +12,7 @@ services:
       CACHE_BACKEND: redis
       CACHE_URL: redis://cache:6379/1
       STATIC_ROOT: /srv/django-redefine-blog/static
-      MEDIA_ROOT: /srv/django-redefine-blog/media
+      MEDIA_ROOT: /srv/django-redefine-blog/media/uploads
       DJANGO_LOG_DIR: /srv/django-redefine-blog/logs
       DJANGO_TRUST_PROXY_PROTO: "1"
       TRUST_X_FORWARDED_FOR: "1"

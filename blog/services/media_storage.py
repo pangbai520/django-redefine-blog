@@ -1,4 +1,7 @@
+import logging
 import os
+import tempfile
+from contextlib import contextmanager
 import shutil
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
@@ -86,6 +89,57 @@ def save_exact(storage, name, source):
         )
 
 
+class RollbackError(Exception):
+    """The previous files must be kept for manual recovery."""
+
+
+@contextmanager
+def recovery_directory(parent):
+    # Never put the only copy of live files inside the extraction directory.
+    try:
+        root = Path(tempfile.mkdtemp(prefix="blog-recovery-", dir=parent))
+    except OSError as error:
+        raise CommandError(f"Cannot create a recovery directory in {parent}: {error}") from error
+    try:
+        yield root
+    except RollbackError as error:
+        raise CommandError(f"Media rollback incomplete. Recovery directory: {root}. {error}") from error
+    except Exception:
+        # The caller has already rolled back, or never changed the target.
+        shutil.rmtree(root, ignore_errors=True)
+        raise
+    else:
+        try:
+            shutil.rmtree(root)
+        except OSError:
+            logging.getLogger(__name__).warning("Restore committed. Could not remove %s", root, exc_info=True)
+
+
+def rollback_local(media, previous, staged):
+    try:
+        if staged is not None:
+            os.replace(media, staged)
+        if previous is not None:
+            os.replace(previous, media)
+    except Exception as error:
+        raise RollbackError(f"Could not restore {media}: {error}") from error
+
+
+def swap_media(staged_root, media_root, previous_root, *, replace):
+    had_previous = media_root.exists()
+    if had_previous:
+        os.replace(media_root, previous_root)
+    try:
+        if had_previous and not replace and any(previous_root.iterdir()):
+            raise CommandError("Media changed during restore. Check the files before using --replace.")
+        os.replace(staged_root, media_root)
+    except Exception:
+        if had_previous:
+            rollback_local(media_root, previous_root, None)
+        raise
+    return had_previous
+
+
 def restore_directory(source_root, storage=None, rollback_root=None, *, replace=False):
     """Copy staged media into a remote storage and return rollback information."""
     storage = storage or default_storage
@@ -105,8 +159,9 @@ def restore_directory(source_root, storage=None, rollback_root=None, *, replace=
                 previous.parent.mkdir(parents=True, exist_ok=True)
                 with storage.open(name, "rb") as remote, previous.open("xb") as local:
                     shutil.copyfileobj(remote, local, length=1024 * 1024)
-                storage.delete(name)
             changes.append((name, previous))
+            if previous is not None:
+                storage.delete(name)
             with path.open("rb") as source:
                 save_exact(storage, name, File(source, name=name))
     except Exception:
@@ -117,8 +172,16 @@ def restore_directory(source_root, storage=None, rollback_root=None, *, replace=
 
 def rollback_storage(changes, storage=None):
     storage = storage or default_storage
+    errors = []
     for name, previous in reversed(changes):
-        storage.delete(name)
-        if previous and previous.exists():
-            with previous.open("rb") as old:
-                save_exact(storage, name, File(old, name=name))
+        try:
+            if previous is None:
+                storage.delete(name)
+            else:
+                with previous.open("rb") as old:
+                    storage.delete(name)
+                    save_exact(storage, name, File(old, name=name))
+        except Exception as error:
+            errors.append(f"{name}: {error}")
+    if errors:
+        raise RollbackError("Failed to restore " + "; ".join(errors))
