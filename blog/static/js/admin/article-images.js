@@ -164,7 +164,7 @@
     });
   }
 
-  async function runUploads(items) {
+  async function runUploads(items, after) {
     pending += items.length;
     updateProgress();
     let succeeded = true;
@@ -174,6 +174,7 @@
       try {
         // A retry after a deleted insertion point can reuse the uploaded image.
         if (!item.url) item.url = await uploadFile(file, tools);
+        if (after) await after;
         insertImage(editor, item.mark, file.name, item.url);
         setStatus(tools, "", false);
       } catch (error) {
@@ -190,11 +191,22 @@
     return succeeded;
   }
 
+  const batches = new Map();
+
   function uploadFiles(files, editor, tools, position = editor.getCursor()) {
-    // Track edits while the request is pending. Never replace a later selection.
-    return runUploads(files.map(file => ({
-      file, editor, tools, mark: editor.setBookmark(position, {insertLeft: files.length > 1}),
-    })));
+    // Upload concurrently. Only wait to insert behind an earlier paste at this spot.
+    let after;
+    for (const [last, done] of batches) {
+      const at = last.mark.find();
+      if (last.editor === editor && at?.line === position.line && at.ch === position.ch) after = done;
+    }
+    const items = files.map(file => ({
+      file, editor, tools, mark: editor.setBookmark(position, {insertLeft: !!after || files.length > 1}),
+    }));
+    const last = items.at(-1);
+    const done = runUploads(items, after);
+    batches.set(last, done);
+    return done.finally(() => batches.delete(last));
   }
 
   function makeButton(text, className) {

@@ -125,6 +125,54 @@ class RestoreTargetTests(TransactionTestCase):
             post.delete()
         self.enterContext(override_settings(MEDIA_ROOT=self.media))
 
+    def test_incomplete_listing(self):
+        cover = self.media / "cover" / "photo.jpg"
+        cover.parent.mkdir()
+        cover.write_bytes(b"original")
+        before = self.archive.read_bytes()
+        with self.unreadable(cover.parent):
+            with self.assertRaisesMessage(CommandError, "cover"):
+                export_archive(self.archive)
+            for options in ({"check": True}, {"replace": True}):
+                with self.assertRaisesMessage(CommandError, "cover"):
+                    import_archive(self.archive, **options)
+        self.assertFalse(ArticleModel.objects.exists())
+        self.assertEqual(self.archive.read_bytes(), before)
+        self.assertEqual(cover.read_bytes(), b"original")
+        export_archive(self.archive)
+        with ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("media/cover/photo.jpg"), b"original")
+
+    @staticmethod
+    def unreadable(folder):
+        import os
+
+        scandir = os.scandir
+
+        def listing(path):
+            if isinstance(path, (str, os.PathLike)) and Path(path) == folder:
+                raise PermissionError("cannot list directory")
+            return scandir(path)
+
+        return patch("os.scandir", side_effect=listing)
+
+    @override_settings(
+        MEDIA_MANAGED_PREFIXES=("cover",),
+        STORAGES={"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}},
+    )
+    def test_remote_listing(self):
+        before = self.archive.read_bytes()
+        with patch.object(default_storage, "listdir", side_effect=OSError("offline")):
+            with self.assertRaisesMessage(CommandError, "cover"):
+                export_archive(self.archive)
+        self.assertEqual(self.archive.read_bytes(), before)
+        # A never-used prefix can be absent. A child previously listed cannot.
+        with patch.object(default_storage, "listdir", side_effect=FileNotFoundError):
+            self.assertEqual(export_archive(self.archive)["media_files"], 0)
+        with patch.object(default_storage, "listdir", side_effect=[(["old"], []), FileNotFoundError()]):
+            with self.assertRaisesMessage(CommandError, "cover/old"):
+                export_archive(self.archive)
+
     def test_existing_media(self):
         original = self.media / "only-here.jpg"
         original.write_bytes(b"original")

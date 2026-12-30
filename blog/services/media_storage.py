@@ -19,42 +19,67 @@ def clean_name(name):
     return path.as_posix()
 
 
-def walk_files(storage=None, prefix="") -> Iterator[str]:
-    """Yield files from any Django storage without requiring local paths."""
+def omitted(name, prefixes):
+    return any(name == p or name.startswith(p + "/") for p in prefixes)
+
+
+def local_files(root, prefix="", exclude=()) -> Iterator[str]:
+    """List a required tree. Never follow links or silently skip an unreadable folder."""
+    pending = [root / prefix]
+    while pending:
+        folder = pending.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    path = folder / entry.name
+                    name = path.relative_to(root).as_posix()
+                    if entry.is_symlink() or omitted(name, exclude):
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append(path)
+                    else:
+                        yield name
+        except OSError as exc:
+            raise CommandError(f"Cannot list media directory {folder}: {exc}") from exc
+
+
+def walk_files(storage=None, prefix="", *, exclude=()) -> Iterator[str]:
+    """An unused prefix can be absent. Once listed, a directory must be readable."""
     storage = storage or default_storage
     prefix = clean_name(prefix).strip("/") if prefix else ""
+    if omitted(prefix, exclude):
+        return
     if isinstance(storage, FileSystemStorage):
         base = Path(storage.location).resolve()
         start = (base / prefix).resolve()
         try:
             start.relative_to(base)
+            start.stat()
         except ValueError as exc:
             raise CommandError(f"Unsafe media prefix: {prefix}") from exc
-        if not start.exists():
+        except FileNotFoundError:
             return
-        for root, directories, files in os.walk(start, followlinks=False):
-            root_path = Path(root)
-            directories[:] = [
-                name for name in directories if not (root_path / name).is_symlink()
-            ]
-            for name in files:
-                path = root_path / name
-                if not path.is_symlink():
-                    yield path.relative_to(base).as_posix()
+        except OSError as exc:
+            raise CommandError(f"Cannot read media directory {start}: {exc}") from exc
+        yield from local_files(base, prefix, exclude)
         return
     pending = [prefix]
     visited = set()
     while pending:
         folder = pending.pop()
-        if folder in visited:
+        if folder in visited or omitted(folder, exclude):
             continue
         visited.add(folder)
         try:
             directories, files = storage.listdir(folder)
-        except (FileNotFoundError, OSError):
-            continue
+        except OSError as exc:
+            if folder == prefix and isinstance(exc, FileNotFoundError):
+                continue
+            raise CommandError(f"Cannot list media directory {folder or '/'}: {exc}") from exc
         for name in files:
-            yield clean_name(f"{folder}/{name}" if folder else name)
+            key = clean_name(f"{folder}/{name}" if folder else name)
+            if not omitted(key, exclude):
+                yield key
         for name in directories:
             child = clean_name(f"{folder}/{name}" if folder else name).rstrip("/")
             if child and child not in visited:
@@ -147,10 +172,9 @@ def restore_directory(source_root, storage=None, rollback_root=None, *, replace=
     rollback_root = Path(rollback_root or source_root.parent / "storage-rollback")
     changes = []
     try:
-        for path in sorted(source_root.rglob("*")):
-            if not path.is_file() or path.is_symlink():
-                continue
-            name = clean_name(path.relative_to(source_root).as_posix())
+        for key in sorted(local_files(source_root)):
+            path = source_root / key
+            name = clean_name(key)
             previous = None
             if storage.exists(name):
                 if not replace:

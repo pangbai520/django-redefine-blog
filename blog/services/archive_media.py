@@ -15,7 +15,7 @@ from django.core.files.storage import default_storage
 from django.core.management.base import CommandError
 from django.db import models, transaction
 
-from .media_storage import clean_name, walk_files
+from .media_storage import clean_name, local_files, omitted, walk_files
 
 logger = logging.getLogger(__name__)
 restoring = ContextVar("restoring_media", default=False)
@@ -23,7 +23,7 @@ restoring = ContextVar("restoring_media", default=False)
 
 def target_conflicts(staged, local_root, prefixes):
     """Local restores swap a tree. Remote restores replace individual keys."""
-    incoming = {p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()}
+    incoming = set(local_files(staged))
     if local_root is None:
         overwritten = sorted(name for name in incoming if default_storage.exists(name))
         removed = []
@@ -49,10 +49,6 @@ def restore_summary(manifest, payload):
     return (f"Media files: {manifest['media_files']}. Excluded prefixes: {prefixes}. "
             f"Additional accounts retained: {retained.count()} "
             f"({retained.filter(is_superuser=True).count()} superusers).")
-
-
-def omitted(name, prefixes):
-    return any(name == p or name.startswith(p + "/") for p in prefixes)
 
 
 def media_references(payload):
@@ -110,7 +106,7 @@ def write_media(archive, manifest, names, payload):
 
 
 def validate_media(manifest, payload, directory):
-    names = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
+    names = set(local_files(directory))
     if len(names) != manifest.get("media_files"):
         raise CommandError("The archive media manifest does not match its contents.")
     prefixes = manifest.get("excluded_media_prefixes", [])
@@ -136,13 +132,12 @@ def validate_media(manifest, payload, directory):
 
 
 def preserve_exclusions(root, staged, prefixes):
-    # Copy only existing, explicitly excluded media. Never follow directory links.
-    if prefixes:
-        for name in walk_files(default_storage):
-            if omitted(name, prefixes):
-                target = staged / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(root / name, target)
+    # Check the full tree before replacing it, even when nothing is excluded.
+    for name in walk_files(default_storage):
+        if omitted(name, prefixes):
+            target = staged / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / name, target)
 
 
 @contextmanager

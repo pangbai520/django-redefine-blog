@@ -1343,7 +1343,7 @@ test("draft recovery isolates editors, restores missing choices and never clears
 });
 
 
-test("pending images block submission until insertion, retry or cancellation", async () => {
+function uploadEditor() {
   const listeners = {}, requests = [], buttons = [{}, {}, {}], inserted = [];
   const element = () => ({
     classList: {toggle() {}, add() {}, remove() {}}, dataset: {},
@@ -1359,8 +1359,16 @@ test("pending images block submission until insertion, retry or cancellation", a
   const marks = [];
   const editor = {
     getCursor: () => cursor,
-    setBookmark(position) {
-      const mark = {find: () => position, clear() { position = null; }};
+    setBookmark(position, {insertLeft = false} = {}) {
+      const mark = {
+        find: () => position,
+        clear() { position = null; },
+        insertAt(from) {
+          if (insertLeft && position?.line === from.line && position.ch === from.ch) {
+            position = {line: from.line + 1, ch: 0};
+          }
+        },
+      };
       marks.push(mark);
       return mark;
     },
@@ -1368,6 +1376,7 @@ test("pending images block submission until insertion, retry or cancellation", a
     replaceRange(md, from, to) {
       assert.equal(from, to);
       inserted.push({md, line: from.line});
+      for (const mark of marks) mark.insertAt(from);
     },
   };
   const wrapper = {...element(), querySelector: () => ({CodeMirror: editor, closest: element})};
@@ -1383,15 +1392,46 @@ test("pending images block submission until insertion, retry or cancellation", a
     fetch: url => url === "/upload" ? new Promise(resolve => requests.push(resolve)) : Promise.resolve({ok: false}),
   });
   listeners.DOMContentLoaded();
-  const paste = name => wrapper.paste({preventDefault() {}, clipboardData: {files: [{type: "image/png", name}]}});
+  const paste = (...names) => wrapper.paste({preventDefault() {},
+    clipboardData: {files: names.map(name => ({type: "image/png", name}))}});
+  return {requests, buttons, inserted, marks, form, retry, cancel, progress, wrapper, paste,
+    move(position) { cursor = position; }};
+}
+
+test("images at the same cursor follow paste order, even with reversed responses", async () => {
+  for (const mode of ["in order", "reversed", "one batch"]) {
+    const {paste, requests, inserted, marks, progress} = uploadEditor();
+    const finish = async index => {
+      const [respond] = requests.splice(index, 1);
+      respond({ok: true, json: async () => ({success: true, url: "/photo.png"})});
+      await flush();
+    };
+    if (mode === "one batch") paste("red.png", "blue.png");
+    else {
+      paste("red.png");
+      paste("blue.png");
+    }
+    await finish(mode === "reversed" ? 1 : 0);
+    if (mode === "reversed") assert.equal(inserted.length, 0);
+    await finish(0);
+    assert.deepEqual(inserted.map(item => item.line), [1, 2], mode);
+    assert.match(inserted[0].md, /red/);
+    assert.match(inserted[1].md, /blue/);
+    assert.ok(marks.every(mark => !mark.find()));
+    assert.ok(progress.hidden);
+  }
+});
+
+test("pending images block submission until insertion, retry or cancellation", async () => {
+  const {requests, buttons, inserted, marks, form, retry, cancel, progress, wrapper, paste, move} = uploadEditor();
   const finish = async ok => {
     requests.shift()({ok, json: async () => ({success: ok, url: "/photo.png"})});
     await flush();
   };
   paste("first.png");
-  cursor = {line: 4, ch: 2};
+  move({line: 4, ch: 2});
   paste("second.png");
-  cursor = {line: 7, ch: 0};
+  move({line: 7, ch: 0});
   assert.match(progress.textContent, /2/);
   assert.ok(buttons.every(button => button.disabled));
   let prevented = 0;
@@ -1420,7 +1460,7 @@ test("pending images block submission until insertion, retry or cancellation", a
   await finish(true);
   assert.equal(inserted.length, 2);
   assert.equal(progress.textContent, "Choose a position");
-  cursor = {line: 10, ch: 2};
+  move({line: 10, ch: 2});
   retry.click();
   await flush();
   assert.equal(requests.length, 0);
