@@ -3,7 +3,6 @@ import json
 import shutil
 import tempfile
 import zipfile
-from contextlib import contextmanager
 from io import StringIO
 from pathlib import Path, PurePosixPath
 
@@ -13,7 +12,6 @@ from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db.models.signals import post_delete
 
 from blog.services.archive_media import (
     preserve_exclusions, refresh_cache, restore_summary, restore_transaction,
@@ -146,34 +144,6 @@ def _clear_data():
         model.objects.all().delete()
 
 
-@contextmanager
-def _suspend_cleanup():
-    """Keep django-cleanup from deleting files while a full archive is restored."""
-    try:
-        from django_cleanup import cache as cleanup_cache
-        from django_cleanup import handlers as cleanup_handlers
-    except ImportError:  # pragma: no cover - django-cleanup is a required dependency
-        yield
-        return
-
-    disconnected = []
-    for model in cleanup_cache.cleanup_models():
-        dispatch_uid = (
-            f"post_delete_django_cleanup_{cleanup_cache.get_model_name(model)}"
-        )
-        if post_delete.disconnect(sender=model, dispatch_uid=dispatch_uid):
-            disconnected.append((model, dispatch_uid))
-    try:
-        yield
-    finally:
-        for model, dispatch_uid in disconnected:
-            post_delete.connect(
-                cleanup_handlers.delete_all_post_delete,
-                sender=model,
-                dispatch_uid=dispatch_uid,
-            )
-
-
 def _extract_media(archive, destination_root):
     destination_root.mkdir(parents=True, exist_ok=True)
     for member in archive.infolist():
@@ -264,7 +234,7 @@ def import_archive(input_path, replace=False, *, check=False):
                 media_swapped = False
                 had_previous_media = False
                 try:
-                    with _suspend_cleanup(), restore_transaction():
+                    with restore_transaction():
                         _load_fixture(fixture, replace)
                         had_previous_media = _swap_media(
                             staged_media, media_root, previous_media, replace=replace
@@ -283,7 +253,7 @@ def import_archive(input_path, replace=False, *, check=False):
                         recovery,
                         replace=replace,
                     )
-                    with _suspend_cleanup(), restore_transaction():
+                    with restore_transaction():
                         _load_fixture(fixture, replace)
                 except Exception:
                     rollback_storage(changes, default_storage)

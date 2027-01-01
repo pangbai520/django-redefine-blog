@@ -1,3 +1,6 @@
+from uuid import uuid4
+
+from django.db.models import Q
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
 from django.conf import settings
@@ -85,6 +88,41 @@ def normalize_model_images(sender, instance, **kwargs):
         )
 
 
+@receiver(pre_save, sender=UserProfile)
+def remember_avatars(sender, instance, using, raw, update_fields, **kwargs):
+    if raw or not instance.pk or (
+        update_fields is not None and update_fields.isdisjoint({"avatar", "pending_avatar"})
+    ):
+        return
+    instance._old_avatars = (
+        sender.objects.using(using).filter(pk=instance.pk)
+        .values_list("avatar", "pending_avatar").first()
+    )
+
+
+@receiver([post_save, post_delete], sender=UserProfile)
+def remove_unused_avatars(sender, instance, signal, using, **kwargs):
+    """A pending avatar can share the live file or become the live avatar."""
+    if restoring.get() or kwargs.get("raw"):
+        return
+    old = instance.__dict__.pop("_old_avatars", None)
+    if signal is post_save and not old:
+        return
+    current = {instance.avatar.name, instance.pending_avatar.name}
+    unused = (current if signal is post_delete else set(old) - current) - {None, ""}
+    if not unused:
+        return
+    storage = instance.avatar.storage
+
+    def cleanup():
+        profiles = sender.objects.using(using)
+        for name in unused:
+            if not profiles.filter(Q(avatar=name) | Q(pending_avatar=name)).exists():
+                storage.delete(name)
+
+    transaction.on_commit(cleanup, using=using)
+
+
 @receiver(post_delete, sender=CommentImage)
 def delete_image(sender, instance, **kwargs):
     """Remove storage objects after explicit, queryset, or cascade deletion."""
@@ -118,6 +156,15 @@ def delete_editor_image(sender, instance, **kwargs):
             storage.delete(name)
 
     transaction.on_commit(delete_file)
+
+
+@receiver(pre_save, sender=ArticleModel)
+@receiver(pre_save, sender=Category)
+@receiver(pre_save, sender=Tag)
+def restore_missing_slug(sender, instance, raw, **kwargs):
+    # loaddata bypasses AutoSlugField. Old backups may contain empty slugs.
+    if raw and not instance.slug:
+        instance.slug = f"item-{uuid4().hex}"
 
 
 @receiver(pre_save, sender=ArticleModel)

@@ -81,7 +81,6 @@ INSTALLED_APPS = [
     "mdeditor",
     "adminsortable2",
     "blog",
-    "django_cleanup.apps.CleanupConfig",
 ]
 
 GITHUB_OAUTH_CLIENT_ID = os.getenv(

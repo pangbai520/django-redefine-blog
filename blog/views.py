@@ -22,7 +22,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 import re
 
-from .cache_utils import versioned_cache_page
+from .cache_utils import cached_listing
 from .middleware import record_request_traffic
 from .services.recommend import related_articles
 from .services.search import search_articles
@@ -216,7 +216,6 @@ def robots_txt(request):
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
 
-@versioned_cache_page("content", timeout=10 * 60)
 def archives(request, _page=None):
     # order archives strictly by date, because home-page sticky ordering can
     # otherwise split one year into several sections
@@ -238,17 +237,17 @@ def archives(request, _page=None):
         # render the complete archive on one page, matching Hexo's archive helper
         "page_title": standalone_page.rendered_title,
         "standalone_page": standalone_page,
-        "articles_page": articles_qs,
+        "articles_page": cached_listing("archives", articles_qs),
         "is_homepage": False,
         "has_header": True,
     }
     return render(request, "pages/archive/archives.html", context)
 
 
-@versioned_cache_page("content", timeout=10 * 60)
 def categories(request, _page=None):
     now = timezone.now()
-    categories = list(
+    categories = cached_listing(
+        "categories",
         Category.objects.annotate(
             article_count=Count(
                 "articlemodel",
@@ -300,12 +299,13 @@ def categories(request, _page=None):
     return render(request, "pages/category/categories.html", context)
 
 
-@versioned_cache_page("content", timeout=10 * 60)
 def categories_detail(request, slug):
     category = get_object_or_404(Category, slug=slug)
     articles_qs = (
         ArticleModel.objects.published()
         .filter(category=category)
+        .prefetch_related(None)
+        .only("title", "slug", "created_at")
         .order_by("-created_at", "title")
     )
     paginator = Paginator(articles_qs, 10)
@@ -323,7 +323,6 @@ def categories_detail(request, slug):
     return render(request, "pages/category/categories_detail.html", context)
 
 
-@versioned_cache_page("content", timeout=10 * 60)
 def tags(request, _page=None):
     now = timezone.now()
     site = SiteConfiguration.get_config()
@@ -333,7 +332,8 @@ def tags(request, _page=None):
     legacy = _legacy_page(request, standalone_page, StandalonePage.TAGS)
     if legacy:
         return legacy
-    tags = list(
+    tags = cached_listing(
+        "tags",
         Tag.objects.annotate(
             post_count=Count(
                 "articlemodel",
@@ -376,12 +376,13 @@ def tags(request, _page=None):
     return render(request, "pages/tag/tags.html", context)
 
 
-@versioned_cache_page("content", timeout=10 * 60)
 def tags_detail(request, slug):
     tag = get_object_or_404(Tag, slug=slug)
     articles_qs = (
         ArticleModel.objects.published()
         .filter(tags=tag)
+        .prefetch_related(None)
+        .only("title", "slug", "created_at")
         .order_by("-created_at", "title")
     )
     paginator = Paginator(articles_qs, 10)

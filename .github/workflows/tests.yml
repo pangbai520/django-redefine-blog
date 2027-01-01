@@ -172,4 +172,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --tag django-redefine-blog:ci .
+      - name: Start Compose with the example domain
+        run: |
+          sed "s/^DJANGO_SECRET_KEY=.*/DJANGO_SECRET_KEY=$(openssl rand -hex 32)/" .env.example > .env
+          docker compose up --build --wait --wait-timeout 180
+          curl --fail --silent --show-error -H 'Host: example.com' -H 'X-Forwarded-Proto: https' \
+            http://127.0.0.1:8000/health/ | grep -q '"ok"'
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down -v

@@ -1,11 +1,13 @@
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template.loader import render_to_string
-from django.test import RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -24,6 +26,29 @@ User = get_user_model()
 
 
 class ArchivePageTests(TestCase):
+    def test_language_forms(self):
+        cache.clear()
+        article = ArticleModel.objects.create(title="Post", content="Body", is_published=True)
+        category = Category.objects.create(name="Music")
+        tag = Tag.objects.create(name="Live")
+        article.category.add(category)
+        article.tags.add(tag)
+        for path in (
+            reverse("archives"), reverse("categories"), reverse("tags"),
+            reverse("categories_detail", args=[category.slug]), reverse("tags_detail", args=[tag.slug]),
+        ):
+            for visitor in (1, 2):
+                with self.subTest(path=path, visitor=visitor):
+                    client = Client(enforce_csrf_checks=True)
+                    page = client.get(path)
+                    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.content.decode())
+                    self.assertIsNotNone(token)
+                    changed = client.post(reverse("set_language"), {
+                        "language": "fr", "next": path, "csrfmiddlewaretoken": token[1],
+                    })
+                    self.assertEqual(changed.status_code, 302)
+                    self.assertEqual(client.cookies[settings.LANGUAGE_COOKIE_NAME].value, "fr")
+
     def test_archive_ordering(self):
         now = timezone.now()
         for index in range(11):

@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from django.core.cache import cache
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -46,6 +47,19 @@ class ContentGrowthTests(TestCase):
 
             self.assertEqual(rebuild_vendor_index(), "database-fallback")
             database.cursor.assert_not_called()
+
+    def test_search_limit(self):
+        visible = self.create_article("Project plan", "uniquequery")
+        for index in range(20):
+            self.create_article(
+                f"uniquequery {index}", "uniquequery", is_published=bool(index % 2),
+                created_at=timezone.now() + timedelta(days=1),
+            )
+        backend = rebuild_vendor_index()
+        results, used = search_articles("uniquequery")
+        self.assertEqual([item["url"] for item in results], [visible.get_absolute_url()])
+        if connection.vendor == "sqlite" and backend == "sqlite-fts5":
+            self.assertEqual(used, backend)
 
     def test_server_articles(self):
         visible = self.create_article("Search target", "A distinctive pangbai phrase")

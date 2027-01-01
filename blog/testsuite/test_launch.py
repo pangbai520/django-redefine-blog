@@ -1,4 +1,5 @@
 import hashlib
+import os
 import re
 import tempfile
 import zipfile
@@ -62,11 +63,37 @@ class LaunchReadinessTests(TestCase):
                 found = Path(finders.find(asset)).resolve()
                 self.assertTrue(found.is_relative_to(vendor_root))
                 self.assertIn(marker, found.read_text(encoding="utf-8"))
+
     def test_health_caching(self):
         response = self.client.get(reverse("health"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
         self.assertIn("no-cache", response.headers["Cache-Control"])
+
+    @override_settings(
+        DEBUG=False, ALLOWED_HOSTS=["example.com"], SECURE_SSL_REDIRECT=True,
+        SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+    )
+    def test_health_probes(self):
+        headers = {"HTTP_HOST": "example.com", "HTTP_X_FORWARDED_PROTO": "https"}
+        for method in (self.client.get, self.client.head):
+            self.assertEqual(method(reverse("health"), **headers).status_code, 200)
+        self.assertEqual(self.client.post(reverse("health"), **headers).status_code, 405)
+        with self.assertLogs("django.security.DisallowedHost", level="ERROR"):
+            headers["HTTP_HOST"] = "unlisted.example"
+            self.assertEqual(self.client.get(reverse("health"), **headers).status_code, 400)
+
+    def test_systemd_paths(self):
+        root = settings.BASE_DIR
+        doc = (root / "DEPLOYMENT.md").read_text(encoding="utf-8")
+        venv = re.search(r"python3 -m venv (\S+)", doc)[1]
+        for unit in ("django-redefine-blog.service", "django-redefine-blog-backup.service"):
+            text = (root / "deploy" / unit).read_text(encoding="utf-8")
+            directory = re.search(r"^WorkingDirectory=(.+)$", text, re.M)[1]
+            executables = re.findall(r"^ExecStart=(\S+)", text, re.M)
+            self.assertTrue(executables)
+            for executable in executables:
+                self.assertTrue(executable.startswith(f"{directory}/{venv}/bin/"), executable)
 
     def test_demo_filter(self):
         patterns = apps.get_app_config("staticfiles").ignore_patterns
@@ -177,6 +204,46 @@ class LaunchReadinessTests(TestCase):
 
 
 class PortableRestoreTests(TransactionTestCase):
+    def test_legacy_slug(self):
+        # Django loads archive records with raw=True and skips AutoSlugField.
+        article = ArticleModel(title="🎉", content="Body", slug="")
+        article.save_base(raw=True)
+        article.refresh_from_db()
+        self.assertTrue(article.slug)
+        self.assertIn(article.slug, article.get_absolute_url())
+
+    def test_shared_images(self):
+        def photo(color):
+            data = BytesIO()
+            Image.new("RGB", (3, 3), color).save(data, "PNG")
+            return SimpleUploadedFile("photo.png", data.getvalue(), "image/png")
+
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=Path(folder, "media")):
+            site = SiteConfiguration.objects.create(light_image=photo("red"))
+            first = ArticleModel.objects.create(title="First", cover=photo("red"), banner=photo("red"))
+            second = ArticleModel.objects.create(title="Second", cover=photo("red"))
+            self.assertEqual(first.cover.name, second.cover.name)
+            self.assertEqual(first.banner.name, site.light_image.name)
+            cover, banner = Path(second.cover.path), Path(site.light_image.path)
+            for path in (cover, banner):
+                os.utime(path, (1_600_000_000, 1_600_000_000))
+
+            first.cover = photo("blue")
+            first.save()
+            self.assertTrue(cover.is_file())
+            first.cover = photo("red")
+            first.save()
+            first.delete()
+            call_command("cleanup_orphan_uploads", stdout=StringIO())
+            self.assertTrue(cover.is_file())
+            self.assertTrue(banner.is_file())
+            export_archive(Path(folder, "shared.zip"))
+
+            second.delete()
+            call_command("cleanup_orphan_uploads", stdout=StringIO())
+            self.assertFalse(cover.exists())
+            self.assertTrue(banner.is_file())
+
     def test_replace_file(self):
         with (
             tempfile.TemporaryDirectory(dir=settings.BASE_DIR) as temporary,
@@ -300,6 +367,55 @@ class PortableRestoreTests(TransactionTestCase):
 
 
 class MediaStorageCommandTests(TestCase):
+    def test_migrate_versions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "source")
+            path = source / "audio" / "track.mp3"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"ID3 test audio")
+            link = "[Audio](/resources/audio/track.mp3?v=1#start)"
+            article = ArticleModel.objects.create(
+                title="Audio", is_published=True, content=link, excerpt=link,
+            )
+            article.content = "Changed " + link
+            article.save()
+            base = "https://cdn.example.com"
+            with override_settings(MEDIA_ROOT=Path(folder, "target"), MEDIA_URL=base + "/",
+                                   MEDIA_PUBLIC_BASE_URL=base):
+                args = {"source": str(source), "delete_local": True, "stdout": StringIO()}
+                with self.assertRaisesMessage(CommandError, "local media URL"):
+                    call_command("migrate_media_storage", skip_url_rewrite=True, **args)
+                self.assertTrue(path.exists())
+                call_command("migrate_media_storage", dry_run=True, **args)
+                self.assertTrue(path.exists())
+                self.assertEqual(article.revisions.get().excerpt, link)
+                call_command("migrate_media_storage", **args)
+                self.assertFalse(path.exists())
+                article.refresh_from_db()
+                new = link.replace("/resources", base)
+                for row in (article, article.revisions.get()):
+                    self.assertIn(new, row.content)
+                    self.assertEqual(row.excerpt, new)
+                self.assertEqual(article.search_document.excerpt, new)
+
+    def test_unmapped_revision(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "source")
+            source.mkdir()
+            path = source / "track.mp3"
+            path.write_bytes(b"audio")
+            link = "[Audio](/resources/track.mp3)"
+            article = ArticleModel.objects.create(title="Audio", content=link)
+            article.revisions.create(title="Old", excerpt="/resources/missing.mp3", content="")
+            with override_settings(MEDIA_ROOT=Path(folder, "target"), MEDIA_URL="https://cdn.example/",
+                                   MEDIA_PUBLIC_BASE_URL="https://cdn.example"):
+                with self.assertRaisesMessage(CommandError, "ArticleRevision"):
+                    call_command("migrate_media_storage", source=str(source), delete_local=True)
+            article.refresh_from_db()
+            self.assertEqual(article.content, link)
+            self.assertTrue(path.exists())
+
+
     @override_settings(
         STORAGES={
             "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},

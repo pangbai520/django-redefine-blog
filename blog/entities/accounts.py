@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.db import models, transaction
+from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -99,8 +99,6 @@ class UserProfile(models.Model):
         self, *, display_name, website="", avatar=None, remove_avatar=False
     ):
         """Store a public identity draft without changing the live profile."""
-        replaced_storage = self.pending_avatar.storage if self.pending_avatar else None
-        replaced_name = self.pending_avatar.name if self.pending_avatar else ""
         self.pending_display_name = display_name.strip()
         self.pending_website = website.strip()
         if avatar is not None:
@@ -123,16 +121,8 @@ class UserProfile(models.Model):
                 "profile_review_requested_at",
             )
         )
-        if replaced_name and replaced_name != self.pending_avatar.name:
-            transaction.on_commit(
-                lambda storage=replaced_storage, name=replaced_name: storage.delete(
-                    name
-                )
-            )
 
     def clear_pending(self):
-        pending_storage = self.pending_avatar.storage if self.pending_avatar else None
-        pending_name = self.pending_avatar.name if self.pending_avatar else ""
         self.pending_display_name = ""
         self.pending_website = ""
         self.pending_avatar = None
@@ -149,18 +139,12 @@ class UserProfile(models.Model):
                 "profile_review_requested_at",
             )
         )
-        if pending_name:
-            transaction.on_commit(
-                lambda storage=pending_storage, name=pending_name: storage.delete(name)
-            )
 
     def approve_pending(self):
         """Publish the staged identity and leave unrelated account data alone."""
         if not self.profile_review_pending:
             return False
 
-        pending_storage = self.pending_avatar.storage if self.pending_avatar else None
-        pending_name = self.pending_avatar.name if self.pending_avatar else ""
         self.display_name = self.pending_display_name
         self.website = self.pending_website
         if self.pending_avatar_change:
@@ -196,10 +180,6 @@ class UserProfile(models.Model):
                 "profile_review_requested_at",
             )
         )
-        if pending_name:
-            transaction.on_commit(
-                lambda storage=pending_storage, name=pending_name: storage.delete(name)
-            )
         return True
 
     def __str__(self):

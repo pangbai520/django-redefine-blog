@@ -113,6 +113,12 @@ and private site data. Keep it outside the media and static directories and
 copy it off the server. If you used to serve backups from a public directory,
 move them and clear any cached copies.
 
+Several posts can share a cover. Removing one post leaves the file in place.
+The backup service runs `cleanup_orphan_uploads` after each backup. It checks
+which files are still in use and skips files modified in the last 72 hours
+by default when scanning the upload directories. To preview a manual cleanup,
+run `python manage.py cleanup_orphan_uploads --dry-run`.
+
 ### Existing Compose volumes
 
 For local storage, Compose mounts `media_data` at `/srv/django-redefine-blog/media`.

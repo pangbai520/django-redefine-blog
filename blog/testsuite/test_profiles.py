@@ -343,6 +343,17 @@ class UserProfileTests(TestCase):
             self.assertFalse(self.user.profile.pending_avatar)
             self.assertFalse(self.user.profile.profile_review_pending)
 
+    def test_shared_avatar(self):
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            profile = self.user.profile
+            profile.avatar = avatar_upload()
+            profile.save()
+            profile.stage_profile_changes(display_name="reader", avatar=avatar_upload())
+            self.assertEqual(profile.avatar.name, profile.pending_avatar.name)
+            with self.captureOnCommitCallbacks(execute=True):
+                profile.clear_pending()
+            self.assertTrue(Path(profile.avatar.path).exists())
+
     def test_approved_profile(self):
         self.site.comment_profile_review_enabled = True
         self.site.save(update_fields=("comment_profile_review_enabled",))

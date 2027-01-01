@@ -3,7 +3,6 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
-from django_cleanup.cleanup import cleanup_ignore
 
 
 class Comment(models.Model):
@@ -148,7 +147,6 @@ class Comment(models.Model):
         return f"{self.display_name}: {self.content[:40]}"
 
 
-@cleanup_ignore
 class CommentImage(models.Model):
     """An uploaded comment image, retained only while a comment references it."""
 

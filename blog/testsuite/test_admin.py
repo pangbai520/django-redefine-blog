@@ -128,6 +128,30 @@ class AdminExperienceTests(TestCase):
         self.assertEqual(filters, ["created_at", "category", "tags"])
         self.assertEqual(FriendCategoryAdmin.list_filter, ())
 
+    def test_symbol_slugs(self):
+        post = self.client.post(reverse("admin:blog_articlemodel_add"), {
+            "title": "🎉🎉", "content": "Fireworks", "sticky": "0",
+            "created_at_0": "2024-01-01", "created_at_1": "12:00:00", "_save": "publish",
+        })
+        self.assertEqual(post.status_code, 302)
+        article = ArticleModel.objects.get(title="🎉🎉")
+        self.assertTrue(article.slug)
+        for title in ("🎉🎉", "!!!"):
+            other = ArticleModel.objects.create(title=title, content="Body")
+            self.assertTrue(other.slug)
+            self.assertNotEqual(other.slug, article.slug)
+        for model, relation in ((Category, article.category), (Tag, article.tags)):
+            item = model.objects.create(name="🎉")
+            self.assertTrue(item.slug)
+            relation.add(item)
+
+        for path in (
+            "/", article.get_absolute_url(), "/archives/", "/feed.xml", "/sitemap.xml",
+            "/search.json?q=Fireworks", reverse("admin:blog_articlemodel_change", args=[article.pk]),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
     def test_taxonomy_slugs(self):
         category = Category.objects.create(name="编程语言")
         tag = Tag.objects.create(name="Python Tricks")

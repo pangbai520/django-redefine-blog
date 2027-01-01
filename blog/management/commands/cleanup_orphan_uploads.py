@@ -130,8 +130,12 @@ class Command(BaseCommand):
                 if image and not image.leases.exists() and not image_referenced(image):
                     image.delete()
                     editor_count += 1
-        for name in storage_orphans:
-            default_storage.delete(name)
+        if storage_orphans:
+            # An upload can reuse an existing hash while the storage scan runs.
+            storage_orphans = set(storage_orphans) - referenced_files()
+            storage_count = len(storage_orphans)
+            for name in storage_orphans:
+                default_storage.delete(name)
         self.stdout.write(
             self.style.SUCCESS(
                 f"Deleted {comment_count} comment image(s) and "

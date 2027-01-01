@@ -54,6 +54,13 @@ def published_cache_timeout(default_timeout):
     return publication_window(default_timeout)[1]
 
 
+def cached_listing(name, queryset, timeout=600):
+    """Share only public rows. The page also contains each visitor's CSRF form."""
+    window, timeout = publication_window(timeout)
+    key = query_cache_key("content", f"listing:{name}:{window}")
+    return cache.get_or_set(key, lambda: list(queryset), timeout)
+
+
 def versioned_cache_page(namespace, timeout=3600):
     """Cache a public view until its content version or publish window changes."""
 

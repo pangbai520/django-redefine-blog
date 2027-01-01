@@ -50,6 +50,11 @@ class Category(models.Model):
         verbose_name=_("parent category"),
     )
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(slug=""), name="blog_category_slug_nonempty"),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -82,6 +87,11 @@ class Tag(models.Model):
         always_update=False,
         slugify=unicode_slugify,
     )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(slug=""), name="blog_tag_slug_nonempty"),
+        ]
 
     def __str__(self):
         return self.name
@@ -193,6 +203,11 @@ class ArticleModel(models.Model):
     view_count = models.PositiveBigIntegerField(
         _("view count"), default=0, editable=False
     )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(slug=""), name="blog_article_slug_nonempty"),
+        ]
 
     def _categories_meta(self, site, *, limited):
         categories_display = []

@@ -175,64 +175,52 @@ def _database_results(query, limit):
     )
 
 
-def _sqlite_results(query, limit):
-    compact = "".join(_tokens(query))
-    if len(compact) < 3 or not _fts_exists():
-        return None
-    quoted = (f'"{token.replace(chr(34), chr(34) * 2)}"' for token in _tokens(query))
-    match_query = " AND ".join(quoted)
+def _ranked_results(table, id_column, match, order, params, limit):
+    # Apply the same publication rules as the ORM before taking the top hits.
+    visible = ArticleModel.objects.in_state("published").values("pk")
+    sql, values = visible.query.sql_with_params()
     try:
-        with connection.cursor() as cursor:
+        with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute(
-                f"SELECT rowid FROM {SQLITE_FTS_TABLE} WHERE {SQLITE_FTS_TABLE} MATCH %s "
-                "ORDER BY bm25(blog_article_search_fts, 8.0, 1.0) LIMIT %s",
-                [match_query, limit],
+                f"SELECT {id_column} FROM {connection.ops.quote_name(table)} "
+                f"WHERE {id_column} IN ({sql}) AND {match} ORDER BY {order} LIMIT %s",
+                [*values, *params, limit],
             )
             ids = [row[0] for row in cursor.fetchall()]
     except DatabaseError:
         return None
     return _ordered_docs(ids)
+
+
+def _sqlite_results(query, limit):
+    tokens = _tokens(query)
+    if len("".join(tokens)) < 3 or not _fts_exists():
+        return None
+    return _ranked_results(
+        SQLITE_FTS_TABLE, "rowid", f"{SQLITE_FTS_TABLE} MATCH %s",
+        f"bm25({SQLITE_FTS_TABLE}, 8.0, 1.0)",
+        [" AND ".join(f'"{token}"' for token in tokens)], limit,
+    )
 
 
 def _mysql_results(query, limit):
-    table = ArticleSearchDocument._meta.db_table
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                f"SELECT article_id FROM `{table}` WHERE MATCH(title, content) "
-                "AGAINST (%s IN NATURAL LANGUAGE MODE) ORDER BY "
-                "MATCH(title, content) AGAINST (%s IN NATURAL LANGUAGE MODE) DESC LIMIT %s",
-                [query, query, limit],
-            )
-            ids = [row[0] for row in cursor.fetchall()]
-    except DatabaseError:
-        return None
-    return _ordered_docs(ids)
+    match = "MATCH(title, content) AGAINST (%s IN NATURAL LANGUAGE MODE)"
+    return _ranked_results(
+        ArticleSearchDocument._meta.db_table, "article_id", match, f"{match} DESC",
+        [query, query], limit,
+    )
 
 
 def _postgresql_results(query, limit):
     # PostgreSQL's built-in dictionaries do not segment continuous CJK text.
-    # Keep those queries correct with the portable substring backend unless a
-    # deployment later opts into a dedicated tokenizer.
     if re.search(r"[\u3400-\u9fff]", query):
         return None
-    try:
-        table = ArticleSearchDocument._meta.db_table
-        vector = (
-            "to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, ''))"
-        )
-        with connection.cursor() as cursor:
-            cursor.execute(
-                f'SELECT article_id FROM "{table}" '
-                f"WHERE {vector} @@ websearch_to_tsquery('simple', %s) "
-                f"ORDER BY ts_rank({vector}, websearch_to_tsquery('simple', %s)) DESC "
-                "LIMIT %s",
-                [query, query, limit],
-            )
-            ids = [row[0] for row in cursor.fetchall()]
-        return _ordered_docs(ids)
-    except DatabaseError:
-        return None
+    vector = "to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(content, ''))"
+    search = "websearch_to_tsquery('simple', %s)"
+    return _ranked_results(
+        ArticleSearchDocument._meta.db_table, "article_id", f"{vector} @@ {search}",
+        f"ts_rank({vector}, {search}) DESC", [query, query], limit,
+    )
 
 
 def _ordered_docs(ids):
@@ -270,7 +258,7 @@ def search_articles(query, limit=SEARCH_LIMIT):
         return [], "empty"
     limit = max(1, min(int(limit), 50))
     window, timeout = publication_window(15 * 60)
-    key = query_cache_key("search", f"ids-v1:{window}:{connection.vendor}:{limit}:{query.casefold()}")
+    key = query_cache_key("search", f"ids-v2:{window}:{connection.vendor}:{limit}:{query.casefold()}")
     cached = cache.get(key)
     if cached is not None:
         # Cache ranking only. Recheck visibility and render the current document.

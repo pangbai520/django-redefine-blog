@@ -119,6 +119,7 @@ class Command(BaseCommand):
             path_map,
             targets,
             rewrite_urls=rewrite_urls,
+            delete_local=options["delete_local"],
             dry_run=options["dry_run"],
         )
 

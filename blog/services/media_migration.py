@@ -34,15 +34,16 @@ IMAGE_PREFIXES = frozenset(
     }
 )
 LOCAL_MEDIA_RE = re.compile(
-    r"(?<![A-Za-z0-9])(?P<url>/resources/(?P<name>[^\s\"'<>)}\]\u3002"
+    r"(?<![A-Za-z0-9])(?P<url>/resources/(?P<name>[^?#\s\"'<>)}\]\u3002"
     r"\uff0c\uff1b\uff01\uff1f]+))"
 )
-CONTENT_MODELS = (
-    "ArticleModel",
-    "Comment",
-    "StandalonePage",
-    "StandalonePageTranslation",
-)
+CONTENT_FIELDS = {
+    "ArticleModel": ("content", "excerpt"),
+    "ArticleRevision": ("content", "excerpt"),
+    "Comment": ("content",),
+    "StandalonePage": ("content",),
+    "StandalonePageTranslation": ("content",),
+}
 
 
 def file_digest(handle):
@@ -147,32 +148,51 @@ def _rewrite_files(path_map, dry_run):
     return changed_refs
 
 
-def rewrite_database(path_map, targets, *, rewrite_urls=True, dry_run=False):
+def _rewrite_row(obj, fields, targets, delete_local):
+    total = 0
+    for field in fields:
+        value = getattr(obj, field)
+        if targets:
+            value, count = _rewrite_content(value, targets)
+            if count:
+                setattr(obj, field, value)
+                total += count
+        if delete_local and LOCAL_MEDIA_RE.search(value or ""):
+            raise CommandError(
+                f"{obj._meta.object_name} {obj.pk} still has a local media URL in {field}. "
+                "Local files were kept."
+            )
+    return total
+
+
+def rewrite_database(
+    path_map, targets, *, rewrite_urls=True, dry_run=False, delete_local=False,
+):
     """Update stored file keys and verified local media links atomically."""
+    from blog.services.search import index_article
+
     changed_rows = 0
     changed_urls = 0
     with transaction.atomic():
         changed_refs = _rewrite_files(path_map, dry_run)
-        if rewrite_urls:
-            for model_name in CONTENT_MODELS:
+        if not rewrite_urls:
+            targets = {}
+        if targets or delete_local:
+            for model_name, fields in CONTENT_FIELDS.items():
                 model = apps.get_model("blog", model_name)
+                columns = (*fields, "title") if model_name == "ArticleModel" else fields
                 changed = []
-                for obj in model.objects.only("pk", "content").iterator(
-                    chunk_size=200
-                ):
-                    content, count = _rewrite_content(obj.content, targets)
-                    if not count:
-                        continue
-                    obj.content = content
-                    changed.append(obj)
-                    changed_urls += count
+                for obj in model.objects.only(*columns).iterator(chunk_size=200):
+                    count = _rewrite_row(obj, fields, targets, delete_local)
+                    if count:
+                        changed.append(obj)
+                        changed_urls += count
                 changed_rows += len(changed)
                 if changed and not dry_run:
-                    model.objects.bulk_update(
-                        changed,
-                        ("content",),
-                        batch_size=200,
-                    )
+                    model.objects.bulk_update(changed, fields, batch_size=200)
+                    if model_name == "ArticleModel":
+                        for article in changed:
+                            index_article(article)
         if not dry_run and (changed_refs or changed_rows):
             transaction.on_commit(cache.clear)
     return changed_refs, changed_rows, changed_urls

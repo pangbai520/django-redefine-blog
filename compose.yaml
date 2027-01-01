@@ -6,6 +6,7 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: config.settings_production
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
       DB_ENGINE: postgresql
       DB_HOST: database
       DB_PORT: 5432
@@ -25,13 +26,24 @@ services:
       database: {condition: service_healthy}
       cache: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/health/', headers={'X-Forwarded-Proto':'https'}), timeout=5)"]
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          host = os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0].strip().lstrip('.');
+          request = urllib.request.Request('http://127.0.0.1:8000/health/',
+          headers={'Host': host, 'X-Forwarded-Proto': 'https'});
+          urllib.request.urlopen(request, timeout=5)
       interval: 30s
       timeout: 10s
       retries: 3
 
   proxy:
     image: nginx:1.28-alpine
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
     restart: unless-stopped
     ports:
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:80"
@@ -42,7 +54,12 @@ services:
     depends_on:
       web: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "--header=X-Forwarded-Proto: https", "http://127.0.0.1/health/"]
+      test:
+        - CMD-SHELL
+        - >-
+          host=$${DJANGO_ALLOWED_HOSTS%%,*};
+          wget -q -O /dev/null --header="Host: $${host#.}"
+          --header="X-Forwarded-Proto: https" http://127.0.0.1/health/
       interval: 30s
       timeout: 10s
       retries: 3

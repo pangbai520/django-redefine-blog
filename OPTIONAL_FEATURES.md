@@ -107,11 +107,11 @@ python manage.py migrate_media_storage --dry-run
 python manage.py migrate_media_storage
 ```
 
-The command copies every file under `MEDIA_ROOT`, checks existing objects, and
-rewrites legacy relative `/resources/` links in articles, comments, and custom
-pages only when the matching object was included in the migration. A dry run
-reports the same counts without uploading files or changing the database. Use
-`--skip-url-rewrite` for a copy-only run.
+The command copies the files under `MEDIA_ROOT` and updates relative
+`/resources/` links in articles, excerpts, saved revisions, comments and
+custom pages, including translations. Only links to copied files change.
+Use `--dry-run` to preview the counts or `--skip-url-rewrite` to leave
+links alone.
 
 Uploaded raster images use SHA-256 object names after safe re-encoding. During
 migration, older image objects that still contain an original filename are
@@ -126,7 +126,8 @@ portable archive. The daily orphan cleanup also scans managed remote folders
 after the normal database cleanup.
 
 Local files are retained by default as a rollback copy. Add `--delete-local`
-only after the migrated site and a fresh backup have been verified. Differing
+only after the migrated site and a fresh backup have been verified. If a local
+link remains in any of these fields, the command keeps the source files. Differing
 objects stop the migration unless `--replace` is explicitly supplied.
 
 Advanced deployments may use `MEDIA_STORAGE=custom`, `MEDIA_CUSTOM_BACKEND` and
@@ -141,6 +142,9 @@ Copy `.env.example` to `.env`, replace the sample secrets and run:
 ```bash
 docker compose up -d --build
 ```
+
+Put the public domain first in `DJANGO_ALLOWED_HOSTS`. Both health checks
+connect to the local container and send that domain in the `Host` header.
 
 The stack contains Nginx, Django/Gunicorn, PostgreSQL and Redis. Nginx binds to
 `127.0.0.1:8000` by default so that a host-level TLS proxy can sit in front of
