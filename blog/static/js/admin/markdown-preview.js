@@ -40,7 +40,11 @@
       state = {
         content: null,
         controller: null,
+        followEditor: true,
         host: null,
+        previewTop: 0,
+        previewAtBottom: false,
+        rendered: false,
         requestNumber: 0,
         shell: null,
         timer: null,
@@ -55,15 +59,22 @@
     return range > 0 ? Math.min(1, Math.max(0, scrollTop / range)) : 0;
   }
 
-  function syncPreview(editor) {
+  function setPreviewTop(surface, state, top) {
+    surface.scrollTop = top;
+    state.previewTop = surface.scrollTop;
+    const range = surface.scrollHeight - surface.clientHeight;
+    state.previewAtBottom = range > 0 && range - state.previewTop <= 1;
+  }
+
+  function syncPreview(editor, state) {
     const surface = previewSurface(editor);
     const info = editor.cm?.getScrollInfo();
-    if (!surface || !info) return;
+    if (!surface || !info || !state.followEditor) return;
 
     const ratio = scrollRatio(info.top, info.height, info.clientHeight);
     const targetTop = ratio * (surface.scrollHeight - surface.clientHeight);
     if (Math.abs(surface.scrollTop - targetTop) >= 1) {
-      surface.scrollTop = targetTop;
+      setPreviewTop(surface, state, targetTop);
     }
   }
 
@@ -164,7 +175,10 @@
 
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(function () {
-        syncPreview(editor);
+        const surface = previewSurface(editor);
+        if (surface && state.previewAtBottom) {
+          setPreviewTop(surface, state, surface.scrollHeight);
+        }
       });
       observer.observe(host);
       state.resizeObserver = observer;
@@ -174,10 +188,20 @@
 
   function updatePreview(editor, state, html) {
     if (!state.content) return;
-    state.content.innerHTML = sanitizePreviewHtml(html);
-    window.requestAnimationFrame(function () {
-      syncPreview(editor);
-    });
+    const surface = previewSurface(editor);
+    const top = surface.scrollTop;
+    const range = surface.scrollHeight - surface.clientHeight;
+    const atBottom = state.rendered && range > 0 && range - top <= 1;
+    const sanitized = sanitizePreviewHtml(html);
+    if (sanitized === state.content.innerHTML && state.rendered) return;
+
+    state.content.innerHTML = sanitized;
+    if (!state.rendered) {
+      state.rendered = true;
+      syncPreview(editor, state);
+    } else {
+      setPreviewTop(surface, state, atBottom ? surface.scrollHeight : top);
+    }
   }
 
   async function requestServerPreview(editor, mode, state, requestNumber) {
@@ -225,6 +249,24 @@
     );
   }
 
+  function installEditorSwitch(wrapper, editor, state) {
+    const template = document.getElementById("rd-editor-controls");
+    if (!template || !wrapper.closest(".article-layout")) return;
+    const controls = template.content.firstElementChild.cloneNode(true);
+    const [edit, preview] = controls.querySelectorAll("button");
+    function select(showPreview) {
+      edit.setAttribute("aria-pressed", String(!showPreview));
+      preview.setAttribute("aria-pressed", String(showPreview));
+      wrapper.classList.toggle("rd-preview-only", showPreview);
+      if (showPreview) syncPreview(editor, state);
+      else editor.cm.refresh();
+    }
+    edit.addEventListener("click", () => select(false));
+    preview.addEventListener("click", () => select(true));
+    wrapper.before(controls);
+    editor.cm.refresh();
+  }
+
   function attach(editor, mode, originalChange) {
     const surface = previewSurface(editor);
     const wrapper = editor.editor?.get(0);
@@ -234,6 +276,33 @@
     if (!createPreview(editor, state)) return;
     surface.classList.add("redefine-live-preview");
     wrapper.classList.add("redefine-live-preview-ready");
+    installEditorSwitch(wrapper, editor, state);
+
+    // A reader scrolling the preview can keep that position while typing.
+    surface.addEventListener("scroll", function () {
+      if (Math.abs(surface.scrollTop - state.previewTop) < 1) return;
+      state.followEditor = false;
+      state.previewTop = surface.scrollTop;
+      const range = surface.scrollHeight - surface.clientHeight;
+      state.previewAtBottom = range > 0 && range - state.previewTop <= 1;
+    });
+
+    const source = editor.cm.getScrollerElement();
+    const resumeSync = () => {
+      state.followEditor = true;
+    };
+    source.addEventListener("wheel", resumeSync, { passive: true });
+    source.addEventListener("touchmove", resumeSync, { passive: true });
+    wrapper.addEventListener("pointerdown", function (event) {
+      if (event.target === source || event.target.closest(".CodeMirror-vscrollbar")) {
+        resumeSync();
+      }
+    });
+    editor.cm.on("keydown", function (_, event) {
+      if (["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+        resumeSync();
+      }
+    });
 
     editor.cm.on("change", function () {
       editor.cm.save();
@@ -241,7 +310,7 @@
       render(editor, mode);
     });
     editor.cm.on("scroll", function () {
-      syncPreview(editor);
+      syncPreview(editor, state);
     });
 
     const themeObserver = new MutationObserver(function () {

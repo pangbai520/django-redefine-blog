@@ -8,7 +8,8 @@ from django.db import transaction
 from django.db.models import FileField
 from django.utils import timezone
 
-from blog.models import CommentImage, EditorImage, EditorImageLease
+from blog.entities.articles import ARTICLE_DRAFT_AGE
+from blog.models import ArticleDraft, CommentImage, EditorImage, EditorImageLease
 from blog.services.editor_images import IMAGE_RE, image_referenced, rebuild_refs
 from blog.services.media_storage import walk_files
 
@@ -91,6 +92,7 @@ class Command(BaseCommand):
         comment_cutoff = timezone.now() - timedelta(hours=hours)
         draft_cutoff = timezone.now() - timedelta(hours=draft_hours)
         if not options["dry_run"]:
+            ArticleDraft.objects.filter(updated_at__lte=timezone.now() - ARTICLE_DRAFT_AGE).delete()
             EditorImageLease.objects.filter(created_at__lt=draft_cutoff).delete()
             rebuild_refs()
         uploads = CommentImage.objects.filter(

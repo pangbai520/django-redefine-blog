@@ -5,7 +5,7 @@ from django.contrib.admin.widgets import AdminSplitDateTime
 from django.db import models, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
-from django.urls import reverse
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _, ngettext
@@ -30,6 +30,7 @@ from blog.models import (
 from blog.services.articles import set_publication
 from blog.services.geo import get_ip_location
 
+from .article_drafts import ArticleDraftAdminMixin
 from .forms import SafeImageUploadAdminMixin
 from .workspace import ArticleWorkspaceMixin, edit_stamp
 
@@ -154,8 +155,10 @@ class PublicationFilter(admin.SimpleListFilter):
 
 
 @admin.register(ArticleModel)
-class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.ModelAdmin):
+class ArticleAdmin(ArticleDraftAdminMixin, ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.ModelAdmin):
     form = ArticleAdminForm
+    change_form_template = "admin/blog/articlemodel/draft_change_form.html"
+    change_list_template = "admin/blog/articlemodel/draft_change_list.html"
     list_display = (
         "title",
         "publication_state",
@@ -191,6 +194,16 @@ class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.Model
         "disable_reactions",
     )
 
+    def changelist_view(self, request, extra_context=None):
+        context = {"can_open_drafts": self.has_add_permission(request) or self.has_change_permission(request)}
+        context.update(extra_context or {})
+        return super().changelist_view(request, extra_context=context)
+
+    def get_urls(self):
+        return [
+            path("drafts/", self.admin_site.admin_view(self.drafts_view), name="blog_articlemodel_drafts"),
+        ] + super().get_urls()
+
     def save_model(self, request, obj, form, change):
         overridden = getattr(form, "updated_at_overridden", None)
         if overridden is None:
@@ -198,6 +211,14 @@ class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.Model
         if change and not overridden:
             obj.updated_at = timezone.now()
         super().save_model(request, obj, form, change)
+
+    def response_add(self, request, obj, **kwargs):
+        self.clear_draft(request, None)
+        return super().response_add(request, obj, **kwargs)
+
+    def response_change(self, request, obj):
+        self.clear_draft(request, obj)
+        return super().response_change(request, obj)
 
     object_history_template = "admin/blog/articlemodel/versions.html"
 
@@ -235,7 +256,9 @@ class ArticleAdmin(ArticleWorkspaceMixin, SafeImageUploadAdminMixin, admin.Model
     def publication_state(self, obj):
         state = obj.publication_state()
         css_class = "admin-status admin-status-active" if state == "published" else "admin-status"
-        return format_html('<span class="{}">{}</span>', css_class, PUBLICATION_LABELS[state])
+        return format_html(
+            '<span class="{}" data-state="{}">{}</span>', css_class, state, PUBLICATION_LABELS[state],
+        )
 
     @admin.action(permissions=["change"], description=_("Publish selected articles"))
     def publish_articles(self, request, queryset):
@@ -438,6 +461,7 @@ class EditorImageFolderAdmin(admin.ModelAdmin):
 
 @admin.register(ArticleReactionVote)
 class ArticleReactionVoteAdmin(admin.ModelAdmin):
+    change_list_template = "admin/blog/articlereactionvote/change_list.html"
     list_display = (
         "article",
         "reaction_preview",
@@ -465,6 +489,36 @@ class ArticleReactionVoteAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
     date_hierarchy = "updated_at"
     list_select_related = ("article", "user")
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, extra_context)
+        context = getattr(response, "context_data", None)
+        if not context or "cl" not in context or context["cl"].is_popup:
+            return response
+
+        # Count the entire filtered result, independently of the detail page.
+        votes = (
+            context["cl"].queryset.values("article_id", "article__title", "reaction")
+            .annotate(count=models.Count("pk", distinct=True))
+            .order_by("article__title", "article_id", "reaction")
+        )
+        options = SiteConfiguration.get_config().article_reaction_options
+        rows = {}
+        for vote in votes:
+            row = rows.setdefault(vote["article_id"], {
+                "title": vote["article__title"], "ratings": [], "total": 0,
+            })
+            index = vote["reaction"]
+            option = options[index] if index < len(options) else {}
+            row["ratings"].append({
+                "name": option.get("name") or f"#{index + 1}",
+                "image": option.get("image_url"),
+                "count": vote["count"],
+            })
+            row["total"] += vote["count"]
+        context["rating_summaries"] = list(rows.values())
+        return response
+
 
     @admin.display(description=_("Rating"), ordering="reaction")
     def reaction_preview(self, obj):

@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib import admin
 from django.db import models, transaction
+from django.utils.html import format_html
+from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from blog.models import (
@@ -28,15 +30,15 @@ class CommentEmojiInline(admin.TabularInline):
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
     list_display = (
-        "display_name",
+        "comment_summary",
+        "review_status",
         "comment_target",
-        "is_approved",
-        "is_sticky",
+        "pinned",
+        "admin_like_count",
+        "comment_date",
         "ip_address",
         "browser",
         "operating_system",
-        "created_at",
-        "admin_like_count",
     )
     list_filter = ("is_approved", "is_sticky", "created_at")
     search_fields = (
@@ -51,7 +53,7 @@ class CommentAdmin(admin.ModelAdmin):
     raw_id_fields = ("article", "page")
     readonly_fields = ("created_at", "updated_at")
     date_hierarchy = "created_at"
-    list_select_related = ("article", "page", "author", "parent")
+    list_select_related = ("article", "page", "author__profile", "parent")
     list_per_page = 50
     actions = ("approve_comments", "hold_comments", "pin_comments", "unpin_comments")
 
@@ -61,6 +63,27 @@ class CommentAdmin(admin.ModelAdmin):
             .get_queryset(request)
             .annotate(_admin_like_count=models.Count("likes"))
         )
+
+    @admin.display(description=_("Comment"))
+    def comment_summary(self, obj):
+        return format_html(
+            '<span>{}</span><span class="rd-comment-text">{}</span>',
+            obj.display_name, Truncator(obj.content).chars(120),
+        )
+
+    @admin.display(description=_("Status"), ordering="is_approved")
+    def review_status(self, obj):
+        if obj.is_approved:
+            return format_html('<span class="admin-status admin-status-active">{}</span>', _("Approved"))
+        return format_html('<span class="admin-status admin-status-pending">{}</span>', _("Review pending"))
+
+    @admin.display(description=_("Pinned"), ordering="is_sticky", boolean=True)
+    def pinned(self, obj):
+        return obj.is_sticky
+
+    @admin.display(description=_("Created at"), ordering="created_at")
+    def comment_date(self, obj):
+        return obj.created_at
 
     @admin.display(description=_("Page"), ordering="article__title")
     def comment_target(self, obj):

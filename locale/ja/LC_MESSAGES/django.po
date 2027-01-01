@@ -2883,3 +2883,57 @@ msgstr "失敗した画像をスキップ"
 
 msgid "Insertion point removed. Place the cursor and retry."
 msgstr "挿入位置が削除されました。カーソルを置いて再試行してください。"
+
+msgid "Recently edited"
+msgstr "最近編集した記事"
+
+msgid "Columns"
+msgstr "表示列"
+
+msgid "Reset columns"
+msgstr "列をリセット"
+
+msgid "Search menu"
+msgstr "メニューを検索"
+
+msgid "No matching menu items."
+msgstr "一致するメニュー項目がありません。"
+
+msgid "Documentation"
+msgstr "ドキュメント"
+
+msgid "All articles"
+msgstr "すべての記事"
+
+msgid "Approved"
+msgstr "承認済み"
+
+msgid "Total"
+msgstr "合計"
+
+msgid "Article rating totals"
+msgstr "記事評価の合計"
+
+msgid "Draft box"
+msgstr "下書き箱"
+
+msgid "No unsaved article drafts."
+msgstr "未保存の記事の下書きはありません。"
+
+msgid "Restore draft"
+msgstr "下書きを復元"
+
+msgid "Untitled article"
+msgstr "無題の記事"
+
+msgid "Could not access the article drafts."
+msgstr "記事の下書きにアクセスできませんでした。"
+
+msgid "Autosaved for 3 days"
+msgstr "自動保存済み（3日間）"
+
+msgid "Unsaved article drafts are kept for three days."
+msgstr "未保存の記事の下書きは3日間保存されます。"
+
+msgid "Delete this autosave?"
+msgstr "この自動保存を削除しますか？"

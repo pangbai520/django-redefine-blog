@@ -1,0 +1,20 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+    {% if not is_popup and can_open_drafts %}
+        <li>
+            <button class="article-draft-trigger" type="button" data-open-drafts aria-haspopup="dialog">
+                {% translate "Draft box" %}
+            </button>
+        </li>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if not is_popup and can_open_drafts %}
+        {% include "admin/blog/articlemodel/draft_box.html" %}
+    {% endif %}
+{% endblock %}

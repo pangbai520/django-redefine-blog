@@ -2966,3 +2966,57 @@ msgstr "Ignorer les images en échec"
 
 msgid "Insertion point removed. Place the cursor and retry."
 msgstr "Le point d’insertion a été supprimé. Placez le curseur et réessayez."
+
+msgid "Recently edited"
+msgstr "Modifications récentes"
+
+msgid "Columns"
+msgstr "Colonnes"
+
+msgid "Reset columns"
+msgstr "Réinitialiser les colonnes"
+
+msgid "Search menu"
+msgstr "Rechercher dans le menu"
+
+msgid "No matching menu items."
+msgstr "Aucun élément de menu correspondant."
+
+msgid "Documentation"
+msgstr "Documentation"
+
+msgid "All articles"
+msgstr "Tous les articles"
+
+msgid "Approved"
+msgstr "Approuvé"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Article rating totals"
+msgstr "Totaux des évaluations d’articles"
+
+msgid "Draft box"
+msgstr "Brouillons"
+
+msgid "No unsaved article drafts."
+msgstr "Aucun brouillon d’article non enregistré."
+
+msgid "Restore draft"
+msgstr "Restaurer le brouillon"
+
+msgid "Untitled article"
+msgstr "Article sans titre"
+
+msgid "Could not access the article drafts."
+msgstr "Impossible d’accéder aux brouillons d’articles."
+
+msgid "Autosaved for 3 days"
+msgstr "Sauvegarde automatique pendant 3 jours"
+
+msgid "Unsaved article drafts are kept for three days."
+msgstr "Les brouillons d’articles non enregistrés sont conservés pendant trois jours."
+
+msgid "Delete this autosave?"
+msgstr "Supprimer cette sauvegarde automatique ?"

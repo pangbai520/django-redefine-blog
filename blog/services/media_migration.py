@@ -40,6 +40,7 @@ LOCAL_MEDIA_RE = re.compile(
 CONTENT_FIELDS = {
     "ArticleModel": ("content", "excerpt"),
     "ArticleRevision": ("content", "excerpt"),
+    "ArticleDraft": ("fields",),
     "Comment": ("content",),
     "StandalonePage": ("content",),
     "StandalonePageTranslation": ("content",),
@@ -150,12 +151,19 @@ def _rewrite_files(path_map, dry_run):
 
 def _rewrite_row(obj, fields, targets, delete_local):
     total = 0
+    # The autosave stores both Markdown fields and other form data in one JSON column.
+    draft = obj._meta.object_name == "ArticleDraft"
+    if draft:
+        fields = ("content", "excerpt")
     for field in fields:
-        value = getattr(obj, field)
+        value = obj.fields.get(field) if draft else getattr(obj, field)
         if targets:
             value, count = _rewrite_content(value, targets)
             if count:
-                setattr(obj, field, value)
+                if draft:
+                    obj.fields[field] = value
+                else:
+                    setattr(obj, field, value)
                 total += count
         if delete_local and LOCAL_MEDIA_RE.search(value or ""):
             raise CommandError(

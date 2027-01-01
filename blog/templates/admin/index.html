@@ -7,63 +7,91 @@
 
 {% block content %}
 {% admin_workbench as workbench %}
-{% admin_groups as groups %}
-<div class="redefine-dashboard-heading">
-    <h1>{% translate "Administration" %}</h1>
-    {% if site_url %}<a href="{{ site_url }}">{% translate "View site" %}</a>{% endif %}
+<div class="rd-overview">
+    <div class="rd-landscape">
+        <div>
+            <time datetime="{% now 'Y-m-d' %}"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>{% now "DATE_FORMAT" %}</time>
+            <h1>{{ site_configuration.site_name|default:"Django Redefine" }}</h1>
+        </div>
+        {% if workbench.shortcuts.0.key == "articlemodel" %}
+        <a class="rd-compose" href="{{ workbench.shortcuts.0.url }}">
+            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>{{ workbench.shortcuts.0.label }}
+        </a>
+        {% endif %}
+    </div>
+    {% if workbench.metrics %}
+    <section class="redefine-dashboard-summary" aria-label="{% translate 'Site overview' %}">
+        {% for metric in workbench.metrics %}
+        <a href="{{ metric.url }}" data-metric="{{ metric.key }}">
+            <span>{{ metric.label }}</span>
+            <strong>{{ metric.value }}</strong>
+        </a>
+        {% endfor %}
+    </section>
+    {% endif %}
 </div>
 
-{% if workbench.metrics %}
-<section class="redefine-dashboard-summary" aria-label="{% translate 'Site overview' %}">
-    {% for metric in workbench.metrics %}
-    <a href="{{ metric.url }}"><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></a>
-    {% endfor %}
-</section>
-{% endif %}
-
-{% if workbench.shortcuts %}
+{% if workbench.shortcuts|length > 1 or workbench.shortcuts and workbench.shortcuts.0.key != 'articlemodel' %}
 <section class="redefine-workbench" aria-labelledby="workbench-heading">
     <h2 id="workbench-heading">{% translate "Quick actions" %}</h2>
     <div class="redefine-shortcuts">
         {% for shortcut in workbench.shortcuts %}
-        <a href="{{ shortcut.url }}"{% if forloop.first and shortcut.key == 'articlemodel' %} class="redefine-primary-shortcut"{% endif %}>
-            {{ shortcut.label }} <span aria-hidden="true">→</span>
+        {% if shortcut.key != "articlemodel" %}
+        <a href="{{ shortcut.url }}" data-action="{{ shortcut.key }}">
+            <i class="fa-regular fa-{{ shortcut.icon }}" aria-hidden="true"></i>
+            {{ shortcut.label }}
         </a>
+        {% endif %}
         {% endfor %}
     </div>
 </section>
 {% endif %}
 
 <div class="redefine-dashboard-columns">
-    <div id="content-main" class="redefine-dashboard-groups">
-        {% for group in groups %}
-        <details class="redefine-dashboard-group{% if group.key == 'creation' %} redefine-creation{% endif %}" data-admin-group="{{ group.key }}"{% if not group.collapsed %} open{% endif %}>
-            <summary>{{ group.label }}</summary>
-            <ul>
-                {% for model in group.models %}
-                <li>{% if model.navigation_url %}<a href="{{ model.navigation_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</li>
-                {% endfor %}
-            </ul>
-        </details>
+    {% if workbench.article_url %}
+    <section id="content-main" class="rd-section rd-articles">
+        <header>
+            <h2><i class="fa-regular fa-file-lines" aria-hidden="true"></i>{% translate "Recently edited" %}</h2>
+            <a href="{{ workbench.article_url }}">{% translate "All articles" %} <i class="fa-regular fa-arrow-right" aria-hidden="true"></i></a>
+        </header>
+        {% for article in workbench.recent_articles %}
+        <a class="rd-article" href="{{ article.url }}">
+            <span>{{ article.title }}</span>
+            <small class="rd-status" data-state="{{ article.state }}">{% if article.state == "published" %}{% translate "Published" %}{% elif article.state == "scheduled" %}{% translate "Scheduled" %}{% else %}{% translate "Draft" %}{% endif %}</small>
+            <time title="{% translate 'updated at' %} · {{ article.updated|date:'SHORT_DATETIME_FORMAT' }}" datetime="{{ article.updated|date:'c' }}">{{ article.updated|date:"m-d H:i" }}</time>
+        </a>
         {% empty %}
-        <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+        <p class="rd-empty">{% translate 'None available' %}</p>
         {% endfor %}
-    </div>
-    <section class="module redefine-recent-actions" id="recent-actions-module" aria-labelledby="recent-actions-heading">
-        <h2 id="recent-actions-heading">{% translate 'Recent actions' %}</h2>
-        {% get_admin_log 6 as admin_log for_user user %}
-        {% if admin_log %}
-        <ul class="actionlist">
-            {% for entry in admin_log %}
-            <li class="{% if entry.is_addition %}addlink{% elif entry.is_change %}changelink{% elif entry.is_deletion %}deletelink{% endif %}">
-                {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
-                <small>{{ entry.action_time|date:"SHORT_DATETIME_FORMAT" }}</small>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <p>{% translate 'None available' %}</p>
-        {% endif %}
+    </section>
+    {% endif %}
+    <section class="rd-section rd-history" id="recent-actions-module">
+        <header><h2><i class="fa-regular fa-clock-rotate-left" aria-hidden="true"></i>{% translate 'Recent actions' %}</h2></header>
+        {% get_admin_log 5 as admin_log for_user user %}
+        {% for entry in admin_log %}
+        <div class="rd-event">
+            <i aria-hidden="true" class="fa-regular {% if entry.is_addition %}fa-plus{% elif entry.is_deletion %}fa-trash-can{% else %}fa-pen{% endif %}"></i>
+            <div>
+                {% if entry.is_deletion or not entry.get_admin_url %}<span>{{ entry.object_repr }}</span>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+                <time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"SHORT_DATETIME_FORMAT" }}</time>
+            </div>
+        </div>
+        {% empty %}
+        <p class="rd-empty">{% translate 'None available' %}</p>
+        {% endfor %}
     </section>
 </div>
+
+{% if not is_nav_sidebar_enabled %}
+{% admin_groups as groups %}
+{% for group in groups %}
+<details class="rd-section rd-models" data-admin-group="{{ group.key }}"{% if not group.collapsed %} open{% endif %}>
+    <summary>{{ group.label }}</summary>
+    {% for model in group.models %}
+    {% if model.navigation_url %}<a href="{{ model.navigation_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+    {% endfor %}
+</details>
+{% endfor %}
+{% endif %}
+{% if not available_apps %}<p>{% translate "You don’t have permission to view or edit anything." %}</p>{% endif %}
 {% endblock %}

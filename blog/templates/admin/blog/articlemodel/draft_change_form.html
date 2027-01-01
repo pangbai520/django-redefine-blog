@@ -1,0 +1,18 @@
+{% extends "admin/blog/articlemodel/editor.html" %}
+{% load i18n %}
+
+{% block draft_status %}
+    <input type="hidden" name="restored_draft_key" value="{{ request.POST.restored_draft_key }}">
+    <input type="hidden" name="restored_draft_revision" value="{{ request.POST.restored_draft_revision }}">
+    <span class="article-draft-status" data-draft-status role="status"></span>
+    <button class="article-draft-trigger" type="button" data-open-drafts aria-haspopup="dialog">
+        {% translate "Draft box" %}
+    </button>
+{% endblock %}
+
+{% block content %}
+    {{ block.super }}
+    {% if not is_popup and editor_enabled %}
+        {% include "admin/blog/articlemodel/draft_box.html" %}
+    {% endif %}
+{% endblock %}

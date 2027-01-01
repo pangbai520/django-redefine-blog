@@ -1,11 +1,22 @@
 {% load i18n admin_dashboard %}
 {% admin_groups as groups %}
-<button type="button" class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}" aria-controls="nav-sidebar"></button>
 <nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
-    <input type="search" id="nav-filter" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
+    <label class="rd-nav-search">
+        <i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="nav-filter" autocomplete="off" placeholder="{% translate 'Search menu' %}" aria-label="{% translate 'Filter navigation items' %}">
+        <kbd aria-hidden="true">Ctrl K</kbd>
+    </label>
+    {% url 'admin:index' as dashboard_url %}
+    <a href="{{ dashboard_url }}" class="rd-nav-home"{% if request.path == dashboard_url %} aria-current="page"{% endif %}>
+        <i class="fa-regular fa-grid-2" aria-hidden="true"></i>{% translate "Site overview" %}
+    </a>
     {% for group in groups %}
     <details class="redefine-nav-group" data-admin-group="{{ group.key }}"{% if group.sidebar_open %} open{% endif %}>
-        <summary>{{ group.label }}</summary>
+        <summary>
+            <i class="fa-regular fa-{{ group.icon|default:'shapes' }}" aria-hidden="true"></i>
+            <span>{{ group.label }}</span>
+            <i class="fa-regular fa-chevron-right" aria-hidden="true"></i>
+        </summary>
         <table>
             {% for model in group.models %}
             <tr{% if model.current %} class="current-model"{% endif %}>
@@ -17,4 +28,5 @@
         </table>
     </details>
     {% endfor %}
+    <p class="rd-nav-empty" role="status" hidden>{% translate 'No matching menu items.' %}</p>
 </nav>

@@ -11,7 +11,7 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from blog.models import SiteConfiguration, TrafficModel
+from blog.models import ArticleModel, ArticleReactionVote, Comment, SiteConfiguration, TrafficModel
 from blog.templatetags.admin_dashboard import admin_groups
 
 
@@ -86,7 +86,76 @@ class AdminWorkbenchTests(TestCase):
                     self.assertContains(filtered, visit.path)
                     self.assertNotContains(filtered, old.path)
 
+    def test_recent_articles(self):
+        now = timezone.now()
+        posts = [
+            ArticleModel.objects.create(
+                title=f"Workbench post {index}", slug=f"workbench-{index}",
+                content="Body", updated_at=now - timedelta(hours=index),
+                is_published=index != 0, created_at=now + timedelta(days=1) if index == 1 else now,
+            )
+            for index in range(7)
+        ]
+        response = self.client.get(reverse("admin:index"))
+        self.assertContains(response, 'class="rd-article"', count=6)
+        self.assertContains(response, 'data-state="scheduled"')
+        self.assertContains(response, 'data-state="draft"')
+        self.assertContains(response, reverse(
+            "admin:blog_articlemodel_change", args=[posts[0].pk],
+        ))
+        self.assertNotContains(response, posts[-1].title)
+        page = response.content.decode()
+        self.assertLess(page.index(posts[0].title), page.index(posts[1].title))
+
+    def test_article_columns(self):
+        ArticleModel.objects.create(
+            title="Scheduled post", content="Scheduled", is_published=True,
+            created_at=timezone.now() + timedelta(days=1),
+        )
+        url = reverse("admin:blog_articlemodel_changelist")
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"
+        response = self.client.get(url)
+        self.assertContains(response, 'id="rd-column-picker"')
+        self.assertContains(response, "恢复默认列")
+        self.assertContains(response, 'data-state="scheduled"')
+        self.assertContains(response, "field-word_counter")
+        self.assertContains(response, 'name="index" value="0"')
+        popup = self.client.get(url, {"_popup": "1"})
+        self.assertNotContains(popup, 'id="rd-column-picker"')
+        self.assertContains(popup, "Scheduled post")
+
+    def test_comment_excerpt(self):
+        article = ArticleModel.objects.create(title="Comments", content="Body")
+        Comment.objects.create(
+            article=article, nickname="Visitor", is_approved=False,
+            content="<em>Example</em>" + "x" * 150 + "Truncated end",
+        )
+        response = self.client.get(reverse("admin:blog_comment_changelist"))
+        self.assertContains(response, "rd-comment-text")
+        self.assertContains(response, "&lt;em&gt;Example&lt;/em&gt;")
+        self.assertNotContains(response, "<em>Example</em>")
+        self.assertNotContains(response, "Truncated end")
+        self.assertContains(response, "admin-status-pending")
+
+    def test_rating_summary(self):
+        first = ArticleModel.objects.create(title="Sunrise", content="A")
+        second = ArticleModel.objects.create(title="Sunset", content="B")
+        for number, (article, reaction) in enumerate([(first, 0), (first, 0), (first, 1), (second, 1)]):
+            ArticleReactionVote.objects.create(article=article, visitor=str(number), reaction=reaction)
+        url = reverse("admin:blog_articlereactionvote_changelist")
+        page = self.client.get(url)
+        rows = page.context["rating_summaries"]
+        self.assertEqual([row["total"] for row in rows], [3, 1])
+        self.assertEqual([item["count"] for item in rows[0]["ratings"]], [2, 1])
+        self.assertEqual(page.context["cl"].result_count, 4)
+        self.assertContains(page, 'id="result_list"')
+        self.assertContains(page, 'class="rd-rating-totals"')
+        filtered = self.client.get(url, {"q": "Sunset"})
+        self.assertEqual([row["title"] for row in filtered.context["rating_summaries"]], ["Sunset"])
+
+
     def test_staff_permissions(self):
+        ArticleModel.objects.create(title="Hidden draft", content="Private", is_published=False)
         staff = get_user_model().objects.create_user("workbench-editor", is_staff=True)
         staff.user_permissions.add(Permission.objects.get(
             content_type__app_label="blog", codename="add_articlemodel",
@@ -98,6 +167,7 @@ class AdminWorkbenchTests(TestCase):
         self.assertNotContains(response, reverse("admin:blog_trafficmodel_changelist"))
         self.assertNotContains(response, reverse("admin:auth_user_changelist"))
         self.assertEqual(WorkbenchLinks(response).metrics, [])
+        self.assertNotContains(response, "Hidden draft")
 
     def test_configuration_sections(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "zh-hans"

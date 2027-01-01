@@ -1,0 +1,38 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block result_list %}
+    {% if rating_summaries %}
+    <details class="rd-rating-totals" open>
+        <summary>{% translate "Article rating totals" %} ({{ rating_summaries|length }})</summary>
+        <div>
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">{% translate "Article" %}</th>
+                    <th scope="col">{% translate "Rating" %}</th>
+                    <th scope="col">{% translate "Total" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rating_summaries %}
+                    <tr>
+                        <th scope="row">{{ row.title }}</th>
+                        <td>
+                            {% for rating in row.ratings %}
+                            <span class="admin-reaction-preview">
+                                {% if rating.image %}<img src="{{ rating.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+                                {{ rating.name }} × {{ rating.count }}
+                            </span>
+                            {% endfor %}
+                        </td>
+                        <td>{{ row.total }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}

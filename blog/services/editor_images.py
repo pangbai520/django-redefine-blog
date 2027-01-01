@@ -4,9 +4,13 @@ from pathlib import Path
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.db.models import Exists, OuterRef
+from django.db.models import Q, TextField
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast
 from PIL import Image, UnidentifiedImageError
 
 from blog.models import (
+    ArticleDraft,
     ArticleModel,
     ArticleRevision,
     EditorImage,
@@ -188,6 +192,10 @@ def reference_sources(digest):
         ArticleModel.objects.filter(excerpt__contains=digest),
         ArticleRevision.objects.filter(content__contains=digest),
         ArticleRevision.objects.filter(excerpt__contains=digest),
+        ArticleDraft.current().alias(
+            draft_content=Cast(KeyTextTransform("content", "fields"), TextField()),
+            draft_excerpt=Cast(KeyTextTransform("excerpt", "fields"), TextField()),
+        ).filter(Q(draft_content__contains=digest) | Q(draft_excerpt__contains=digest)),
         StandalonePage.objects.filter(content__contains=digest),
         StandalonePageTranslation.objects.filter(content__contains=digest),
     )

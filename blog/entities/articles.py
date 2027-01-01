@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+from datetime import timedelta
 from functools import cached_property
 
 import autoslug
@@ -28,6 +29,27 @@ from blog.utils.word_counter import reading_time_counter, word_counter
 from blog.validators import validate_theme_image
 
 from .site import SiteConfiguration
+
+
+ARTICLE_DRAFT_AGE = timedelta(days=3)
+
+
+class ArticleDraft(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    article = models.ForeignKey("ArticleModel", on_delete=models.CASCADE, null=True, blank=True)
+    key = models.UUIDField()
+    fields = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("owner", "key"), name="article_draft_owner_key"),
+        ]
+
+    @classmethod
+    def current(cls):
+        return cls.objects.filter(updated_at__gt=timezone.now() - ARTICLE_DRAFT_AGE)
 
 
 class Category(models.Model):

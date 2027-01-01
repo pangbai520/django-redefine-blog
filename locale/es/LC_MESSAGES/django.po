@@ -2954,3 +2954,57 @@ msgstr "Omitir imágenes fallidas"
 
 msgid "Insertion point removed. Place the cursor and retry."
 msgstr "Se eliminó el punto de inserción. Coloca el cursor y vuelve a intentarlo."
+
+msgid "Recently edited"
+msgstr "Editados recientemente"
+
+msgid "Columns"
+msgstr "Columnas"
+
+msgid "Reset columns"
+msgstr "Restablecer columnas"
+
+msgid "Search menu"
+msgstr "Buscar en el menú"
+
+msgid "No matching menu items."
+msgstr "No hay opciones de menú que coincidan."
+
+msgid "Documentation"
+msgstr "Documentación"
+
+msgid "All articles"
+msgstr "Todos los artículos"
+
+msgid "Approved"
+msgstr "Aprobado"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Article rating totals"
+msgstr "Totales de valoraciones de artículos"
+
+msgid "Draft box"
+msgstr "Borradores"
+
+msgid "No unsaved article drafts."
+msgstr "No hay borradores de artículos sin guardar."
+
+msgid "Restore draft"
+msgstr "Restaurar borrador"
+
+msgid "Untitled article"
+msgstr "Artículo sin título"
+
+msgid "Could not access the article drafts."
+msgstr "No se pudo acceder a los borradores."
+
+msgid "Autosaved for 3 days"
+msgstr "Guardado automático durante 3 días"
+
+msgid "Unsaved article drafts are kept for three days."
+msgstr "Los borradores sin guardar se conservan durante tres días."
+
+msgid "Delete this autosave?"
+msgstr "¿Eliminar este guardado automático?"

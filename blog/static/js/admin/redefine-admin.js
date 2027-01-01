@@ -145,13 +145,16 @@
     if (!filter) return;
     var toggle = document.getElementById("toggle-nav-sidebar");
     var main = document.getElementById("main");
+    if (!toggle || !main) return;
     var mobile = window.matchMedia("(max-width: 767px)");
     var groups = Array.from(document.querySelectorAll(".redefine-nav-group"));
     var searching = false;
 
     function updateExpanded() {
       var openClass = mobile.matches ? "redefine-mobile-nav-open" : "shifted";
-      toggle.setAttribute("aria-expanded", String(main.classList.contains(openClass)));
+      var expanded = main.classList.contains(openClass);
+      toggle.setAttribute("aria-expanded", String(expanded));
+      filter.closest("nav").setAttribute("aria-expanded", String(expanded));
     }
 
     toggle.addEventListener("click", function (event) {
@@ -163,6 +166,28 @@
       }
     }, true);
     toggle.addEventListener("click", updateExpanded);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !filter.value && main.classList.contains("redefine-mobile-nav-open")) {
+        toggle.click();
+        toggle.focus();
+      }
+    });
+    filter.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || event.isComposing || !filter.value.trim()) return;
+      var first = groups.flatMap(group => Array.from(group.querySelectorAll("th a")))
+        .find(link => link.getClientRects().length > 0);
+      if (first) {
+        event.preventDefault();
+        first.click();
+      }
+    });
+    filter.closest("nav").addEventListener("click", function (event) {
+      if (!filter.value || !event.target.closest("a")) return;
+      filter.value = "";
+      filter.dispatchEvent(new Event("input"));
+    });
+    const keyHint = filter.closest("label")?.querySelector("kbd");
+    if (keyHint && /Mac|iPhone|iPad/.test(navigator.platform)) keyHint.textContent = "⌘ K";
     mobile.addEventListener("change", updateExpanded);
     updateExpanded();
 
@@ -177,6 +202,8 @@
         if (query) group.open = matches;
         if (!query && searching) group.open = group.dataset.wasOpen === "true";
       });
+      const empty = document.querySelector(".rd-nav-empty");
+      if (empty) empty.hidden = !query || groups.some(group => !group.hidden);
       searching = Boolean(query);
     }
     ["input", "change", "keyup"].forEach(function (event) {
@@ -200,20 +227,147 @@
     });
   }
 
+  function installTitleBar() {
+    const title = document.querySelector("#content > h1");
+    const tools = document.querySelector("#content-main > .object-tools");
+    if (!title || !tools || !tools.children.length) return;
+    const bar = document.createElement("div");
+    bar.className = "rd-titlebar";
+    title.before(bar);
+    bar.append(title, tools);
+  }
+
+  function installAccountMenu() {
+    const menu = document.querySelector(".rd-account");
+    if (!menu) return;
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
+  }
+
+  // Keep Django's own filter links and query strings. With JS disabled the
+  // original filter panel remains present and all choices still work.
   function installCollapsibleFilters() {
-    document.querySelectorAll("#changelist-filter details[data-filter-title]").forEach(function (filter) {
+    const input = document.getElementById("searchbar");
+    if (input && !input.placeholder) {
+      const submit = input.form?.querySelector("input[type=submit]");
+      if (submit) input.placeholder = submit.value;
+    }
+    const filters = document.getElementById("changelist-filter");
+    const results = document.getElementById("changelist-form");
+    if (!filters?.querySelector("h2") || !results) return;
+    let applied = 0;
+    filters.querySelectorAll("details[data-filter-title]").forEach(function (filter) {
       var choices = Array.from(filter.querySelectorAll("li"));
       var selected = filter.querySelector("li.selected");
 
       // the first choice is "All", only open groups that have a real filter applied
       filter.open = Boolean(selected && selected !== choices[0]);
+      if (filter.open) applied++;
     });
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rd-filters-toggle";
+    button.setAttribute("aria-controls", filters.id);
+    const icon = document.createElement("i");
+    icon.className = "fa-regular fa-sliders";
+    icon.setAttribute("aria-hidden", "true");
+    const label = filters.querySelector("h2").textContent.trim();
+    button.append(icon, applied ? label + " (" + applied + ")" : label);
+    const bar = document.createElement("div");
+    bar.className = "rd-toolbar";
+    const toolbar = document.getElementById("toolbar");
+    const container = results.parentElement;
+    container.prepend(bar);
+    if (toolbar) bar.append(toolbar);
+    bar.append(button);
+    bar.after(filters);
+    function expand(open) {
+      button.setAttribute("aria-expanded", String(open));
+      filters.hidden = !open;
+    }
+    expand(Boolean(applied || filters.querySelector("#changelist-filter-extra-actions a:not([class])")));
+    button.addEventListener("click", () => expand(filters.hidden));
+  }
+
+  // Store only the names of hidden columns, separately for each list.
+  function installColumnPicker() {
+    const template = document.getElementById("rd-column-picker");
+    const bar = document.querySelector("#changelist .rd-toolbar");
+    const table = document.getElementById("result_list");
+    if (!template || !bar || !table) return;
+    const comments = document.body.classList.contains("model-comment");
+    const key = comments ? "django-redefine.admin.commentColumns" : "django-redefine.admin.articleColumns";
+    const defaults = comments
+      ? ["ip_address", "browser", "operating_system"]
+      : ["word_counter", "reading_time", "show_comment", "show_reaction"];
+    const optional = comments
+      ? ["comment_target", "pinned", "admin_like_count", "comment_date", ...defaults]
+      : ["writer", "created_at", "updated_at", "sticky", ...defaults, "view_count"];
+    let hidden = defaults;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(saved)) hidden = saved;
+    } catch { /* Preferences are optional in private browsing. */ }
+
+    const sorted = new URLSearchParams(location.search).has("o");
+    const [button, panel] = template.content.children;
+    const reset = panel.querySelector("button");
+    const options = [];
+    for (const name of optional) {
+      const header = table.querySelector("th.column-" + name);
+      if (!header) continue;
+      const cells = [header, ...table.querySelectorAll("td.field-" + name)];
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      // A user following a sort link should always see the ordering column.
+      input.checked = !hidden.includes(name) || (sorted && header.classList.contains("sorted"));
+      label.append(input, header.querySelector(".text").textContent.trim());
+      options.push({ name, cells, input });
+      reset.before(label);
+    }
+    if (!options.length) return;
+    bar.append(button);
+    bar.after(panel);
+    function apply(save) {
+      const excluded = [];
+      for (const { name, cells, input } of options) {
+        if (!input.checked) excluded.push(name);
+        cells.forEach(cell => { cell.hidden = !input.checked; });
+      }
+      if (!save) return;
+      try { localStorage.setItem(key, JSON.stringify(excluded)); } catch { /* No storage. */ }
+    }
+    button.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+    });
+    panel.addEventListener("change", () => apply(true));
+    reset.addEventListener("click", () => {
+      options.forEach(({ name, input }) => { input.checked = !defaults.includes(name); });
+      apply(true);
+    });
+    apply(false);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    installTitleBar();
+    installAccountMenu();
     installConfigurationSearch();
     installNavigationSearch();
     installGlobalSearchShortcut();
     installCollapsibleFilters();
+    installColumnPicker();
+    // Keep the reaction index or label readable when an image host is unavailable.
+    document.querySelectorAll(".admin-reaction-preview img").forEach(image => {
+      if (image.complete && !image.naturalWidth) image.hidden = true;
+      else image.addEventListener("error", () => { image.hidden = true; }, { once: true });
+    });
   });
 })();

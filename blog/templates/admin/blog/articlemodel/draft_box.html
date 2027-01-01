@@ -1,0 +1,37 @@
+{% load i18n static %}
+
+<div class="article-draft-tools"
+     data-article-drafts
+     data-url="{% url 'admin:blog_articlemodel_drafts' %}"
+     data-article="{{ original.pk|default:'' }}"
+     data-user="{{ request.user.pk }}"
+     data-add-url="{% url 'admin:blog_articlemodel_add' %}"
+     data-untitled="{% translate 'Untitled article' %}"
+     data-saving="{% translate 'Saving…' %}"
+     data-saved="{% translate 'Autosaved for 3 days' %}"
+     data-restored="{% translate 'Draft restored. Select local files such as the cover again before saving.' %}"
+     data-confirm-delete="{% translate 'Delete this autosave?' %}"
+     data-storage-error="{% translate 'Could not access the article drafts.' %}">
+    {% csrf_token %}
+    <dialog class="article-draft-dialog" aria-labelledby="article-draft-heading">
+        <header>
+            <h2 id="article-draft-heading">{% translate "Draft box" %}</h2>
+            <button class="button" type="button" data-close-drafts>{% translate "Close" %}</button>
+        </header>
+        <p>{% translate "Unsaved article drafts are kept for three days." %}</p>
+        <p data-draft-error role="status" hidden></p>
+        <p data-empty-drafts>{% translate "No unsaved article drafts." %}</p>
+        <ul data-draft-list></ul>
+        <button class="button" type="button" data-more-drafts hidden>{% translate "Load more" %}</button>
+        <template data-draft-row>
+            <li>
+                <div class="article-draft-summary"><strong></strong><time></time><p></p></div>
+                <div class="article-draft-actions">
+                    <a class="button" data-restore-draft>{% translate "Restore draft" %}</a>
+                    <button class="button" type="button" data-delete-draft>{% translate "Delete" %}</button>
+                </div>
+            </li>
+        </template>
+    </dialog>
+</div>
+<script src="{% static 'js/admin/article-drafts.js' %}" defer></script>

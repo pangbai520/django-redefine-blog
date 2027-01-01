@@ -19,12 +19,16 @@ The other pages are ordinary content tables:
   matching public pages.
 - **Audio tracks**, **Fonts** and the comment asset tables are optional.
 
+Press Ctrl+K (Cmd+K on macOS) to search the admin menu and Enter to open the first match.
+In site settings this shortcut searches the settings. The **Columns** menu remembers your
+article and comment table preferences in this browser. The article ratings table summarizes
+votes matching the active filters. Expand the totals or scroll down for individual votes.
+
 ## Articles
 
-**Save draft** adds the article to the admin list and leaves it open for
-editing. If you close the tab without saving, open the same editor in this
-browser to recover your work. The browser keeps unsaved drafts for up to
-three days.
+**Save draft** adds the article to the admin list and leaves it open for editing. The **Draft box** holds unsaved edits separately under your account for three days. Open it from the article list or editor to resume on another device. When upgrading, open the article list in the original browser to transfer unexpired browser drafts associated with your account. Run `python manage.py migrate` before starting the updated app. Schedule `python manage.py cleanup_orphan_uploads` to remove expired rows.
+
+Choose **Restore draft** to resume editing. Select local files again before saving.
 
 **Page preview** opens the article in a new tab with the current title,
 cover and Markdown. Previewing a post doesn't save it or count as a visit.

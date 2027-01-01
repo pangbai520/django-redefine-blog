@@ -179,24 +179,18 @@ test("article editors support paste, drop, upload, and reusable image library", 
   assert.match(adminTemplate, /mdeditor_image_folder_create/);
 });
 
-test("article drafts survive browser-side submit failures", () => {
+test("draft box uses the admin endpoint and waits for an acknowledged revision", () => {
   const drafts = source("admin/article-drafts.js");
-  const adminTemplate = readFileSync(
-    path.join(blogRoot, "templates/admin/base_site.html"),
-    "utf8",
-  );
-
-  assert.match(drafts, /localStorage\.setItem\(draftKey/);
-  assert.match(drafts, /sessionStorage\.setItem\([\s\S]*?SUBMIT_KEY/);
-  assert.match(drafts, /document\.querySelector\("\.messagelist \.success"\)/);
-  assert.match(drafts, /classList\.contains\("model-articlemodel"\)/);
+  const box = readFileSync(path.join(blogRoot, "templates/admin/blog/articlemodel/draft_box.html"), "utf8");
+  assert.match(box, /blog_articlemodel_drafts/);
+  assert.match(box, /js\/admin\/article-drafts\.js/);
+  assert.match(drafts, /sent === acknowledged/);
+  assert.match(drafts, /event\.preventDefault\(\)/);
   assert.match(drafts, /window\.addEventListener\("beforeunload"/);
-  assert.match(drafts, /form\.addEventListener\("submit", markSubmit\)/);
   assert.match(drafts, /"category"/);
   assert.match(drafts, /"tags"/);
-  assert.match(drafts, /field\.multiple/);
-  assert.match(drafts, /Select local files such as the cover again/);
-  assert.match(adminTemplate, /js\/admin\/article-drafts\.js/);
+  assert.match(drafts, /tools\.dataset\.user/);
+  assert.match(drafts, /localStorage\.getItem\(storageKey\) === raw/);
 });
 
 test("custom TOC widths only override the desktop layout", () => {
@@ -1277,69 +1271,74 @@ test("page previews keep both draft tracking and image cleanup active", () => {
   }
 });
 
-test("draft recovery isolates editors, restores missing choices and never clears a newer revision", () => {
-  const storage = () => {
-    const map = new Map();
-    return {
-      get length() { return map.size; },
-      key: i => Array.from(map.keys())[i],
-      getItem: k => map.get(k),
-      setItem: (k, v) => map.set(k, v),
-      removeItem: k => map.delete(k),
-      drafts: () => Array.from(map.keys()).filter(k => k.startsWith("django-redefine:article-draft:v1:")),
-    };
-  };
-  const localStorage = storage();
-  let sequence = 0;
-  function open(sessionStorage, {restore = false, success = false, owner = "1", hash = ""} = {}) {
+test("draft recovery restores choices, isolates editors and handles failed writes", async () => {
+  const requests = [];
+  const draft = "1".repeat(32);
+  let fail = false;
+  const open = async (restore = false) => {
     const listeners = {};
-    const tags = {multiple: true, options: [], add(o) { this.options.push(o); }, dispatchEvent() {}};
-    const title = {value: "", dispatchEvent() {}};
+    const element = () => ({
+      dataset: {}, value: "", append() {}, addEventListener() {}, dispatchEvent() {},
+      querySelector: () => element(), close() {}, showModal() {},
+    });
+    const fields = {title: element(), tags: {
+      ...element(), multiple: true, options: [], add(o) {this.options.push(o);},
+      get selectedOptions() {return this.options.filter(o => o.selected);},
+    }, restored_draft_key: element(), restored_draft_revision: element()};
     const form = {
-      elements: {namedItem: name => ({tags, title})[name]},
-      querySelector: () => ({CodeMirror: {getValue: () => "", setValue() {}, on() {}}}),
-      addEventListener: (name, fn) => { listeners[name] = fn; },
+      elements: {namedItem: key => fields[key]}, querySelector: q => q === ".CodeMirror" ? null : element(),
+      append: el => {fields[el.name] = el;}, addEventListener: (key, fn) => {listeners[key] = fn;},
     };
+    const tools = {...element(), dataset: {url: "/drafts/", article: "8", user: "1",
+      addUrl: "/editor/add/", saved: "saved", storageError: "error"}};
+    const status = element();
     const document = {
-      body: {classList: {contains: name => name !== "change-form" || !success}},
-      querySelector: s => s === "#articlemodel_form" ? form : s === ".messagelist .success" && success ? {} :
-        s === "ul.messagelist" ? {append() {}} : null,
-      createElement: () => ({}),
+      querySelector: q => ({"#articlemodel_form": form, "[data-article-drafts]": tools, "[data-draft-status]": status})[q] || element(),
+      addEventListener() {}, createElement: element,
     };
     const window = {
-      redefineArticleDrafts: {owner}, location: {pathname: "/admin/blog/articlemodel/add/", hash, search: ""},
-      history: {replaceState: (_, __, url) => assert.equal(url, "/admin/blog/articlemodel/add/")},
-      confirm: () => restore, clearTimeout() {}, crypto: {randomUUID: () => String(++sequence)},
-      addEventListener: (name, fn) => { listeners[name] = fn; },
+      location: {hash: restore ? "#draft=" + draft : "", pathname: "/editor/8/change/", search: ""},
+      history: {replaceState() {}}, setTimeout: fn => fn(), clearTimeout() {},
+      addEventListener: (key, fn) => {listeners[key] = fn;},
     };
-    function Option(label, value) { this.text = label; this.value = value; }
-    vm.runInNewContext(source("admin/article-drafts.js"), {window, document, sessionStorage, localStorage, Option, Event});
-    return {listeners, title, tags};
-  }
-  const firstSession = storage();
-  const first = open(firstSession);
-  first.title.value = "First";
-  first.listeners.submit({});
-  const shared = localStorage;
-  const key = shared.drafts()[0];
-  const newer = JSON.parse(shared.getItem(key));
-  newer.updatedAt += 60000;
-  newer.fields.title = "Newer";
-  newer.fields.tags = [{value: "42", label: "News"}];
-  shared.setItem(key, JSON.stringify(newer));
-  const second = open(storage());
-  second.title.value = "Second";
-  second.listeners.pagehide();
-  assert.equal(shared.drafts().length, 2);
-  open(firstSession, {success: true});
-  assert.equal(shared.drafts().length, 2);
-  assert.equal(open(storage(), {restore: true, owner: "2"}).title.value, "");
-  assert.equal(open(shared, {restore: true, hash: "#latest"}).title.value, "");
-  assert.equal(shared.drafts().length, 2);
-  const recovered = open(storage(), {restore: true});
-  assert.equal(recovered.title.value, "Newer");
-  assert.equal(recovered.tags.options[0].text, "News");
-  assert.equal(recovered.tags.options[0].selected, true);
+    const fetch = async (_, {body}) => {
+      const data = Object.fromEntries(body);
+      requests.push(data);
+      return {ok: !fail, status: data.action === "restore" ? 200 : 204,
+        json: async () => ({revision: 4, fields: {title: "Recovered", tags: [{value: "42", label: "News"}]}})};
+    };
+    class Option {constructor(text, value) {this.text = text; this.value = value;}}
+    vm.runInNewContext(source("admin/article-drafts.js"), {
+      window, document, fetch, URLSearchParams, Option, Event, localStorage: {},
+      crypto: require("node:crypto").webcrypto,
+    });
+    await new Promise(setImmediate);
+    return {listeners, fields, status};
+  };
+  const first = await open(true);
+  assert.equal(first.fields.title.value, "Recovered");
+  assert.equal(first.fields.tags.options[0].text, "News");
+  assert.equal(first.fields.tags.options[0].selected, true);
+  assert.equal(first.fields.restored_draft_key.value, draft);
+  assert.equal(first.fields.restored_draft_revision.value, 4);
+  first.fields.title.value = "Edited";
+  first.listeners.input();
+  await new Promise(setImmediate);
+  const saved = requests.at(-1);
+  assert.equal(saved.action, "save");
+  assert.notEqual(saved.key, draft);
+  assert.equal(JSON.parse(saved.fields).title, "Edited");
+  first.listeners.submit({defaultPrevented: false});
+  assert.equal(first.fields._article_draft_key.value, saved.key);
+  const second = await open();
+  second.fields.title.value = "Another tab";
+  fail = true;
+  second.listeners.input();
+  await new Promise(setImmediate);
+  assert.equal(second.status.textContent, "error");
+  assert.notEqual(requests.at(-1).key, saved.key);
+  second.listeners.submit({defaultPrevented: false});
+  assert.equal(second.fields._article_draft_key.value, "");
 });
 
 

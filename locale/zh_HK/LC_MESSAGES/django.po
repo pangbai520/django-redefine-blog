@@ -2878,3 +2878,57 @@ msgstr "略過失敗的圖片"
 
 msgid "Insertion point removed. Place the cursor and retry."
 msgstr "原插入位置已刪除。請重新放置游標後再試。"
+
+msgid "Recently edited"
+msgstr "最近編輯"
+
+msgid "Columns"
+msgstr "顯示欄位"
+
+msgid "Reset columns"
+msgstr "還原預設欄位"
+
+msgid "Search menu"
+msgstr "搜尋選單"
+
+msgid "No matching menu items."
+msgstr "沒有符合的選單項目。"
+
+msgid "Documentation"
+msgstr "文件"
+
+msgid "All articles"
+msgstr "全部文章"
+
+msgid "Approved"
+msgstr "已批准"
+
+msgid "Total"
+msgstr "總計"
+
+msgid "Article rating totals"
+msgstr "文章評價彙總"
+
+msgid "Draft box"
+msgstr "草稿箱"
+
+msgid "No unsaved article drafts."
+msgstr "沒有未儲存的文章草稿。"
+
+msgid "Restore draft"
+msgstr "還原草稿"
+
+msgid "Untitled article"
+msgstr "無標題文章"
+
+msgid "Could not access the article drafts."
+msgstr "無法存取文章草稿。"
+
+msgid "Autosaved for 3 days"
+msgstr "已自動暫存，保留 3 天"
+
+msgid "Unsaved article drafts are kept for three days."
+msgstr "未儲存的文章草稿保留三天。"
+
+msgid "Delete this autosave?"
+msgstr "刪除這份自動儲存的草稿嗎？"

@@ -21,9 +21,7 @@
 {% else %}
     <div class="article-actions" data-state="{{ editor_state }}">
         <strong>{{ editor_status }}</strong>
-        {% block draft_status %}
-        <span role="status" data-local-draft data-saved="{% translate 'Draft saved on this device for 3 days' %}" data-error="{% translate 'Local autosave unavailable' %}"></span>
-        {% endblock %}
+        {% block draft_status %}{% endblock %}
         <span role="status" data-image-progress hidden></span>
         <button type="button" data-retry-images hidden>{% translate "Retry failed images" %}</button>
         <button type="button" data-cancel-images hidden>{% translate "Skip failed images" %}</button>

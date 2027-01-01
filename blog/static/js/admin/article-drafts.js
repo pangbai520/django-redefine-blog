@@ -1,18 +1,8 @@
 (function () {
   "use strict";
 
-  var KEY_PREFIX = "django-redefine:article-draft:v1:";
-  var SUBMIT_KEY = "django-redefine:article-draft-submit:v1";
-  var config = window.redefineArticleDrafts || {};
-  var owner = String(config.owner || "anonymous");
-  var scope = KEY_PREFIX + owner + ":" + window.location.pathname + ":";
-  var legacyKey = KEY_PREFIX + window.location.pathname;
-  var pending;
-  var SAVE_DELAY = 600;
-  var MAX_AGE = 3 * 24 * 60 * 60 * 1000;
-  var FIELD_NAMES = [
+  const FIELD_NAMES = [
     "_edit_stamp",
-    "updated_at_auto_value",
     "title",
     "writer",
     "excerpt",
@@ -25,6 +15,7 @@
     "created_at_1",
     "updated_at_0",
     "updated_at_1",
+    "updated_at_auto_value",
     "sticky",
     "copyright_override_enabled",
     "copyright_override_type",
@@ -38,280 +29,342 @@
     "banner-clear",
   ];
 
-  function readJson(storage, key) {
-    try {
-      return JSON.parse(storage.getItem(key) || "null");
-    } catch (error) {
-      return null;
-    }
+  const tools = document.querySelector("[data-article-drafts]");
+  if (!tools) return;
+  const endpoint = tools.dataset.url;
+  const article = tools.dataset.article;
+  const status = document.querySelector("[data-draft-status]");
+  const dialog = tools.querySelector("dialog");
+  const list = tools.querySelector("[data-draft-list]");
+  const more = tools.querySelector("[data-more-drafts]");
+  const form = document.querySelector("#articlemodel_form");
+  const editable = form?.querySelector('[name="_save"]');
+  const keyPattern = /^[a-f0-9]{32}$/;
+  let nextPage = null;
+
+  function newKey() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
+      byte.toString(16).padStart(2, "0")).join("");
   }
 
-  function removeItem(storage, key) {
-    try {
-      storage.removeItem(key);
-    } catch (error) {
-      // Storage can be disabled by browser privacy settings.
-    }
+  async function request(action, values, keepalive = false) {
+    const payload = new URLSearchParams({
+      csrfmiddlewaretoken: tools.querySelector('[name="csrfmiddlewaretoken"]').value,
+      action, ...values,
+    });
+    const response = await fetch(endpoint, {
+      method: "POST",
+      body: payload,
+      keepalive: keepalive && payload.toString().length < 60000,
+      redirect: "error",
+    });
+    if (!response.ok) throw Error(response.status);
+    return response.status === 204 ? null : response.json();
   }
 
-  function readItem(storage, key) {
-    try {
-      return storage.getItem(key);
-    } catch (error) {
-      return null;
-    }
+  function showError() {
+    const label = tools.dataset.storageError;
+    if (status) status.textContent = label;
+    const error = tools.querySelector("[data-draft-error]");
+    error.textContent = label;
+    error.hidden = false;
   }
 
-  function removeVersion(ref) {
-    if (!ref || !ref.key || !ref.key.startsWith(KEY_PREFIX)) return;
-    const current = readJson(localStorage, ref.key);
-    if (current && current.updatedAt === ref.draftAt) removeItem(localStorage, ref.key);
-  }
-
-  function clearSavedDraft() {
-    if (
-      !document.body.classList.contains("app-blog") ||
-      !document.body.classList.contains("model-articlemodel")
-    ) {
-      return;
-    }
-    var marker = readJson(sessionStorage, SUBMIT_KEY);
-    if (!marker || !marker.key || !marker.submittedAt) return;
-    if (Date.now() - marker.submittedAt > 10 * 60 * 1000) {
-      removeItem(sessionStorage, SUBMIT_KEY);
-      return;
-    }
-    removeItem(sessionStorage, SUBMIT_KEY);
-    if (marker.owner !== owner) return;
-    if (!document.querySelector(".messagelist .success") || document.querySelector(".errornote")) {
-      if (marker.key.startsWith(scope)) pending = marker;
-      return;
-    }
-    removeVersion(marker);
-    removeVersion(marker.restored);
-  }
-
-  clearSavedDraft();
-
-  function clearExpiredDrafts() {
-    var now = Date.now();
-    try {
-      for (var index = localStorage.length - 1; index >= 0; index -= 1) {
-        var key = localStorage.key(index);
-        if (!key || key.indexOf(KEY_PREFIX) !== 0) continue;
-        var draft = readJson(localStorage, key);
-        if (!draft || !draft.updatedAt || now - draft.updatedAt > MAX_AGE) {
-          removeItem(localStorage, key);
+  async function importDrafts() {
+    // Earlier public releases used owner:path:tab keys. Never assume ownership
+    // of anonymous or unscoped data on a shared browser.
+    const prefix = "django-redefine:article-draft:v1:" + tools.dataset.user + ":";
+    const root = tools.dataset.addUrl.slice(0, -4);
+    for (const storageKey of Object.keys(localStorage)) {
+      if (!storageKey.startsWith(prefix + root)) continue;
+      const path = storageKey.slice(prefix.length, storageKey.lastIndexOf(":"));
+      const id = /^(\d+)\/change\/$/.exec(path.slice(root.length))?.[1];
+      if (!id && path !== tools.dataset.addUrl) continue;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const draft = JSON.parse(raw);
+        if (!draft?.fields || Date.now() - draft.updatedAt >= 3 * 86400000) continue;
+        const marker = "django-redefine:draft-import:" + storageKey;
+        const key = localStorage.getItem(marker) || newKey();
+        localStorage.setItem(marker, key);
+        for (const field of ["category", "tags"]) {
+          if (Array.isArray(draft.fields[field])) {
+            draft.fields[field] = draft.fields[field].map(item =>
+              typeof item === "string" ? { value: item, label: item } : item);
+          }
         }
+        await request("import", {
+          key, article: id || "", revision: 1, updatedAt: draft.updatedAt,
+          fields: JSON.stringify(draft.fields),
+        });
+        if (localStorage.getItem(storageKey) === raw) localStorage.removeItem(storageKey);
+        localStorage.removeItem(marker);
+      } catch {
+        // Leave any unacknowledged copy available to retry later.
       }
-    } catch (error) {
-      // Storage can be disabled by browser privacy settings.
     }
   }
 
-  clearExpiredDrafts();
 
-  if (
-    !document.body.classList.contains("app-blog") ||
-    !document.body.classList.contains("model-articlemodel") ||
-    !document.body.classList.contains("change-form")
-  ) {
-    return;
+  async function renderBox(page = 1) {
+    const response = await fetch(endpoint + "?page=" + page, { redirect: "error" });
+    if (!response.ok) throw Error(response.status);
+    const data = await response.json();
+    if (page === 1) list.replaceChildren();
+    for (const draft of data.drafts) {
+      const row = tools.querySelector("[data-draft-row]").content.firstElementChild.cloneNode(true);
+      row.querySelector("strong").textContent = draft.title.trim() || tools.dataset.untitled;
+      const time = row.querySelector("time");
+      const date = new Date(draft.updatedAt);
+      time.dateTime = draft.updatedAt;
+      time.textContent = date.toLocaleString(document.documentElement.lang || undefined);
+      row.querySelector("p").textContent = draft.summary.trim().replace(/\s+/g, " ").slice(0, 144);
+      row.querySelector("[data-restore-draft]").href = draft.url + "#draft=" + draft.id;
+      const remove = row.querySelector("[data-delete-draft]");
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(tools.dataset.confirmDelete)) return;
+        remove.disabled = true;
+        try {
+          await request("delete", { key: draft.id });
+          row.remove();
+          tools.querySelector("[data-close-drafts]").focus();
+          tools.querySelector("[data-empty-drafts]").hidden = list.children.length > 0 || Boolean(nextPage);
+        } catch {
+          showError();
+          remove.disabled = false;
+        }
+      });
+      list.append(row);
+    }
+    nextPage = data.next;
+    more.hidden = !nextPage;
+    tools.querySelector("[data-empty-drafts]").hidden = list.children.length > 0;
   }
 
-  var labels = config.labels || {};
-  var form = document.querySelector("#articlemodel_form");
-  if (!form) return;
+  const imports = importDrafts().catch(() => {});
+  document.querySelector("[data-open-drafts]").addEventListener("click", () => {
+    tools.querySelector("[data-draft-error]").hidden = true;
+    dialog.showModal();
+    imports.then(() => flushDraft()).then(() => renderBox()).catch(showError);
+  });
+  tools.querySelector("[data-close-drafts]").addEventListener("click", () => dialog.close());
+  more.addEventListener("click", async () => {
+    more.disabled = true;
+    try {
+      if (nextPage) await renderBox(nextPage);
+    } catch {
+      showError();
+    } finally {
+      more.disabled = false;
+    }
+  });
 
-  // Even duplicated tabs need different write keys. Never overwrite a recovered
-  // copy until this tab has successfully persisted its own version.
-  var draftKey = scope + (window.crypto.randomUUID?.() || window.crypto.getRandomValues(new Uint32Array(4)).join("-"));
-  var restored = pending;
-  var lastWrite = 0;
-  var saveTimer = null;
-  var submitting = false;
-  var baseline = "";
+  let flushDraft = () => {};
+  if (!editable) return;
+
+  let key = newKey();
+  let revision = 0;
+  let baseline;
+  let sent;
+  let acknowledged;
+  let submitting = false;
+  let timer;
+  let savesInFlight = 0;
+  let pending = Promise.resolve();
 
   function editor() {
-    var element = form.querySelector(".CodeMirror");
-    return element && element.CodeMirror;
-  }
-
-  function readField(name) {
-    if (name === "content" && editor()) return editor().getValue();
-    var field = form.elements.namedItem(name);
-    if (!field) return null;
-    if (field.type === "checkbox") return Boolean(field.checked);
-    if (field.multiple) {
-      return Array.from(field.options)
-        .filter(function (option) { return option.selected; })
-        .map(function (option) { return { value: option.value, label: option.text }; });
-    }
-    return field.value;
+    return form.querySelector(".CodeMirror")?.CodeMirror;
   }
 
   function fields() {
-    var values = {};
-    FIELD_NAMES.forEach(function (name) {
-      var value = readField(name);
-      if (value !== null) values[name] = value;
-    });
+    const values = {};
+    for (const name of FIELD_NAMES) {
+      const field = form.elements.namedItem(name);
+      if (!field) continue;
+      if (name === "content" && editor()) values[name] = editor().getValue();
+      else if (field.type === "checkbox") values[name] = field.checked;
+      else if (field.multiple) values[name] = Array.from(field.selectedOptions, option => ({ value: option.value, label: option.text }));
+      else values[name] = field.value;
+    }
     return values;
   }
 
-  function fieldString() {
-    return JSON.stringify(fields());
-  }
-
-  function writeField(name, value) {
-    var field = form.elements.namedItem(name);
-    if (!field) return;
-    if (field.type === "checkbox") field.checked = Boolean(value);
-    else if (field.multiple) {
-      const selected = [];
-      for (const item of Array.isArray(value) ? value : []) {
-        const id = String(item.value ?? item);
-        if (!Array.from(field.options).some(option => option.value === id)) {
-          field.add(new Option(item.label || id, id));
-        }
-        selected.push(id);
-      }
-      Array.from(field.options).forEach(function (option) {
-        option.selected = selected.indexOf(option.value) !== -1;
-      });
-    }
-    else field.value = value == null ? "" : String(value);
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  function restoreDraft(draft) {
-    FIELD_NAMES.forEach(function (name) {
-      if (!Object.hasOwn(draft.fields, name)) return;
-      if (name === "content" && editor()) {
-        editor().setValue(String(draft.fields[name] || ""));
-        var textarea = form.elements.namedItem("content");
-        if (textarea) textarea.value = String(draft.fields[name] || "");
-        return;
-      }
-      writeField(name, draft.fields[name]);
-    });
-  }
-
-  function showNotice(message) {
-    var messages = document.querySelector("ul.messagelist");
-    if (!messages) {
-      messages = document.createElement("ul");
-      messages.className = "messagelist";
-      var content = document.querySelector("#content");
-      if (content && content.parentNode) content.parentNode.insertBefore(messages, content);
-    }
-    if (!messages) return;
-    var item = document.createElement("li");
-    item.className = "info";
-    item.textContent = message;
-    messages.append(item);
-  }
-
-  function saveDraft() {
-    saveTimer = null;
-    lastWrite = Math.max(Date.now(), lastWrite + 1);
-    var draft = {
-      version: 2,
-      updatedAt: lastWrite,
-      fields: fields(),
-    };
-    var status = document.querySelector("[data-local-draft]");
-    try {
-      localStorage.setItem(draftKey, JSON.stringify(draft));
-      removeVersion(restored);
-      restored = null;
-      if (status) status.textContent = status.dataset.saved;
-    } catch (error) {
-      if (status) status.textContent = status.dataset.error;
-    }
-    return draft;
-  }
-
-  function scheduleSave() {
-    window.clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(saveDraft, SAVE_DELAY);
-  }
-
-  function markSubmit(event) {
-    if (event.defaultPrevented || event.submitter?.hasAttribute("data-page-preview")) return;
-    window.clearTimeout(saveTimer);
-    var draft = saveDraft();
-    try {
-      sessionStorage.setItem(
-        SUBMIT_KEY,
-        JSON.stringify({ key: draftKey, owner, restored, submittedAt: Date.now(), draftAt: draft.updatedAt }),
-      );
-    } catch (error) {
-      // A stored draft is still useful even without the submit marker.
-    }
-    submitting = true;
-  }
-
-  function init(attempt) {
-    if (!editor() && attempt < 20) {
-      window.setTimeout(function () { init(attempt + 1); }, 100);
-      return;
-    }
-
-    baseline = fieldString();
-    const candidates = [];
-    // The conflict link opens a clean copy. Keep the other tab's draft intact.
-    const latest = window.location.hash === "#latest";
-    if (latest) window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    if (!latest && !pending && !document.querySelector(".errornote")) {
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key !== legacyKey && !key.startsWith(scope)) continue;
-          const draft = readJson(localStorage, key);
-          if (!draft?.fields || JSON.stringify(draft.fields) === baseline) continue;
-          if (readItem(sessionStorage, "ignore:" + key) !== String(draft.updatedAt)) {
-            candidates.push({ key, draft });
+  function restoreFields(values) {
+    for (const name of FIELD_NAMES) {
+      const field = form.elements.namedItem(name);
+      if (!field || !Object.hasOwn(values, name)) continue;
+      const value = values[name];
+      if (field.type === "checkbox") {
+        field.checked = value;
+      } else if (field.multiple) {
+        const selected = new Set();
+        for (const item of value) {
+          selected.add(item.value);
+          if (!Array.from(field.options).some(option => option.value === item.value)) {
+            field.add(new Option(item.label, item.value));
           }
         }
-      } catch (error) {
-        // Storage may be unavailable. The editor must remain usable.
+        for (const option of field.options) option.selected = selected.has(option.value);
+      } else {
+        field.value = value;
+        if (name === "content") editor()?.setValue(value);
       }
+      field.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    candidates.sort((a, b) => b.draft.updatedAt - a.draft.updatedAt);
-    for (const { key, draft } of candidates) {
-      const time = new Date(draft.updatedAt).toLocaleString();
-      const question = (labels.restore || "An unsaved article draft from %(time)s was found. Restore it?")
-        .replace("%(time)s", time);
-      if (window.confirm([draft.fields.title, question].filter(Boolean).join("\n"))) {
-        restored = { key, draftAt: draft.updatedAt };
-        restoreDraft(draft);
-        showNotice(labels.restored || "Draft restored. Select local files such as the cover again before saving.");
-        break;
-      }
-      try {
-        sessionStorage.setItem("ignore:" + key, String(draft.updatedAt));
-      } catch (error) {
-        // Keep an unconfirmed copy intact.
-      }
-    }
-
-    form.addEventListener("input", scheduleSave);
-    form.addEventListener("change", scheduleSave);
-    form.addEventListener("submit", markSubmit);
-    if (editor()) editor().on("change", scheduleSave);
   }
 
-  window.addEventListener("beforeunload", function (event) {
-    if (submitting || fieldString() === baseline) return;
-    saveDraft();
+  function saveDraft(leaving = false) {
+    window.clearTimeout(timer);
+    if (submitting || baseline === undefined) return pending;
+    const snapshot = JSON.stringify(fields());
+    if (!revision && snapshot === baseline) {
+      status.textContent = "";
+      return pending;
+    }
+    if (sent === snapshot) {
+      if (acknowledged === snapshot) status.textContent = tools.dataset.saved;
+      return pending;
+    }
+    const version = ++revision;
+    sent = snapshot;
+    savesInFlight += 1;
+    const update = request("save", { key, article, fields: snapshot, revision: version }, leaving)
+      .then(() => {
+        if (version === revision) {
+          acknowledged = snapshot;
+          if (snapshot === JSON.stringify(fields())) status.textContent = tools.dataset.saved;
+        }
+      })
+      .catch(error => {
+        if (version === revision) {
+          sent = undefined;
+          showError();
+        }
+        throw error;
+      })
+      .finally(() => {
+        savesInFlight -= 1;
+      });
+    // Restoring another draft waits for outstanding writes from this edit session.
+    pending = Promise.allSettled([pending, update]).then(([, latest]) => {
+      if (latest.status === "rejected") throw latest.reason;
+    });
+    return pending;
+  }
+
+  flushDraft = saveDraft;
+
+  function queueSave() {
+    status.textContent = tools.dataset.saving;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => saveDraft().catch(() => {}), 600);
+  }
+
+  function marker(name) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    form.append(input);
+    return input;
+  }
+
+  const submitKey = marker("_article_draft_key");
+  const submitRevision = marker("_article_draft_revision");
+  let restoring = false;
+
+  // Pause before the editor's confirmation dialog. Replay the same button once.
+  let waiting = false;
+  let resuming = false;
+  document.addEventListener("submit", async event => {
+    const button = event.submitter;
+    if (event.target !== form || resuming || event.defaultPrevented ||
+        button?.hasAttribute("data-page-preview") || button?.disabled) return;
+    const saved = saveDraft(true).catch(() => {});
+    if (!savesInFlight || !form.requestSubmit) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (waiting) return;
+    waiting = true;
+    let timeout;
+    await Promise.race([saved, new Promise(resolve => { timeout = window.setTimeout(resolve, 800); })]);
+    window.clearTimeout(timeout);
+    waiting = false;
+    resuming = true;
+    try {
+      form.requestSubmit(button ?? undefined);
+    } finally {
+      resuming = false;
+    }
+  }, true);
+
+  form.addEventListener("submit", event => {
+    if (event.defaultPrevented || event.submitter?.hasAttribute("data-page-preview")) return;
+    submitKey.value = "";
+    submitRevision.value = "";
+    // A late autosave can still arrive, so leave its draft available.
+    if (!savesInFlight && revision && sent === acknowledged && acknowledged === JSON.stringify(fields())) {
+      submitKey.value = key;
+      submitRevision.value = revision;
+    }
+    submitting = true;
+  });
+
+  async function restoreDraft() {
+    const id = window.location.hash.slice(7);
+    if (restoring || submitting || !window.location.hash.startsWith("#draft=") || !keyPattern.test(id)) return;
+    restoring = true;
+    try {
+      await saveDraft();
+      if (submitting) return;
+      const previous = JSON.stringify(fields());
+      const draft = await request("restore", { key: id, article });
+      if (submitting) return;
+      if (JSON.stringify(fields()) !== previous) throw Error("Changed while restoring");
+      restoreFields(draft.fields);
+      window.clearTimeout(timer);
+      baseline = JSON.stringify(fields());
+      key = newKey();
+      revision = 0;
+      sent = undefined;
+      acknowledged = undefined;
+      // The source and this editor's autosaves have independent revisions.
+      form.elements.namedItem("restored_draft_key").value = id;
+      form.elements.namedItem("restored_draft_revision").value = draft.revision;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      dialog.close();
+      status.textContent = tools.dataset.restored;
+    } catch {
+      showError();
+    } finally {
+      restoring = false;
+    }
+  }
+
+  function init(attempt = 0) {
+    if (!editor() && attempt < 20) {
+      window.setTimeout(() => init(attempt + 1), 100);
+      return;
+    }
+    baseline = JSON.stringify(fields());
+    restoreDraft();
+    editor()?.on("change", queueSave);
+    form.addEventListener("change", queueSave);
+    form.addEventListener("input", queueSave);
+    window.addEventListener("hashchange", restoreDraft);
+  }
+
+  window.addEventListener("beforeunload", event => {
+    if (submitting || baseline === undefined) return;
+    const current = JSON.stringify(fields());
+    if (!savesInFlight && current === (acknowledged ?? baseline)) return;
+    saveDraft(true).catch(() => {});
     event.preventDefault();
     event.returnValue = "";
   });
-  window.addEventListener("pageshow", function () { submitting = false; });
-  window.addEventListener("pagehide", function () {
-    if (!submitting && fieldString() !== baseline) saveDraft();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveDraft(true).catch(() => {});
   });
-  init(0);
+  window.addEventListener("pagehide", () => saveDraft(true).catch(() => {}));
+  window.addEventListener("pageshow", () => { submitting = false; });
+  init();
 })();

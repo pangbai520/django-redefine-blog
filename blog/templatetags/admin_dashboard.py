@@ -32,6 +32,15 @@ GROUPS = (
     )),
 )
 
+GROUP_ICONS = {
+    "creation": "pen-nib", "interaction": "comments", "sections": "layer-group",
+    "appearance": "palette", "audit": "clipboard-list", "security": "shield-check",
+}
+SHORTCUT_ICONS = {
+    "articlemodel": "pen-to-square", "essay": "feather", "comment": "messages",
+    "editorimage": "images", "siteconfiguration": "palette", "standalonepage": "file-plus",
+}
+
 QUICK_ACTIONS = (
     ("articlemodel", "add_url", _("Add article")),
     ("essay", "add_url", _("Add short post")),
@@ -69,7 +78,7 @@ def admin_groups(context):
                 entries.append(model)
         if entries:
             groups.append({
-                "key": key, "label": label, "models": entries,
+                "key": key, "label": label, "icon": GROUP_ICONS[key], "models": entries,
                 "collapsed": key in {"audit", "security"},
                 "sidebar_open": key == "creation" or any(m["current"] for m in entries),
             })
@@ -94,7 +103,9 @@ def admin_workbench(context):
         return models.get(f"blog.{name}", {}).get(kind)
 
     metrics = []
-    if url := model_url("articlemodel"):
+    recent_articles = []
+    article_url = model_url("articlemodel")
+    if article_url:
         now = timezone.now()
         for state, label in (
             ("published", _("Published")),
@@ -106,18 +117,32 @@ def admin_workbench(context):
                 continue
             metrics.append({
                 "label": label, "value": count,
-                "url": _filtered(url, {"publication": state}),
+                "key": state, "url": _filtered(article_url, {"publication": state}),
+            })
+        # Keep add-only accounts out of the article feed, just like the counters.
+        latest = ArticleModel.objects.only(
+            "title", "updated_at", "created_at", "is_published",
+        ).order_by("-updated_at", "-pk")[:6]
+        for article in latest:
+            recent_articles.append({
+                "title": article.title,
+                "updated": article.updated_at,
+                "state": article.publication_state(now),
+                "url": reverse(
+                    "admin:blog_articlemodel_change", args=(article.pk,),
+                    current_app=context["request"].current_app,
+                ),
             })
     if url := model_url("comment"):
         metrics.append({
-            "label": _("Pending review"),
+            "key": "pending", "label": _("Pending review"),
             "value": Comment.objects.filter(is_approved=False).count(),
             "url": _filtered(url, PENDING),
         })
     if url := model_url("trafficmodel"):
         today = timezone.localdate()
         metrics.append({
-            "label": _("Visits today"),
+            "key": "visits", "label": _("Visits today"),
             "value": TrafficModel.objects.filter(created_at__date=today).count(),
             "url": _filtered(url, {
                 "created_at__year": today.year,
@@ -129,7 +154,7 @@ def admin_workbench(context):
     if url := model_url("siteconfiguration"):
         active = SiteConfiguration.objects.filter(is_active=True).first()
         metrics.append({
-            "label": _("Active configuration"),
+            "key": "config", "label": _("Active configuration"),
             "value": active.config_name if active else _("None available"),
             "url": _filtered(url, ACTIVE),
         })
@@ -145,6 +170,11 @@ def admin_workbench(context):
                     args=(active.pk,),
                     current_app=context["request"].current_app,
                 )
-            shortcuts.append({"key": name, "label": label, "url": url})
+            shortcuts.append({
+                "key": name, "label": label, "url": url, "icon": SHORTCUT_ICONS[name],
+            })
 
-    return {"metrics": metrics, "shortcuts": shortcuts}
+    return {
+        "metrics": metrics, "shortcuts": shortcuts,
+        "recent_articles": recent_articles, "article_url": article_url,
+    }
