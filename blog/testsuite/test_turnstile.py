@@ -45,7 +45,6 @@ class TurnstileTests(TestCase):
             comment_enabled=True,
             comment_system="internal",
             comment_allow_guest=True,
-            comment_require_login=False,
         )
         self.article = ArticleModel.objects.create(
             title="Protected article",
@@ -109,8 +108,8 @@ class TurnstileTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Comment.objects.exists())
 
-        self.site.comment_require_login = True
-        self.site.save(update_fields=("comment_require_login",))
+        self.site.comment_allow_guest = False
+        self.site.save(update_fields=("comment_allow_guest",))
         cache.clear()
         locked = self.client.get(article_url)
         self.assertNotContains(locked, 'data-action="guest_comment"')

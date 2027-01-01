@@ -5,7 +5,7 @@
     data-comments-api-base="{% if standalone_page %}/api/page-comments/{% else %}/api/comments/{% endif %}"
     data-default-avatar="{% static 'images/default-comment-avatar.webp' %}"
     data-authenticated="{{ request.user.is_authenticated|yesno:'true,false' }}"
-    data-comment-require-login="{{ site.comment_require_login|yesno:'true,false' }}"
+    data-comment-require-login="{{ site.comment_allow_guest|yesno:'false,true' }}"
     data-msg-unable-register="{% translate 'Unable to register.' %}"
     data-msg-unable-sign-in="{% translate 'Unable to sign in.' %}"
     data-msg-verification-sent="{% translate 'Verification email sent. Please check your inbox before signing in.' %}"
@@ -54,8 +54,8 @@
                 </div>
             </div>
         {% endif %}
-        <div class="wl-panel internal-comment-panel{% if not request.user.is_authenticated and site.comment_require_login %} is-locked{% endif %}">
-            {% if not request.user.is_authenticated and site.comment_require_login %}
+        <div class="wl-panel internal-comment-panel{% if not request.user.is_authenticated and not site.comment_allow_guest %} is-locked{% endif %}">
+            {% if not request.user.is_authenticated and not site.comment_allow_guest %}
                 <textarea class="wl-editor" rows="5" placeholder="{% translate 'Write a comment…' %}" disabled aria-hidden="true"></textarea>
                 <div class="internal-comment-locked" role="group" aria-label="{% translate 'Authentication required to comment' %}">
                     <span class="internal-comment-lock-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
@@ -65,7 +65,7 @@
                     </p>
                 </div>
             {% else %}
-                {% if not request.user.is_authenticated and site.comment_allow_guest %}
+                {% if not request.user.is_authenticated %}
                     <div class="wl-header wl-header-3">
                         <div class="wl-header-item"><label for="internal-nick">{% translate "Nickname" %}</label><input id="internal-nick" class="wl-input" name="nickname" maxlength="80"></div>
                         <div class="wl-header-item"><label for="internal-mail">{% translate "Email" %}</label><input id="internal-mail" class="wl-input" name="email" type="email" maxlength="254"></div>
@@ -109,7 +109,7 @@
             {% endif %}
         </div>
     </div>
-    {% if not request.user.is_authenticated and site.comment_allow_guest and not site.comment_require_login %}
+    {% if not request.user.is_authenticated and site.comment_allow_guest %}
         {% include "components/turnstile.html" with turnstile_action="guest_comment" %}
     {% endif %}
     <div class="wl-meta-head"><div class="wl-count"><span class="wl-num" data-comment-count>0</span> {% translate "Comments" %}</div><ul class="wl-sort"><li class="active" data-sort="latest">{% translate "Latest" %}</li><li data-sort="oldest">{% translate "Oldest" %}</li><li data-sort="likes">{% translate "Most liked" %}</li></ul></div>

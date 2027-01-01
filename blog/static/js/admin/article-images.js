@@ -689,9 +689,11 @@
       input.after(preview);
       input.addEventListener("change", function () {
         var file = imageFiles(input.files)[0];
-        if (!file) return;
-        preview.src = URL.createObjectURL(file);
-        preview.hidden = false;
+        if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
+        if (file) preview.src = URL.createObjectURL(file);
+        else if (current) preview.src = current.href;
+        else preview.removeAttribute("src");
+        preview.hidden = !file && !current;
       });
     });
   }

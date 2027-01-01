@@ -128,7 +128,9 @@
           await request("delete", { key: draft.id });
           row.remove();
           tools.querySelector("[data-close-drafts]").focus();
-          tools.querySelector("[data-empty-drafts]").hidden = list.children.length > 0 || Boolean(nextPage);
+          // Deleting a row moves the first item of the next page onto this one.
+          if (nextPage) await renderBox();
+          else tools.querySelector("[data-empty-drafts]").hidden = list.children.length > 0;
         } catch {
           showError();
           remove.disabled = false;
@@ -321,6 +323,13 @@
       if (submitting) return;
       if (JSON.stringify(fields()) !== previous) throw Error("Changed while restoring");
       restoreFields(draft.fields);
+      // Switching drafts by URL fragment keeps the same form and its file inputs.
+      form.querySelectorAll("[data-previous-autosave]").forEach(input => input.remove());
+      for (const input of form.querySelectorAll('input[type="file"]')) {
+        if (!input.files.length) continue;
+        input.value = "";
+        input.dispatchEvent(new Event("change"));
+      }
       window.clearTimeout(timer);
       baseline = JSON.stringify(fields());
       key = newKey();

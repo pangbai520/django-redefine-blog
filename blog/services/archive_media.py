@@ -164,12 +164,12 @@ def restore_transaction():
 
 
 def refresh_cache():
-    from blog.cache_utils import invalidate_content_caches
+    from blog.cache_utils import SITE_CONFIG_KEY, invalidate_content_caches
     from blog.services.owner import OWNER_CACHE_KEY
     from blog.services.traffic import TRAFFIC_CACHE_KEY
 
     cache.delete_many((
-        "actived_site_config", "site_stats_counts", TRAFFIC_CACHE_KEY,
+        SITE_CONFIG_KEY, "site_stats_counts", TRAFFIC_CACHE_KEY,
         OWNER_CACHE_KEY, "total_word_count",
     ))
     invalidate_content_caches()

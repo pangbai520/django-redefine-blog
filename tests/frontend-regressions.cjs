@@ -1265,6 +1265,41 @@ test("article actions track local publication time and sync Markdown without sub
   assert.equal(content.value, "Edited text");
 });
 
+test("deleting an autosave refreshes the page boundary before loading more", async () => {
+  const button = () => ({addEventListener(type, fn) {this[type] = fn;}, focus() {}});
+  const open = button(), more = button();
+  const list = {children: [], append(row) {this.children.push(row);}, replaceChildren() {this.children = [];}};
+  const template = {content: {firstElementChild: {cloneNode() {
+    return {remove() {list.children.splice(list.children.indexOf(this), 1);}, del: button(),
+      querySelector(q) {return q === "[data-delete-draft]" ? this.del : {};}};
+  }}}};
+  const tools = {
+    dataset: {url: "/drafts/", addUrl: "/add/"},
+    querySelector: q => ({"[data-more-drafts]": more, "[data-draft-list]": list,
+      "[data-draft-row]": template, dialog: {showModal() {}}})[q] || button(),
+  };
+  const rows = Array.from({length: 26}, (_, id) => ({id, title: String(id), summary: "", updatedAt: 0}));
+  vm.runInNewContext(source("admin/article-drafts.js"), {
+    document: {documentElement: {lang: "en"}, querySelector: q =>
+      ({"[data-article-drafts]": tools, "[data-open-drafts]": open})[q]},
+    window: {confirm: () => true}, localStorage: {}, URLSearchParams,
+    fetch: async (url, options) => {
+      if (options.method === "POST") {
+        rows.splice(Number(options.body.get("key")), 1);
+        return {ok: true, status: 204};
+      }
+      return {ok: true, json: async () => ({drafts: rows.slice(0, 25), next: rows.length > 25 ? 2 : null})};
+    },
+  });
+  open.click();
+  await flush();
+  assert.equal(list.children.length, 25);
+  assert.equal(more.hidden, false);
+  await list.children[0].del.click();
+  assert.equal(list.children.length, 25);
+  assert.equal(more.hidden, true);
+});
+
 test("page previews keep both draft tracking and image cleanup active", () => {
   for (const file of ["article-drafts.js", "article-images.js"]) {
     assert.match(source("admin/" + file), /event\.submitter\?\.hasAttribute\("data-page-preview"\)\) return;/);
@@ -1281,11 +1316,14 @@ test("draft recovery restores choices, isolates editors and handles failed write
       dataset: {}, value: "", append() {}, addEventListener() {}, dispatchEvent() {},
       querySelector: () => element(), close() {}, showModal() {},
     });
+    const cover = {value: "other.png", files: [{}], dispatchEvent(e) {this.event = e.type;}};
+    const previous = {remove() {this.removed = true;}};
     const fields = {title: element(), tags: {
       ...element(), multiple: true, options: [], add(o) {this.options.push(o);},
       get selectedOptions() {return this.options.filter(o => o.selected);},
     }, restored_draft_key: element(), restored_draft_revision: element()};
     const form = {
+      querySelectorAll: q => q === 'input[type="file"]' ? [cover] : [previous],
       elements: {namedItem: key => fields[key]}, querySelector: q => q === ".CodeMirror" ? null : element(),
       append: el => {fields[el.name] = el;}, addEventListener: (key, fn) => {listeners[key] = fn;},
     };
@@ -1313,9 +1351,12 @@ test("draft recovery restores choices, isolates editors and handles failed write
       crypto: require("node:crypto").webcrypto,
     });
     await new Promise(setImmediate);
-    return {listeners, fields, status};
+    return {listeners, fields, status, cover, previous};
   };
   const first = await open(true);
+  assert.equal(first.cover.value, "");
+  assert.equal(first.cover.event, "change");
+  assert.equal(first.previous.removed, true);
   assert.equal(first.fields.title.value, "Recovered");
   assert.equal(first.fields.tags.options[0].text, "News");
   assert.equal(first.fields.tags.options[0].selected, true);
@@ -1331,6 +1372,7 @@ test("draft recovery restores choices, isolates editors and handles failed write
   first.listeners.submit({defaultPrevented: false});
   assert.equal(first.fields._article_draft_key.value, saved.key);
   const second = await open();
+  assert.equal(second.cover.value, "other.png");
   second.fields.title.value = "Another tab";
   fail = true;
   second.listeners.input();

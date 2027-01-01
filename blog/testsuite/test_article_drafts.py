@@ -82,6 +82,26 @@ class ArticleDraftTests(TestCase):
         self.assertEqual(self.client.post(url, {"title": "New title", **payload}).status_code, 302)
         self.assertEqual(list(ArticleDraft.objects.values_list("key", flat=True)), [first])
 
+    def test_retry_autosaves(self):
+        first, retry, other = uuid4(), uuid4(), uuid4()
+        for key in (first, other):
+            self.autosave(key, "Before validation")
+        url = reverse("admin:blog_articlemodel_change", args=[self.article.pk])
+        payload = {
+            "_article_draft_key": first.hex, "_article_draft_revision": 1,
+            "_edit_stamp": self.client.get(url).context["edit_stamp"],
+            "_save": "publish", "content": "Body", "sticky": 0,
+            "created_at_0": "2026-01-01", "created_at_1": "12:00:00",
+        }
+        invalid = self.client.post(url, payload)
+        self.assertContains(invalid, f'data-previous-autosave name="_article_draft_key" value="{first.hex}"')
+        self.assertContains(invalid, 'data-previous-autosave name="_article_draft_revision" value="1"')
+        self.assertEqual(ArticleDraft.objects.count(), 2)
+        self.autosave(retry, "After validation")
+        payload.update(title="Fixed", _article_draft_key=[first.hex, retry.hex], _article_draft_revision=[1, 1])
+        self.assertEqual(self.client.post(url, payload).status_code, 302)
+        self.assertEqual(ArticleDraft.objects.get().key, other)
+
     def test_restored_draft(self):
         source, current = uuid4(), uuid4()
         url = reverse("admin:blog_articlemodel_add")

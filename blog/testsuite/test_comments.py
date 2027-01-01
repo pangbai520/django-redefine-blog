@@ -61,10 +61,10 @@ class InternalCommentTests(TestCase):
         self.assertEqual(response.json()["comment"]["author"], "Guest")
 
     def test_login_up(self):
-        self.site.comment_require_login = True
+        self.site.comment_allow_guest = False
         self.site.comment_registration_enabled = True
         self.site.save(
-            update_fields=["comment_require_login", "comment_registration_enabled"]
+            update_fields=["comment_allow_guest", "comment_registration_enabled"]
         )
 
         response = self.client.get(reverse("article", args=[self.article.slug]))
@@ -610,13 +610,17 @@ class InternalCommentTests(TestCase):
         self.assertEqual(payload["ip_address"], "")
 
     def test_login_guest(self):
-        self.site.comment_require_login = True
-        self.site.save(update_fields=["comment_require_login"])
-        response = self.client.post(
-            reverse("comment_create", args=[self.article.slug]),
-            {"nickname": "Guest", "content": "Hello"},
-        )
+        self.site.comment_allow_guest = False
+        self.site.save(update_fields=["comment_allow_guest"])
+        url = reverse("comment_create", args=[self.article.slug])
+        response = self.client.post(url, {"nickname": "Guest", "content": "Hello"})
         self.assertEqual(response.status_code, 401)
+        self.assertFalse(Comment.objects.exists())
+
+        member = User.objects.create_user("member")
+        self.client.force_login(member)
+        self.assertEqual(self.client.post(url, {"content": "Hello"}).status_code, 200)
+        self.assertEqual(Comment.objects.get().author, member)
 
     def test_unapproved_page(self):
         self.site.comment_auto_approve = False

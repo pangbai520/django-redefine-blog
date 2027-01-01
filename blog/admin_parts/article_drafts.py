@@ -145,8 +145,15 @@ class ArticleDraftAdminMixin:
     def clear_draft(self, request, article):
         drafts = ArticleDraft.objects.filter(owner=request.user, article=article)
         for prefix in ("_article_draft", "restored_draft"):
-            key = draft_key(request.POST.get(f"{prefix}_key", ""))
-            revision = request.POST.get(f"{prefix}_revision", "")
-            if key and revision.isascii() and revision.isdecimal() and len(revision) <= 10:
+            for key, revision in self.submitted_drafts(request, prefix):
                 # Delete only the version the editor actually saw.
-                drafts.filter(key=key, revision=int(revision)).delete()
+                drafts.filter(key=key, revision=revision).delete()
+
+    @staticmethod
+    def submitted_drafts(request, prefix):
+        keys = request.POST.getlist(f"{prefix}_key")
+        revisions = request.POST.getlist(f"{prefix}_revision")
+        for raw_key, revision in zip(keys, revisions):
+            key = draft_key(raw_key)
+            if key and revision.isascii() and revision.isdecimal() and len(revision) <= 10:
+                yield key.hex, revision

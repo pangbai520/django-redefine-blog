@@ -2,6 +2,10 @@
 {% load i18n %}
 
 {% block draft_status %}
+    {% for key, revision in previous_autosaves %}
+        <input type="hidden" data-previous-autosave name="_article_draft_key" value="{{ key }}">
+        <input type="hidden" data-previous-autosave name="_article_draft_revision" value="{{ revision }}">
+    {% endfor %}
     <input type="hidden" name="restored_draft_key" value="{{ request.POST.restored_draft_key }}">
     <input type="hidden" name="restored_draft_revision" value="{{ request.POST.restored_draft_revision }}">
     <span class="article-draft-status" data-draft-status role="status"></span>

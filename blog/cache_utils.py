@@ -4,6 +4,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
 
+SITE_CONFIG_KEY = "site-config:v2"
 CACHE_NAMESPACES = ("content", "search", "recommendations")
 
 

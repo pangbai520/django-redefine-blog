@@ -161,6 +161,19 @@ def _extract_media(archive, destination_root):
             shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
+def _fixture_data(payload):
+    # Older portable backups predate the single guest comment setting.
+    if b'"comment_require_login"' not in payload:
+        return payload
+    rows = json.loads(payload)
+    for row in rows:
+        if row["model"] == "blog.siteconfiguration":
+            fields = row["fields"]
+            if fields.pop("comment_require_login", False):
+                fields["comment_allow_guest"] = False
+    return json.dumps(rows, ensure_ascii=False).encode("utf-8")
+
+
 def _load_fixture(fixture, replace):
     if replace:
         _clear_data()
@@ -213,7 +226,6 @@ def import_archive(input_path, replace=False, *, check=False):
         try:
             with zipfile.ZipFile(input_path, "r") as archive:
                 manifest, payload = _validate_archive(archive)
-                fixture.write_bytes(payload)
                 _extract_media(archive, staged_media)
         except (OSError, zipfile.BadZipFile) as exc:
             raise CommandError("The archive could not be read completely.") from exc
@@ -227,6 +239,7 @@ def import_archive(input_path, replace=False, *, check=False):
                 raise CommandError(f"{conflicts} Pass --replace to replace existing media.")
         # Keep remote originals beside the archive, even in a disposable container.
         recovery_parent = input_path.parent if replace and not local_storage else temporary_parent
+        fixture.write_bytes(_fixture_data(payload))
         with recovery_directory(recovery_parent) as recovery:
             if local_storage:
                 previous_media = recovery / "previous-media"

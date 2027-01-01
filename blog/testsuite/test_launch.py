@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import re
 import tempfile
@@ -204,6 +205,30 @@ class LaunchReadinessTests(TestCase):
 
 
 class PortableRestoreTests(TransactionTestCase):
+    def test_guest_archive(self):
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=Path(folder, "media")):
+            combinations = [(False, True), (False, False), (True, True), (True, False)]
+            for n, (_, allowed) in enumerate(combinations):
+                SiteConfiguration.objects.create(config_name=f"Site {n}", comment_allow_guest=allowed)
+            path = Path(folder, "legacy.zip")
+            manifest = export_archive(path)
+            with zipfile.ZipFile(path) as backup:
+                rows = json.loads(backup.read("data.json"))
+            for row in rows:
+                if row["model"] == "blog.siteconfiguration":
+                    fields = row["fields"]
+                    index = int(fields["config_name"].split()[-1])
+                    fields["comment_require_login"] = combinations[index][0]
+            payload = json.dumps(rows).encode()
+            manifest["data_sha256"] = hashlib.sha256(payload).hexdigest()
+            with zipfile.ZipFile(path, "w") as backup:
+                backup.writestr("manifest.json", json.dumps(manifest))
+                backup.writestr("data.json", payload)
+
+            import_archive(path, replace=True)
+            allowed = SiteConfiguration.objects.filter(comment_allow_guest=True)
+            self.assertEqual(list(allowed.values_list("config_name", flat=True)), ["Site 0"])
+
     def test_legacy_slug(self):
         # Django loads archive records with raw=True and skips AutoSlugField.
         article = ArticleModel(title="🎉", content="Body", slug="")

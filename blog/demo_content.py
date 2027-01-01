@@ -30,7 +30,6 @@ SITE_DEFAULTS = {
     "hb_light_text": "#ffffff",
     "social_links_enabled": True,
     "sidebar_announcement": "Redefine your writing.",
-    "comment_require_login": True,
     "comment_email_notifications": False,
     "comment_allow_guest": False,
     "comment_config": {"internal": {}},

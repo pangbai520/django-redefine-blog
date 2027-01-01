@@ -4,7 +4,7 @@ from django.conf import settings
 from django.utils import timezone, translation
 from django.db.models import Count, Q
 from django.urls import reverse
-from .cache_utils import published_cache_timeout
+from .cache_utils import SITE_CONFIG_KEY, published_cache_timeout
 from .services.owner import owner_identity
 from .services.traffic import TRAFFIC_CACHE_KEY, lifetime_totals
 from .models import (
@@ -15,7 +15,6 @@ from .models import (
     Tag,
 )
 
-CACHE_KEY = "actived_site_config"
 CACHE_TIMEOUT = 60 * 60 * 24
 
 
@@ -75,10 +74,10 @@ def site_configuration_processor(request):
     """
     A context processor to add the active SiteConfiguration to the template context.
     """
-    site = cache.get(CACHE_KEY)
+    site = cache.get(SITE_CONFIG_KEY)
     if not site:
         site = SiteConfiguration.load()
-        cache.set(CACHE_KEY, site, CACHE_TIMEOUT)
+        cache.set(SITE_CONFIG_KEY, site, CACHE_TIMEOUT)
 
     WORD_COUNT_KEY = "total_word_count"
     total_words = cache.get(WORD_COUNT_KEY)

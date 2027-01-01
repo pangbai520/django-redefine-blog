@@ -237,6 +237,7 @@ class ArticleAdmin(ArticleDraftAdminMixin, ArticleWorkspaceMixin, SafeImageUploa
             )
         state = context["adminform"].form.editor_state
         context.update(
+            previous_autosaves=self.submitted_drafts(request, "_article_draft"),
             editor_state=state,
             editor_status=PUBLICATION_LABELS[state],
             editor_enabled=self.has_add_permission(request) if add else self.has_change_permission(request, obj),

@@ -178,7 +178,6 @@ class StandalonePageTests(TestCase):
     def test_custom_comments(self):
         self.site.comment_enabled = True
         self.site.comment_system = "internal"
-        self.site.comment_require_login = False
         self.site.comment_allow_guest = True
         self.site.save()
         page = StandalonePage.objects.create(

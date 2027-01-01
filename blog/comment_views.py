@@ -421,10 +421,8 @@ def _create_comment(request, article=None, page=None):
     site = _site()
     if not _comments_enabled(site, article=article, page=page):
         return _json_error(_("Comments are disabled for this page."), 403)
-    if site.comment_require_login and not request.user.is_authenticated:
-        return _json_error(_("Please sign in to comment."), 401)
     if not request.user.is_authenticated and not site.comment_allow_guest:
-        return _json_error(_("Guest comments are disabled."), 403)
+        return _json_error(_("Please sign in to comment."), 401)
     content = (request.POST.get("content") or "").strip()
     if not content or len(content) > 5000:
         return _json_error(_("Comment length must be between 1 and 5000 characters."))

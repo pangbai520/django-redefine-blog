@@ -577,8 +577,7 @@ class SiteConfigurationAdmin(
                     "Choose a provider and complete its settings when comments are enabled."
                 ),
                 "fields": (
-                    ("comment_enabled", "comment_system"),
-                    ("comment_require_login", "comment_allow_guest"),
+                    ("comment_enabled", "comment_system", "comment_allow_guest"),
                     (
                         "comment_auto_approve",
                         "comment_allow_likes",

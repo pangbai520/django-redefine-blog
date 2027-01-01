@@ -1,11 +1,14 @@
 from datetime import timedelta
 from html.parser import HTMLParser
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.contrib.staticfiles.storage import staticfiles_storage
+from django.core.files.base import ContentFile
 from django.forms import CheckboxInput
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
@@ -41,6 +44,38 @@ class AdminWorkbenchTests(TestCase):
         self.site = SiteConfiguration.objects.create(
             config_name="Workbench configuration", is_active=True,
         )
+
+    def test_admin_covers(self):
+        self.site.light_image = "banner/day.webp"
+        self.site.dark_image = "banner/night.webp"
+        self.site.save()
+        dashboard = self.client.get(reverse("admin:index"))
+        self.client.logout()
+        login = self.client.get(reverse("admin:login"))
+        for response in (dashboard, login):
+            self.assertContains(response, f'--admin-cover-light: url("{self.site.light_image.url}")')
+            self.assertContains(response, f'--admin-cover-dark: url("{self.site.dark_image.url}")')
+        self.site.dark_image = ""
+        self.site.save()
+        login = self.client.get(reverse("admin:login"))
+        self.assertNotContains(login, "--admin-cover-dark:")
+        self.assertContains(login, "--admin-cover-light:")
+
+    def test_admin_assets(self):
+        with TemporaryDirectory() as root, self.settings(STATIC_ROOT=root, DEBUG=False):
+            path = "js/admin/article-drafts.js"
+            urls = []
+            for content in (b"old", b"new"):
+                storage = staticfiles_storage
+                storage.delete(path)
+                storage.save(path, ContentFile(content))
+                list(storage.post_process({path: (storage, path)}, dry_run=False))
+                url = storage.url(path)
+                self.assertNotEqual(url, settings.STATIC_URL + path)
+                self.assertEqual(storage.url("css/style.css"), settings.STATIC_URL + "css/style.css")
+                self.assertContains(self.client.get(reverse("admin:blog_articlemodel_add")), url)
+                urls.append(url)
+            self.assertNotEqual(*urls)
 
     def test_group_coverage(self):
         request = RequestFactory().get(reverse("admin:index"))
@@ -197,6 +232,9 @@ class AdminWorkbenchTests(TestCase):
         for inline in response.context["inline_admin_formsets"]:
             prefix = inline.formset.prefix
             data.update({f"{prefix}-TOTAL_FORMS": "0", f"{prefix}-INITIAL_FORMS": "0"})
+        self.assertNotContains(response, 'name="comment_require_login"')
+        self.assertContains(response, 'name="comment_allow_guest"', count=1)
+        data.pop("comment_allow_guest")
         data["site_name"] = "Updated workbench site"
         saved = self.client.post(url, data)
         if saved.status_code == 200:
@@ -204,3 +242,9 @@ class AdminWorkbenchTests(TestCase):
         self.assertEqual(saved.status_code, 302)
         self.site.refresh_from_db()
         self.assertEqual(self.site.site_name, "Updated workbench site")
+        self.assertFalse(self.site.comment_allow_guest)
+
+        data["comment_allow_guest"] = "on"
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.site.refresh_from_db()
+        self.assertTrue(self.site.comment_allow_guest)

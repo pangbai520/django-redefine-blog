@@ -7,7 +7,7 @@ from django.core.validators import validate_email
 from django.db import models
 from django.utils.translation import get_language, gettext_lazy as _
 
-CACHE_KEY = "actived_site_config"
+from blog.cache_utils import SITE_CONFIG_KEY
 
 
 class MenuLink(models.Model):
@@ -349,8 +349,8 @@ class Font(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        cache.delete(CACHE_KEY)
+        cache.delete(SITE_CONFIG_KEY)
 
     def delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)
-        cache.delete(CACHE_KEY)
+        cache.delete(SITE_CONFIG_KEY)

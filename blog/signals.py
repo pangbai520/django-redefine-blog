@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.utils import OperationalError, ProgrammingError
 from django.utils import timezone
 
+from .cache_utils import SITE_CONFIG_KEY
 from .models import (
     ArticleModel,
     AudioTrack,
@@ -298,7 +299,7 @@ def touch_site(sender, instance, **kwargs):
     SiteConfiguration.objects.filter(pk=instance.config_id).update(
         updated_at=timezone.now()
     )
-    cache.delete("actived_site_config")
+    cache.delete(SITE_CONFIG_KEY)
     from .cache_utils import invalidate_content_caches
 
     invalidate_content_caches()
@@ -319,7 +320,7 @@ def touch_emoji(sender, instance, **kwargs):
         SiteConfiguration.objects.filter(pk=config_id).update(
             updated_at=timezone.now()
         )
-    cache.delete("actived_site_config")
+    cache.delete(SITE_CONFIG_KEY)
     from .cache_utils import invalidate_content_caches
 
     invalidate_content_caches()
@@ -334,7 +335,7 @@ def touch_menu(sender, instance, **kwargs):
     )
     if config_id:
         SiteConfiguration.objects.filter(pk=config_id).update(updated_at=timezone.now())
-        cache.delete("actived_site_config")
+        cache.delete(SITE_CONFIG_KEY)
         from .cache_utils import invalidate_content_caches
 
         invalidate_content_caches()

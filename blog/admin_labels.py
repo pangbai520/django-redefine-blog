@@ -117,7 +117,6 @@ SITE_CONFIGURATION_FIELD_LABELS = {
     "comment_enabled": _("Enable comments"),
     "article_reaction_enabled": _("Enable article ratings"),
     "comment_system": _("Comment provider"),
-    "comment_require_login": _("Require sign-in to comment"),
     "comment_auto_approve": _("Approve new comments automatically"),
     "comment_email_notifications": _("Send comment email notifications"),
     "comment_registration_enabled": _("Allow comment-account registration"),

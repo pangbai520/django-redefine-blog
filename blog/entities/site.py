@@ -11,9 +11,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from blog.cache_utils import SITE_CONFIG_KEY
 from blog.validators import validate_theme_image
 
-CACHE_KEY = "actived_site_config"
 CACHE_TIMEOUT = 60 * 60 * 24
 
 
@@ -200,11 +200,6 @@ class SiteConfiguration(models.Model):
         ],
         blank=True,
         default="",
-    )
-    comment_require_login = models.BooleanField(
-        "Require login to comment",
-        default=False,
-        help_text="When enabled, visitors must sign in before posting comments.",
     )
     comment_auto_approve = models.BooleanField(
         "Auto approve comments",
@@ -603,10 +598,10 @@ class SiteConfiguration(models.Model):
 
     @classmethod
     def get_config(cls):
-        site = cache.get(CACHE_KEY)
+        site = cache.get(SITE_CONFIG_KEY)
         if not site:
             site = cls.load()
-            cache.set(CACHE_KEY, site, 3600)
+            cache.set(SITE_CONFIG_KEY, site, 3600)
         return site
 
     class Meta:
@@ -711,4 +706,4 @@ class SiteConfiguration(models.Model):
                 self.is_active = True
 
             super().save(*args, **kwargs)
-        cache.delete("actived_site_config")
+        cache.delete(SITE_CONFIG_KEY)

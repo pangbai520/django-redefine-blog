@@ -58,8 +58,8 @@ TURNSTILE_TIMEOUT=5
 ```
 
 Signed-in readers are never challenged when posting comments. The anonymous
-comment widget appears only when guest comments are enabled and sign-in is not
-required. Turning the feature off restores the original forms without needing
+comment widget appears only when guest comments are enabled.
+Turning the feature off restores the original forms without needing
 to change templates or database records.
 
 The server verifies every token with Cloudflare and checks the expected action
