@@ -1,10 +1,11 @@
-"""Serve read-only pages without Redis. Keep writes and rate limits strict."""
+"""Allow reading and signing out without Redis. Keep writes and rate limits strict."""
 from contextvars import ContextVar
 
 from django.core.cache import cache
 from django.core.cache.backends.base import DEFAULT_TIMEOUT
 from django.core.cache.backends.redis import RedisCache
 from django.http import JsonResponse
+from django.urls import reverse
 from redis.exceptions import ConnectionError, TimeoutError
 
 
@@ -14,7 +15,11 @@ offline = ContextVar("redis_offline", default=None)
 
 def redis_middleware(get_response):
     def middleware(request):
-        if request.method not in ("GET", "HEAD"):
+        # Logout only needs the database session. Keep Django's CSRF checks and views.
+        is_logout = request.method == "POST" and request.path in (
+            reverse("admin:logout"), reverse("comment_logout"),
+        )
+        if request.method not in ("GET", "HEAD") and not is_logout:
             # Check before accepting a write that needs throttling or invalidation.
             try:
                 cache.has_key("blog:ready")

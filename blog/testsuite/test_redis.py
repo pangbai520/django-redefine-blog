@@ -3,8 +3,9 @@ from unittest import skipUnless
 from unittest.mock import patch
 
 from django.conf import settings
+from django.contrib.auth import SESSION_KEY, get_user_model
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from blog.models import ArticleModel, SiteConfiguration
@@ -31,6 +32,30 @@ class RedisTests(TestCase):
             self.assertEqual(command.call_count, 1)
         self.assertTrue(SiteConfiguration.objects.filter(is_active=True).exists())
 
+    def test_offline_logout(self):
+        from redis.exceptions import ConnectionError
+
+        SiteConfiguration.objects.create(config_name="Test", is_active=True)
+        admin = Client(enforce_csrf_checks=True)
+        reader = Client(enforce_csrf_checks=True)
+        admin.force_login(get_user_model().objects.create_superuser("owner"))
+        reader.force_login(get_user_model().objects.create_user("reader"))
+        self.use_redis()
+        with patch("redis.Redis.execute_command", side_effect=ConnectionError("offline")):
+            for client, page, logout, status in (
+                (admin, "admin:index", "admin:logout", 200),
+                (reader, "comment_profile", "comment_logout", 302),
+            ):
+                with self.subTest(view=logout):
+                    self.assertEqual(client.get(reverse(page)).status_code, 200)
+                    url = reverse(logout)
+                    self.assertEqual(client.post(url).status_code, 403)
+                    self.assertIn(SESSION_KEY, client.session)
+                    token = client.cookies[settings.CSRF_COOKIE_NAME].value
+                    response = client.post(url, HTTP_X_CSRFTOKEN=token)
+                    self.assertEqual(response.status_code, status)
+                    self.assertNotIn(SESSION_KEY, client.session)
+
     def test_outage(self):
         from redis.exceptions import ConnectionError
 
@@ -50,6 +75,7 @@ class RedisTests(TestCase):
             self.assertEqual(self.client.get("/health/").status_code, 503)
             self.assertEqual(self.client.head("/health/").status_code, 503)
             self.assertEqual(self.client.post(reverse("admin:login")).status_code, 503)
+            self.assertEqual(self.client.post(reverse("comment_profile")).status_code, 503)
             with self.assertRaises(ConnectionError):
                 cache.get("outside-request")
 
