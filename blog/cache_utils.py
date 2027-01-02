@@ -1,4 +1,7 @@
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import cache as memoize, wraps
 
 from django.core.cache import cache
 from django.utils import timezone
@@ -8,6 +11,33 @@ SITE_CONFIG_KEY = "site-config:v2"
 CACHE_NAMESPACES = ("content", "search", "recommendations")
 
 
+_page_data = ContextVar("page_data", default=None)
+
+
+@contextmanager
+def page_cache():
+    """Share lookups between cards on one page, never between requests."""
+    token = _page_data.set({})
+    try:
+        yield
+    finally:
+        _page_data.reset(token)
+
+
+def per_page(load):
+    @wraps(load)
+    def get(*args, **kwargs):
+        data = _page_data.get()
+        if data is None:
+            return load(*args, **kwargs)
+        if load not in data:
+            data[load] = memoize(load)
+        return data[load](*args, **kwargs)
+
+    return get
+
+
+@per_page
 def cache_version(namespace):
     key = f"blog-cache-version:{namespace}"
     version = cache.get(key)
@@ -21,7 +51,7 @@ def cache_version(namespace):
 
 def bump_cache_version(namespace):
     key = f"blog-cache-version:{namespace}"
-    if not cache.add(key, 2, None):
+    if cache.add(key, 2, None) is False:
         try:
             cache.incr(key)
         except ValueError:

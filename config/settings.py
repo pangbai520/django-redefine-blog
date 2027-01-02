@@ -492,9 +492,11 @@ DEFAULT_FROM_EMAIL = (
 # without changing application code or making Redis a mandatory service
 CACHE_BACKEND = os.getenv("CACHE_BACKEND", "locmem").lower()
 if CACHE_BACKEND == "redis":
+    MIDDLEWARE.insert(1, "blog.redis_cache.redis_middleware")
     CACHES = {
         "default": {
-            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "BACKEND": "blog.redis_cache.BlogRedisCache",
+            "OPTIONS": {"socket_connect_timeout": 1, "socket_timeout": 1},
             "LOCATION": os.getenv("CACHE_URL", "redis://127.0.0.1:6379/1"),
             "KEY_PREFIX": os.getenv("CACHE_KEY_PREFIX", "django-redefine-blog"),
             "TIMEOUT": int(os.getenv("CACHE_DEFAULT_TIMEOUT", "300")),

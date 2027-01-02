@@ -16,7 +16,10 @@ def rate_limited(request, action, limit=10, period=60):
 
 
 def _limited(key, limit, period):
-    if cache.add(key, 1, period):
+    added = cache.add(key, 1, period)
+    if added is None:
+        return True
+    if added:
         return False
 
     try:

@@ -28,6 +28,7 @@ from blog.models import (
     TrafficModel,
 )
 from blog.services.articles import set_publication
+from blog.services.editor_images import image_used, reference_flag
 from blog.services.geo import get_ip_location
 
 from .article_drafts import ArticleDraftAdminMixin
@@ -373,10 +374,16 @@ class EditorImageAdmin(admin.ModelAdmin):
     list_per_page = 48
     actions = None
 
+    def get_list_display(self, request):
+        if not super().has_delete_permission(request):
+            return tuple(field for field in self.list_display if field != "delete_button")
+        return self.list_display
+
     def get_queryset(self, request):
         return super().get_queryset(request).select_related(
             "uploader", "folder"
         ).annotate(
+            admin_referenced=reference_flag(),
             admin_ref_count=models.Count("refs", distinct=True),
             admin_lease_count=models.Count("leases", distinct=True),
         )
@@ -406,11 +413,13 @@ class EditorImageAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("references"), ordering="admin_ref_count")
     def usage_count(self, obj):
-        return getattr(obj, "admin_ref_count", obj.refs.count())
+        if not obj.admin_ref_count and obj.admin_referenced:
+            return _("In use")
+        return obj.admin_ref_count
 
     @admin.display(description=_("Delete"))
     def delete_button(self, obj):
-        if getattr(obj, "admin_ref_count", 0) or getattr(obj, "admin_lease_count", 0):
+        if obj.admin_ref_count or obj.admin_referenced or obj.admin_lease_count:
             return _("In use")
         return format_html(
             '<a class="button deletelink" href="{}">{}</a>',
@@ -424,8 +433,6 @@ class EditorImageAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         if obj is None:
             return False
-        from blog.services.editor_images import image_used
-
         return super().has_delete_permission(request, obj) and not image_used(obj)
 
     def delete_model(self, request, obj):

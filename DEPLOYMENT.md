@@ -89,8 +89,9 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-Check `https://example.com/health/` after each deployment. The endpoint verifies
-that Django can reach the database.
+Check `https://example.com/health/` after each deployment. It returns 503 if
+Django can't reach the database or the configured Redis server. During a Redis
+outage readers can still open posts, but sign-ins and writes must wait.
 
 `STATIC_ROOT` and a local `MEDIA_ROOT` should be outside the checkout and
 writable by the service account. Nginx serves both directly; never configure it
@@ -138,6 +139,10 @@ Run the migrations on the target site, then check the zip.
 ```bash
 python manage.py import_blog /path/to/blog-backup.zip --check
 ```
+
+If the backup contains GitHub logins, enable GitHub login and run
+`python manage.py migrate` on the new server first. New backups keep account
+links and email verification records. Set the OAuth credentials separately.
 
 This checks the zip, media references and any file checksums in the backup.
 It leaves the database and uploads alone. Older backups have no per-file

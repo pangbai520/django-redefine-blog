@@ -10,6 +10,8 @@ from urllib.parse import urlsplit, urlunsplit
 import nh3
 from django.db.utils import OperationalError, ProgrammingError
 
+from blog.cache_utils import per_page
+
 
 _DIMENSION_RE = re.compile(r"[1-9]\d{0,4}")
 _FRAME_PERMISSIONS = {
@@ -89,6 +91,7 @@ _CLEANER = nh3.Cleaner(
 )
 
 
+@per_page
 def _provider_rules():
     try:
         from blog.models import EmbedProvider

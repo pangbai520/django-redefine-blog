@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from blog.cache_utils import SITE_CONFIG_KEY
+from blog.cache_utils import SITE_CONFIG_KEY, per_page
 from blog.validators import validate_theme_image
 
 CACHE_TIMEOUT = 60 * 60 * 24
@@ -564,7 +564,7 @@ class SiteConfiguration(models.Model):
         """Return QR-code links belonging to this configuration."""
         return self.links.filter(link_location="qrs")
 
-    @property
+    @cached_property
     def navbar_links(self):
         # return roots only; dropdown children are rendered by their parent
         return (
@@ -573,7 +573,7 @@ class SiteConfiguration(models.Model):
             .order_by("order")
         )
 
-    @property
+    @cached_property
     def sidebar_links(self):
         """Return links assigned to the sidebar."""
         return (
@@ -585,11 +585,8 @@ class SiteConfiguration(models.Model):
     @property
     def mobile_sidebar_links(self):
         """Avoid repeating links already present in the mobile navbar."""
-        navbar = self.links.filter(link_location="navbar", parent__isnull=True)
-        navbar_urls = set(navbar.values_list("url", flat=True))
-        navbar_names = {
-            name.casefold() for name in navbar.values_list("name", flat=True)
-        }
+        navbar_urls = {link.url for link in self.navbar_links}
+        navbar_names = {link.name.casefold() for link in self.navbar_links}
         return [
             link
             for link in self.sidebar_links
@@ -597,6 +594,7 @@ class SiteConfiguration(models.Model):
         ]
 
     @classmethod
+    @per_page
     def get_config(cls):
         site = cache.get(SITE_CONFIG_KEY)
         if not site:

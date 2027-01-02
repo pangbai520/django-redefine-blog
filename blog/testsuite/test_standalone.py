@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import translation
@@ -152,7 +153,7 @@ class StandalonePageTests(TestCase):
         self.assertContains(response, 'name="slug"')
         self.assertContains(response, "toolbarAutoFixed: false")
         self.assertContains(response, "standalone-page-markdown-source")
-        self.assertContains(response, "js/admin/standalone-page-translations.js")
+        self.assertContains(response, static("js/admin/standalone-page-translations.js"))
         self.assertNotContains(
             response,
             'editormd("id_translations-0-content-wmd-wrapper"',

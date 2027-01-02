@@ -14,6 +14,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.templatetags.static import static
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -523,6 +524,7 @@ class MarkdownPreviewTests(TestCase):
         )
         self.client.force_login(self.user)
 
+    @override_settings(ALLOWED_HOSTS=["testserver"])
     def test_renders_article(self):
         response = self.client.post(
             reverse("mdeditor_preview"),
@@ -558,7 +560,7 @@ class MarkdownPreviewTests(TestCase):
         response = self.client.get(reverse("admin:blog_articlemodel_add"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "js/admin/markdown-preview.js")
+        self.assertContains(response, static("js/admin/markdown-preview.js"))
         self.assertContains(response, "redefineMarkdownPreviewConfig")
         self.assertContains(response, "redefine-markdown-preview-assets")
         self.assertContains(response, "css/style.css")

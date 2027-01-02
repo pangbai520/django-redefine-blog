@@ -196,6 +196,7 @@ def remove_article_derivatives(sender, instance, **kwargs):
     remove_article(instance.pk)
     drop_refs(EditorImageRef.ARTICLE, instance.pk)
     invalidate_content_caches()
+    transaction.on_commit(invalidate_content_caches, using=kwargs["using"])
     article_deleted.send(sender=sender, instance=instance)
 
 

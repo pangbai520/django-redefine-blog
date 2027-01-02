@@ -5,12 +5,12 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
 from django.apps import apps
-from django.core.cache import cache
 from django.core.files.storage import FileSystemStorage
 from django.core.management.base import CommandError
 from django.db import models, transaction
 from PIL import Image, UnidentifiedImageError
 
+from blog.services.archive_media import refresh_cache
 from blog.services.images import EXTENSIONS, FORMATS
 from blog.services.media_storage import clean_name, walk_files
 
@@ -202,5 +202,5 @@ def rewrite_database(
                         for article in changed:
                             index_article(article)
         if not dry_run and (changed_refs or changed_rows):
-            transaction.on_commit(cache.clear)
+            transaction.on_commit(refresh_cache)
     return changed_refs, changed_rows, changed_urls

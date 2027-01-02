@@ -162,11 +162,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -r requirements-oauth.txt
+      - run: python -m pip install -r requirements-oauth.txt -r requirements-redis.txt
       - run: |
           python manage.py check --settings=config.settings_test
           python manage.py migrate --noinput --settings=config.settings_test
-          python manage.py test blog.testsuite.test_core --settings=config.settings_test
+          python manage.py test blog.testsuite.test_core blog.testsuite.test_oauth_backup blog.testsuite.test_redis --settings=config.settings_test
 
   docker-build:
     runs-on: ubuntu-latest

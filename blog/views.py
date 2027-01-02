@@ -22,7 +22,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 import re
 
-from .cache_utils import cached_listing
+from .cache_utils import cached_listing, page_cache
 from .middleware import record_request_traffic
 from .services.recommend import related_articles
 from .services.search import search_articles
@@ -109,6 +109,7 @@ def _recommend_articles(article, site):
     return related_articles(article, limit)
 
 
+@page_cache()
 def index(request):
     articles_qs = ArticleModel.objects.published()
     paginator = Paginator(articles_qs, 10)

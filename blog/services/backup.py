@@ -14,6 +14,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from blog.services.archive_media import (
+    account_models, account_snapshot, prepare_accounts,
     preserve_exclusions, refresh_cache, restore_summary, restore_transaction,
     target_conflicts, validate_media, write_media,
 )
@@ -76,13 +77,14 @@ def export_archive(output_path, include_traffic=False):
         "auth.Group",
         "auth.User",
         "blog",
+        *account_models(),
         natural_foreign=True,
         natural_primary=True,
         exclude=excludes,
         indent=2,
         stdout=serialized,
     )
-    payload = serialized.getvalue().encode("utf-8")
+    payload = account_snapshot(serialized.getvalue())
     media_files = _media_files(exclude=(output_path,))
     manifest = {
         "format": ARCHIVE_FORMAT,
@@ -180,6 +182,7 @@ def _load_fixture(fixture, replace):
     from blog.signals import ensure_badge
     from .search import index_article
 
+    prepare_accounts(fixture)
     call_command("loaddata", str(fixture), verbosity=0)
     # Fixtures own their primary keys. Fill gaps in older archives only after
     # all profiles, badge translations and assignments have been restored.

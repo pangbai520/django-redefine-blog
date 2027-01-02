@@ -21,6 +21,36 @@ logger = logging.getLogger(__name__)
 restoring = ContextVar("restoring_media", default=False)
 
 
+OAUTH_MODELS = ("account.emailaddress", "socialaccount.socialaccount")
+
+
+def account_models():
+    return OAUTH_MODELS if settings.GITHUB_OAUTH_ENABLED else ()
+
+
+def account_snapshot(data):
+    """Use usernames, never database-local IDs or provider profile data."""
+    if not account_models():
+        return data.encode("utf-8")
+    rows = json.loads(data)
+    for row in rows:
+        if row["model"] in OAUTH_MODELS:
+            row.pop("pk", None)
+            row["fields"].pop("extra_data", None)
+    return json.dumps(rows, ensure_ascii=False).encode("utf-8")
+
+
+def prepare_accounts(fixture):
+    # Old archives have no OAuth rows. Keep their existing bindings intact.
+    if not account_models():
+        return
+    rows = json.loads(fixture.read_bytes())
+    for label in OAUTH_MODELS:
+        users = {row["fields"]["user"][0] for row in rows if row["model"] == label}
+        if users:
+            apps.get_model(label).objects.filter(user__username__in=users).delete()
+
+
 def target_conflicts(staged, local_root, prefixes):
     """Local restores swap a tree. Remote restores replace individual keys."""
     incoming = set(local_files(staged))
@@ -68,6 +98,8 @@ def media_references(payload):
     for row in rows:
         label = row["model"]
         fields = row["fields"]
+        if label in OAUTH_MODELS and not account_models():
+            raise CommandError("Enable GitHub login and run migrate before restoring this backup.")
         if label not in files:
             model = apps.get_model(label)
             files[label] = [f.name for f in model._meta.fields if isinstance(f, models.FileField)]
@@ -164,7 +196,7 @@ def restore_transaction():
 
 
 def refresh_cache():
-    from blog.cache_utils import SITE_CONFIG_KEY, invalidate_content_caches
+    from blog.cache_utils import SITE_CONFIG_KEY, bump_cache_version, invalidate_content_caches
     from blog.services.owner import OWNER_CACHE_KEY
     from blog.services.traffic import TRAFFIC_CACHE_KEY
 
@@ -173,3 +205,4 @@ def refresh_cache():
         OWNER_CACHE_KEY, "total_word_count",
     ))
     invalidate_content_caches()
+    bump_cache_version("markdown")

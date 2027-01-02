@@ -22,6 +22,7 @@ from markdown import Markdown
 from mdeditor.fields import MDTextField
 
 from core.markdown.extensions import get_extensions
+from blog.cache_utils import cache_version
 from blog.services.html_safety import clean_html, embed_provider_signature
 from blog.services.owner import owner_identity
 from blog.utils.unicode_slugify import unicode_slugify
@@ -293,7 +294,7 @@ class ArticleModel(models.Model):
             "categories": self._categories_meta(site, limited=True),
             "tags": self._tags_meta(site, limited=True),
             "thumbnail_url": self.thumbnail_url,
-            "auto_excerpt": self.auto_excerpt,
+            "auto_excerpt": self.auto_excerpt if self.show_excerpt else "",
             "sticky": self.sticky,
         }
 
@@ -365,7 +366,8 @@ class ArticleModel(models.Model):
         digest = hashlib.sha256(
             (self.content + json.dumps(render_options, sort_keys=True)).encode("utf-8")
         ).hexdigest()
-        cache_key = f"article-markdown:v2:{self.pk or 'new'}:{digest}"
+        version = cache_version("markdown")
+        cache_key = f"article-markdown:v2:{version}:{self.pk or 'new'}:{digest}"
         cacheable = self.pk is not None and not getattr(self, "_preview", False)
         cached = cache.get(cache_key) if cacheable else None
         if cached is not None:

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.forms.models import model_to_dict
+from django.templatetags.static import static
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -218,8 +219,8 @@ class AdminExperienceTests(TestCase):
         self.assertIn("player default colour", str(theme.help_text))
 
         response = self.client.get(reverse("admin:blog_audiotrack_add"))
-        self.assertContains(response, "js/admin/audio-track.js")
-        self.assertContains(response, "css/admin/audio-track.css")
+        self.assertContains(response, static("js/admin/audio-track.js"))
+        self.assertContains(response, static("css/admin/audio-track.css"))
         self.assertContains(response, 'type="color"')
         self.assertContains(response, "Use default colour")
 
@@ -408,10 +409,10 @@ class AdminExperienceTests(TestCase):
         self.assertContains(dashboard, "redefine-dashboard-summary")
         self.assertContains(dashboard, "Visits today")
         self.assertNotContains(dashboard, "CONTROL CENTER")
-        self.assertContains(dashboard, "css/admin/redefine-admin.css")
+        self.assertContains(dashboard, static("css/admin/redefine-admin.css"))
         self.assertContains(dashboard, "--redefine-admin-accent: #245678;")
         self.assertEqual(configuration.status_code, 200)
-        self.assertContains(configuration, "js/admin/redefine-admin.js")
+        self.assertContains(configuration, static("js/admin/redefine-admin.js"))
         self.assertContains(configuration, "Edit site configuration")
         self.assertContains(configuration, "Configuration")
         self.assertNotContains(configuration, "📂")
