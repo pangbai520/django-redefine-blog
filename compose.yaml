@@ -48,7 +48,7 @@ services:
     ports:
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:80"
     volumes:
-      - ./deploy/nginx.docker.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx.docker.conf:/etc/nginx/conf.d/default.conf:ro,z
       - static_data:/srv/django-redefine-blog/static:ro
       - media_data:/srv/django-redefine-blog/media:ro
     depends_on:
@@ -63,6 +63,16 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${DJANGO_ALLOWED_HOSTS}", "--to", "proxy:80"]
+    ports: ["80:80", "443:443"]
+    volumes: [caddy_data:/data]
+    depends_on:
+      proxy: {condition: service_healthy}
 
   database:
     image: postgres:17-alpine
@@ -95,3 +105,4 @@ volumes:
   static_data:
   media_data:
   log_data:
+  caddy_data:

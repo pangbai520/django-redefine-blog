@@ -1,5 +1,75 @@
 # Deployment
 
+## Quick install
+
+Run `sudo bash deploy/install.sh` in a fresh checkout. The [README command](README.md#deployment)
+requires curl and Bash and downloads the source to `/srv/django-redefine-blog`.
+
+On a fresh server with systemd, the installer can install missing dependencies.
+
+- Ubuntu 22.04, 24.04 and 26.04 use Ubuntu's Docker packages.
+- [Debian 12 and 13](https://docs.docker.com/engine/install/debian/),
+  [RHEL 9 and 10](https://docs.docker.com/engine/install/rhel/),
+  [CentOS Stream 9 and 10](https://docs.docker.com/engine/install/centos/) and
+  [Fedora](https://docs.docker.com/engine/install/fedora/) use Docker's package
+  repository when installing a new engine.
+
+On other Linux systems, install Git, curl, Python 3, `ss` and Docker Engine with
+Compose v2 and Buildx first. If you already have a container engine, resolve any
+package conflicts using your distribution's instructions. The installer won't
+remove packages for you. Setup prompts are in English regardless of the blog language.
+
+Enter a domain pointing to the server and open TCP ports 80 and 443 for
+[Caddy](https://caddyserver.com/docs/command-line#caddy-reverse-proxy), or
+press Enter to try the site locally. The installer suggests a language based
+on the server locale. Choose an empty blog, a ZIP from `export_blog` or
+`backup_blog`, or a new blog with a **Hello World** post and navigation.
+
+```bash
+# Try the sample site on this machine.
+sudo bash deploy/install.sh --local --demo --language en
+
+# Move a backup to a fresh installation.
+sudo bash deploy/install.sh --domain blog.example.com --restore /home/me/my-blog.zip
+```
+
+These examples are alternatives. The installer checks the ZIP before importing
+it, keeps the original accounts and never passes `--replace`. If the archive
+contains GitHub logins, follow the [GitHub setup](OPTIONAL_FEATURES.md#github-login)
+and install its dependencies in the image before importing. A new site prompts
+for an administrator. Without a terminal, create one with
+`sudo docker compose exec web python manage.py createsuperuser`.
+
+### Change the address
+
+Run the installer again in the same directory. Press Enter to keep the
+current address. You can also select a mode directly.
+
+- `--local` listens on loopback. The installer starts at port 8000 and
+  prints the selected port. For a remote server, use an SSH tunnel such as
+  `ssh -L 8000:127.0.0.1:8000 user@server`, then open `http://127.0.0.1:8000/`.
+- `--domain blog.example.com` enables automatic HTTPS. The installer checks
+  the certificate and the local proxy. Check public DNS and firewall rules
+  separately.
+- `--proxy blog.example.com` keeps your existing HTTPS proxy. The installer
+  prints an Nginx snippet for your TLS server block. Review it before editing
+  your configuration. Test with `sudo nginx -t` before reloading Nginx.
+- `--port 8001` sets the loopback port. Update your own proxy or SSH tunnel
+  if you change it.
+
+Keep a private copy of `.env`. Repeating setup reuses the database, uploads
+and keys. The installer leaves hand-written environment files alone.
+It does not pull updates. To back up the site, run the command printed at
+the end and move the ZIP off the server.
+
+The default mail backend discards mail, including password resets. With
+this backend the installer disables registration and comment emails on
+newly created and imported sites. Configure SMTP using [.env.example](.env.example),
+run `sudo docker compose up -d --force-recreate web proxy`, then enable those
+options in Site Configuration.
+
+## Manual installation
+
 The repository includes examples for a small Linux server running PostgreSQL,
 Gunicorn, systemd and Nginx. They assume the project lives at
 `/srv/django-redefine-blog`; change that path and `example.com` before using

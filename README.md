@@ -78,6 +78,20 @@ uses SQLite and writes email to the terminal.
 
 ## Deployment
 
+Run this command on a Linux server with curl and Bash. See
+[Quick install](DEPLOYMENT.md#quick-install) for supported distributions.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pangbai520/django-redefine-blog/main/deploy/install.sh | sudo bash
+```
+
+From a checkout, run `sudo bash deploy/install.sh`. Press Enter to try
+the blog locally, or enter a domain pointing to this server with ports 80
+and 443 open. Choose an empty site, a backup ZIP or the Hello World example.
+
+To change the domain later, run the same command again. For an existing
+Nginx server, see [Quick install](DEPLOYMENT.md#quick-install).
+
 Do not use `runserver` for a public site. Production settings are read from the
 environment; [.env.example](.env.example) lists the available variables.
 

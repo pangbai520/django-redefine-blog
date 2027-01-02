@@ -172,12 +172,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Start Compose with the example domain
+      - name: Check installer choices
+        run: python3 -m unittest discover -s tests -p test_install.py
+      - name: Check Linux package selection
+        run: docker run --rm --network none -v "$PWD:/src:ro" ubuntu:24.04 bash /src/tests/test_install_host.sh
+      - name: Check piped installer from an empty directory
         run: |
-          sed "s/^DJANGO_SECRET_KEY=.*/DJANGO_SECRET_KEY=$(openssl rand -hex 32)/" .env.example > .env
-          docker compose up --build --wait --wait-timeout 180
+          tmp=$(mktemp -d)
+          sed -e "s|/srv/django-redefine-blog|$tmp/blog|" \
+              -e "s|https://github.com/pangbai520/django-redefine-blog.git|file://$PWD|" \
+              deploy/install.sh > "$tmp/install.sh"
+          cd "$tmp"
+          script -qec 'cat install.sh | bash -s -- --help' /dev/null
+          test -f blog/deploy/install.py
+      - name: Install behind an existing proxy and resume
+        run: |
+          bash deploy/install.sh --proxy example.com --language zh-hans </dev/null
+          docker compose --env-file .env.example config --quiet
+          docker compose --profile https config --quiet
+          test "$(stat -c %a .env)" = 600
+          checksum=$(sha256sum .env)
+          bash deploy/install.sh </dev/null
+          test "$(sha256sum .env)" = "$checksum"
           curl --fail --silent --show-error -H 'Host: example.com' -H 'X-Forwarded-Proto: https' \
             http://127.0.0.1:8000/health/ | grep -q '"ok"'
+      - name: Switch to local access without losing the database
+        run: |
+          docker compose exec -T web python manage.py shell -c "from blog.models import ArticleModel; ArticleModel.objects.create(title='Install test', content='Hello', is_published=True)"
+          before=$(grep -E '^(DB_PASSWORD|DJANGO_SECRET_KEY|COMPOSE_PROJECT_NAME)=' .env)
+          bash deploy/install.sh --local --port 8012 </dev/null
+          test "$(grep -E '^(DB_PASSWORD|DJANGO_SECRET_KEY|COMPOSE_PROJECT_NAME)=' .env)" = "$before"
+          for feed in feed.xml sitemap.xml; do
+            curl -fsS "http://127.0.0.1:8012/$feed" | grep -Fq 'http://127.0.0.1:8012/article/install-test/'
+          done
       - if: failure()
         run: docker compose logs --tail 100
       - if: always()

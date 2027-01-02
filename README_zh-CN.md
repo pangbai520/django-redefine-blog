@@ -67,6 +67,18 @@ python manage.py create_demo
 
 ## 部署
 
+在安装了 curl 和 Bash 的 Linux 服务器上，运行下面这条命令。支持自动安装依赖的发行版见[部署说明](DEPLOYMENT.md#quick-install)。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pangbai520/django-redefine-blog/main/deploy/install.sh | sudo bash
+```
+
+已经下载了源码，在项目目录运行 `sudo bash deploy/install.sh` 即可。输入域名前先把它解析到服务器，放行 80 和 443 端口。没有域名就直接回车，按提示打开本机地址。
+
+新站可以留空，也可以添加 Hello World 示例。要从旧站搬家，选择 `2 Restore a backup`，填入 ZIP 的完整路径，导入后用原账号登录。
+
+以后要换域名，回到原目录再运行一次脚本。已有 Nginx 的话，见[使用现有反向代理](DEPLOYMENT.md#change-the-address)。
+
 公开站点不要使用 `runserver`。生产配置全部从环境变量读取，可用变量见
 [.env.example](.env.example)。
 

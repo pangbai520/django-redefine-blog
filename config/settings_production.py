@@ -27,6 +27,14 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
     "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS"
 )  # noqa: F405
 SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD")  # noqa: F405
+
+# Only the installer's loopback preview uses plain HTTP.
+if env_bool("DJANGO_LOCAL_HTTP"):
+    if os.getenv("WEB_BIND") != "127.0.0.1" or not set(ALLOWED_HOSTS) <= {"127.0.0.1", "localhost"}:
+        raise ImproperlyConfigured("DJANGO_LOCAL_HTTP requires loopback hosts and WEB_BIND=127.0.0.1.")
+    SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = False
+    SECURE_HSTS_SECONDS = 0
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
