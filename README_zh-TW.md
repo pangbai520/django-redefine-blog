@@ -18,6 +18,8 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0-A31F34?style=flat-square" alt="GPL-3.0">
 </p>
 
+<p align="center"><a href="https://redefine-docs.旁白.com/zh-tw/">使用文件</a></p>
+
 這個專案把
 [hexo-theme-redefine](https://github.com/EvanNotFound/hexo-theme-redefine)
 的版面與前端互動搬到 Django。文章、留言、選單和網站設定都存放在資料庫中，日常維護直接使用 Django Admin。

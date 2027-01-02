@@ -18,6 +18,8 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0-A31F34?style=flat-square" alt="GPL-3.0">
 </p>
 
+<p align="center"><a href="https://redefine-docs.旁白.com/en/">Documentation</a></p>
+
 This project brings the look and browser-side behaviour of
 [hexo-theme-redefine](https://github.com/EvanNotFound/hexo-theme-redefine) to a
 regular Django application. Articles, comments, menus and site settings live in
